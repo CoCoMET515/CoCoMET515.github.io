@@ -9,13 +9,18 @@
 .artifact__tabs{display:flex;border-radius:999px;background:#e8e8e8;padding:2px}
 .artifact__tabs button{background:none}
 .artifact__tabs button[aria-pressed=true]{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
-.artifact__stage{position:relative;flex:1;min-height:0}
-.artifact__stage iframe{display:block;width:100%}
+.artifact__zoom{display:flex;border-radius:999px;background:#f1f1f1}
+.artifact__zoom[hidden]{display:none}
+.artifact__zoom button:nth-child(2){min-width:58px;padding-left:4px;padding-right:4px;text-align:center}
+.artifact__zoom button:disabled{opacity:.35;cursor:default}
+.artifact__stage{position:relative;flex:none;height:var(--h);overflow:hidden}
+/* 배율: 틀은 그대로 두고, 안쪽 화면을 1/z 크기로 만든 뒤 z배로 확대·축소 */
+.artifact__stage iframe{display:block;width:calc(100% / var(--z,1));height:calc(100% / var(--z,1));max-width:none;transform:scale(var(--z,1));transform-origin:0 0}
 .article__content .artifact .artifact__code{position:absolute;top:0;right:0;bottom:0;left:0;margin:0;padding:14px;overflow:auto;background:#1e1e1e;color:#e6e6e6;font:13px/1.6 Consolas,Menlo,monospace;white-space:pre;tab-size:2}
 .article__content .artifact .artifact__code[hidden]{display:none}
 .artifact--full{position:fixed;top:0;right:0;bottom:0;left:0;z-index:99999;margin:0;border:0;border-radius:0}
 .artifact:fullscreen{margin:0;border:0;border-radius:0}
-.artifact:fullscreen iframe,.artifact--full iframe{height:100%}
+.artifact:fullscreen .artifact__stage,.artifact--full .artifact__stage{flex:1;height:auto;min-height:0}
 </style>
 <script>
 document.querySelectorAll('.article__content iframe[src^="/demos/"]').forEach(function (frame) {
@@ -27,11 +32,23 @@ document.querySelectorAll('.article__content iframe[src^="/demos/"]').forEach(fu
   pre.hidden = true; pre.tabIndex = 0; pre.textContent = '코드를 불러오는 중…';
 
   function show(isCode) {
-    pre.hidden = !isCode; copy.hidden = !isCode;
+    pre.hidden = !isCode; copy.hidden = !isCode; zoom.hidden = isCode;
     codeTab.setAttribute('aria-pressed', isCode); viewTab.setAttribute('aria-pressed', !isCode);
   }
   var codeTab = button('코드', function () { show(true); }), viewTab = button('미리보기', function () { show(false); });
   tabs.append(codeTab, viewTab);
+
+  var steps = [50, 60, 70, 80, 90, 100, 110, 125, 150, 175, 200], at = steps.indexOf(100), zoom = make('div', 'artifact__zoom');
+  function setZoom(i) {
+    at = Math.max(0, Math.min(steps.length - 1, i));
+    stage.style.setProperty('--z', steps[at] / 100); reset.textContent = steps[at] + '%';
+    smaller.disabled = at === 0; bigger.disabled = at === steps.length - 1;
+  }
+  var smaller = button('−', function () { setZoom(at - 1); }), bigger = button('+', function () { setZoom(at + 1); });
+  var reset = button('100%', function () { setZoom(steps.indexOf(100)); });
+  smaller.setAttribute('aria-label', '작게'); bigger.setAttribute('aria-label', '크게'); reset.title = '원래 크기로';
+  zoom.append(smaller, reset, bigger);
+  stage.style.setProperty('--h', (parseInt(frame.getAttribute('height'), 10) || 650) + 'px');
 
   var copy = button('복사', function () {
     if (code === null) return;
@@ -55,7 +72,7 @@ document.querySelectorAll('.article__content iframe[src^="/demos/"]').forEach(fu
   document.addEventListener('fullscreenchange', label);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && box.classList.contains('artifact--full')) cover(false); });
 
-  bar.append(name, tabs, copy, save, full);
+  bar.append(name, tabs, zoom, copy, save, full);
   frame.before(box); stage.append(frame, pre); box.append(bar, stage); show(false);
 
   fetch(src).then(function (r) { if (!r.ok) throw Error(r.status); return r.text(); }).then(function (t) {
