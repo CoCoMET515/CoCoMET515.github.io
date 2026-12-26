@@ -1,3 +1,80 @@
 <!-- start custom head snippets -->
-
+<!-- 나무 스킨 v1: 되돌리려면 이 파일을 custom_v0.html 내용으로 덮어쓰기 -->
+<script>
+(function(){
+  var s='oak';try{s=localStorage.getItem('blog-skin')||s}catch(e){}
+  if(!/^(oak|walnut|ebony|none)$/.test(s))s='oak';
+  var r=document.documentElement;
+  if(s!=='none')r.setAttribute('data-skin',s);
+  r.setAttribute('data-page','{% if page.url == "/" or page.url == "/index.html" %}home{% else %}post{% endif %}');
+})();
+</script>
+<style media="screen">
+/* 색: data-skin이 없으면(원래) 아래 규칙은 하나도 적용되지 않음 */
+[data-skin=oak]{--desk:#dba468;--panel:#75452a;--bar:#5d341e}
+[data-skin=walnut]{--desk:#a06a42;--panel:#54301e;--bar:#422416}
+[data-skin=ebony]{--desk:#655046;--panel:#33251f;--bar:#271b17}
+[data-skin]{--cream:#fff3df;--link:#a13325}
+[data-skin] .page__main-inner,[data-skin] .page__sidebar,[data-skin] .header,[data-skin] .footer{background:var(--c) url("{{ '/assets/wood_v1.jpg' | relative_url }}") 0 0/760px auto;background-blend-mode:multiply}
+[data-skin] .page__main-inner{--c:var(--desk);background-size:900px auto}
+/* 왼쪽 목차 */
+[data-skin] .page__sidebar{--c:var(--panel);border-right:0;box-shadow:inset -1px 0 rgba(255,225,180,.2),5px 0 16px rgba(30,12,0,.45)}
+[data-skin] .page__sidebar .toc li,[data-skin] .page__sidebar .toc li a{color:var(--cream) !important;border-color:rgba(255,225,180,.3);text-shadow:0 1px 2px #1d0c04}
+[data-skin] .page__sidebar .toc li a:hover,[data-skin] .page__sidebar .toc li.active a{color:#ffd37a !important}
+/* 위아래 바 */
+[data-skin] .header,[data-skin] .footer{--c:var(--bar);color:var(--cream)}
+[data-skin] .header{position:relative;z-index:1;box-shadow:0 5px 14px rgba(30,12,0,.42)}
+[data-skin] .footer{box-shadow:0 -4px 12px rgba(30,12,0,.35)}
+[data-skin] .header a,[data-skin] .footer a,[data-skin] .header .search-button{color:var(--cream)}
+[data-skin] .header a:hover,[data-skin] .footer a:hover,[data-skin] .header .navigation__item--active a{color:#ffd37a}
+[data-skin] .header .navigation__item--active::after{border-color:#ffd37a}
+[data-skin] .header .search-button{background:none}
+[data-skin] .header__brand .st0{fill:var(--cream)}
+/* 홈: 책과 최근 글 메모 */
+[data-skin] .desk{background:none;padding-top:40px}
+[data-skin] .cover{box-shadow:inset 12px 0 0 rgba(0,0,0,.25),inset 14px 0 1px rgba(255,255,255,.14),5px 5px 0 #f4efe3,6px 6px 0 #cbbfa6,10px 13px 16px rgba(35,14,0,.55)}
+[data-skin] .titles>div{background:#fffaf0;box-shadow:0 4px 10px rgba(35,14,0,.4)}
+[data-skin] .titles a{border-color:#eadfcb}
+[data-skin] .recent{position:relative;margin:40px 0 32px;padding:34px 18px 14px;background:#fffaf0;color:#2b1a10;box-shadow:5px 9px 16px rgba(35,14,0,.48);transform:rotate(1deg)}
+[data-skin] .recent::before{content:"";position:absolute;top:10px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a86,#c22f22 55%,#861a12);box-shadow:3px 5px 4px rgba(35,14,0,.4)}
+[data-skin] .recent a{color:var(--link)}
+/* 글·Archive·About: 책상 위 흰 종이 */
+[data-skin][data-page=post] .page__content>.main{padding-left:24px;padding-right:24px}
+[data-skin][data-page=post] .col-main{margin:32px 0 48px;padding:8px 24px 24px;background:#fff;box-shadow:0 1px 0 #d8c9ad,5px 9px 18px rgba(35,14,0,.48)}
+[data-skin][data-page=post] .toc-aside:not(:empty){margin:32px 0 0 24px;padding:14px 16px;background:#fffaf0;box-shadow:4px 7px 13px rgba(35,14,0,.42)}
+@media(max-width:1023px){[data-skin][data-page=post] .page__content>.main{padding-left:12px;padding-right:12px}[data-skin][data-page=post] .col-main{margin:18px 0 32px;padding:4px 16px 18px}}
+[data-skin][data-page=post] .col-main .MJXc-display{max-width:100%;overflow-x:auto;overflow-y:hidden}
+/* 스킨 고르기 */
+.skins{position:fixed;z-index:50;right:16px;bottom:16px;display:flex;gap:2px;padding:4px;border-radius:26px;background:#fffaf0;color:#2b1a10;box-shadow:0 4px 18px rgba(20,8,0,.42)}
+.skins button{display:flex;align-items:center;gap:7px;height:44px;padding:0 12px;border:0;border-radius:22px;background:none;color:inherit;font:600 14px/1 sans-serif;font-family:inherit;white-space:nowrap;cursor:pointer}
+.skins button:focus-visible{outline:3px solid #2f5d8a}
+.skins i{width:20px;height:20px;border-radius:50%;border:1px solid rgba(60,35,15,.35);box-sizing:border-box}
+.skins [aria-pressed=true]{background:#ecdcc0}
+.skins:not(.open) [aria-pressed=false],.skins:not(.open) span{display:none}
+.skins:not(.open) button{background:none}
+@media(max-width:420px){.skins.open button{padding:0 9px;gap:5px}}
+</style>
+<style media="print">.skins{display:none}</style>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  var r=document.documentElement,box=document.createElement('div');
+  box.className='skins';box.setAttribute('role','group');box.setAttribute('aria-label','스킨 고르기');
+  if(r.getAttribute('data-page')==='home'&&innerWidth>=1400)box.className+=' open';
+  var now=r.getAttribute('data-skin')||'none';
+  var bs=[['oak','오크','#dba468'],['walnut','월넛','#8d5733'],['ebony','흑단','#45332b'],['none','원래','#fff']].map(function(o){
+    var b=document.createElement('button');b.type='button';b.title=o[1];b.setAttribute('aria-label',o[1]+' 스킨');
+    b.innerHTML='<i style="background:'+o[2]+'"></i><span>'+o[1]+'</span>';
+    b.onclick=function(){
+      if(!box.classList.contains('open')){box.classList.add('open');return}
+      now=o[0];mark();
+      if(now==='none')r.removeAttribute('data-skin');else r.setAttribute('data-skin',now);
+      try{localStorage.setItem('blog-skin',now)}catch(e){}
+    };
+    b.skin=o[0];box.appendChild(b);return b;
+  });
+  function mark(){bs.forEach(function(b){b.setAttribute('aria-pressed',b.skin===now)})}
+  mark();document.body.appendChild(box);
+  document.addEventListener('click',function(e){if(!box.contains(e.target)&&r.getAttribute('data-page')!=='home')box.classList.remove('open')});
+});
+</script>
 <!-- end custom head snippets -->
