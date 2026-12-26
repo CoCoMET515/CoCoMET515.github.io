@@ -2,45 +2,99 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com;style-src 'unsafe-inline' https://cdnjs.cloudflare.com;font-src 'self' https://cdnjs.cloudflare.com;frame-src 'self';img-src 'self' https:;connect-src https://api.github.com https://generativelanguage.googleapis.com">
 <title>블로그 편집</title>
+<script>
+/* 블로그와 같은 스킨 설정(blog-skin)을 함께 씀 */
+(function(){var s='oak';try{s=localStorage.getItem('blog-skin')||s}catch(e){}
+ if(!/^(oak|walnut|ebony|none)$/.test(s))s='oak';document.documentElement.setAttribute('data-skin',s)})();
+</script>
 <link rel="icon" href="/assets/admin-icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/admin-icon.png">
 <meta name="apple-mobile-web-app-title" content="블로그 편집">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <style>
-body{margin:0;font:15px/1.6 system-ui,sans-serif;background:#fff;color:#222}
-header{display:flex;justify-content:space-between;padding:10px 16px;background:#f2f2f2}
-main{display:flex;flex-wrap:wrap}nav{width:260px;padding:16px}section{flex:1;min-width:300px;padding:16px}
-.row{display:flex;gap:6px;align-items:center;margin:4px 0}.row span{flex:1}.cat{font-weight:600;margin-top:16px}
-input,textarea{width:100%;box-sizing:border-box;padding:8px;margin-bottom:10px;font:inherit}textarea{height:60vh}
-#view{border:1px solid #bbb;padding:12px;min-height:60vh;margin-bottom:10px;overflow-x:auto}#view img{max-width:100%}.bar button{margin:0 4px 8px 0;padding:6px 12px}
-button{font:inherit;cursor:pointer;padding:3px 10px}[hidden]{display:none!important}
-#stick{position:sticky;top:0;z-index:5;background:#fff;padding-top:8px;border-bottom:1px solid #ddd;margin-bottom:8px}
-#panes{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
-#body{width:100%;min-height:60vh;overflow:hidden;resize:none}
-#view{width:100%}.blk{cursor:text;padding:0 6px;border:1px dashed transparent;border-radius:4px;overflow-x:auto}.blk:hover,.blk:focus{border-color:#aaa}
-#view iframe{pointer-events:none}#view textarea{height:auto;min-height:0;overflow:hidden;resize:none}.add{color:#888;padding:16px 6px;cursor:text}
-#del{color:#b00020}
-#ed.drop{outline:3px dashed #1565c0;outline-offset:-6px}.wait{padding:24px;text-align:center;color:#555;background:#f2f2f2;border-radius:6px}
-dialog{border:0;border-radius:10px;padding:20px;width:min(360px,85vw);box-shadow:0 10px 40px rgba(0,0,0,.3)}dialog::backdrop{background:rgba(0,0,0,.45)}
-dialog p{white-space:pre-line}dialog>div{display:flex;justify-content:flex-end;gap:8px}dialog>div>button{padding:6px 16px;border:1px solid #aaa;border-radius:6px;background:#f5f5f5}#ok{background:#e1f5fe;border:2px solid #1565c0}
-#eqd{width:min(680px,94vw);box-sizing:border-box}#eqd math-field{display:block;font-size:24px;border:1px solid #999;border-radius:6px;padding:8px;margin:10px 0}
+/* 색: 블로그 나무 스킨(_includes/head/custom.html)과 같은 값 */
+:root{--desk:#f3f4f6;--panel:#fff;--bar:#fff;--on:#222;--hot:#a13325;--line:rgba(0,0,0,.12);--wood:none;--ts:none;
+ --paper:#fff;--memo:#fffaf0;--ink:#222;--soft:#6b5a4c;--edge:#e3d8c5;--pick:#ecdcc0;--accent:#8a4b26;--focus:#2f5d8a}
+[data-skin=oak]{--desk:#dba468;--panel:#75452a;--bar:#5d341e}
+[data-skin=walnut]{--desk:#a06a42;--panel:#54301e;--bar:#422416}
+[data-skin=ebony]{--desk:#655046;--panel:#33251f;--bar:#271b17}
+[data-skin]:not([data-skin=none]){--on:#fff3df;--hot:#ffd37a;--line:rgba(255,225,180,.28);--wood:url("/assets/wood_v1.jpg");--ts:0 1px 2px #1d0c04}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--desk) var(--wood) 0 0/900px auto;background-blend-mode:multiply}
+button{font:inherit;font-size:14px;color:inherit;cursor:pointer;min-height:38px;padding:5px 13px;border:1px solid var(--edge);border-radius:8px;background:var(--memo)}
+button:disabled{opacity:.5;cursor:default}[hidden]{display:none!important}
+@media(hover:hover){button:hover{background:var(--pick)}}
+:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+input,textarea{width:100%;padding:9px 11px;margin:4px 0 12px;font:inherit;color:inherit;background:#fff;border:1px solid var(--edge);border-radius:8px}
+label{font-size:14px;color:var(--soft)}label input,label textarea{font-size:16px;color:var(--ink)}
+/* 위쪽 바 */
+header{position:relative;z-index:6;display:flex;align-items:center;gap:12px;padding:9px 16px;color:var(--on);background:var(--bar) var(--wood) 0 0/760px auto;background-blend-mode:multiply;box-shadow:0 4px 14px rgba(30,12,0,.35)}
+header b{flex:1;font-size:18px;white-space:nowrap}
+#out{background:none;border-color:var(--line)}
+.skins{display:flex}.skins button{display:grid;place-items:center;width:34px;height:38px;padding:0;border:0;background:none}
+.skins i{width:20px;height:20px;border-radius:50%;border:1px solid rgba(60,35,15,.4);box-shadow:0 0 0 1px var(--line)}
+.skins [aria-pressed=true] i{box-shadow:0 0 0 2px var(--bar),0 0 0 4px var(--hot)}
+/* 알림 */
+#msg{align-self:center;max-width:calc(100% - 24px);margin:14px 12px 0;padding:8px 18px;background:var(--memo);border-radius:8px;box-shadow:0 3px 9px rgba(35,14,0,.35);overflow-wrap:anywhere}
+#msg:empty{margin:0;padding:0;box-shadow:none}
+#login{width:min(400px,calc(100% - 24px));margin:9vh auto;padding:28px 26px;background:var(--paper);box-shadow:5px 9px 18px rgba(35,14,0,.42)}
+/* 왼쪽 글 목록 */
+main{flex:1;display:flex;align-items:stretch;margin-top:14px}
+nav{flex:none;width:280px;padding:18px 14px 32px;color:var(--on);text-shadow:var(--ts);background:var(--panel) var(--wood) 0 0/760px auto;background-blend-mode:multiply;box-shadow:inset -1px 0 var(--line),5px 0 16px rgba(30,12,0,.3)}
+nav button{background:none;border-color:var(--line)}#addcat{width:100%}
+.row{display:flex;gap:4px;align-items:center;padding:3px 0 3px 12px}.row span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:15px;line-height:1.45}
+.row button{min-width:38px;padding:4px;border-color:transparent}
+.cat{margin-top:18px;padding-left:2px;border-bottom:1px solid var(--line)}.cat span{font-size:16px;font-weight:700}
+@media(hover:hover){nav button:hover,#out:hover,.skins button:hover{background:rgba(255,225,180,.18);color:var(--hot)}}
+/* 책상 위 흰 종이 */
+#ed{flex:1;min-width:0;max-width:860px;margin:20px auto 48px;padding:26px 34px 28px;background:var(--paper);box-shadow:0 1px 0 #d8c9ad,5px 9px 18px rgba(35,14,0,.42)}
+#title{padding:2px 0 8px;border:0;border-bottom:2px solid var(--edge);border-radius:0;font-size:28px;font-weight:700;line-height:1.35}
+#title:focus,#tags:focus{outline:0;border-color:var(--accent)}
+#tags{padding:4px 0 8px;border:0;border-bottom:1px solid var(--edge);border-radius:0}
+#stick{position:sticky;top:0;z-index:5;margin:0 -34px 18px;padding:10px 34px;background:var(--memo);border-block:1px solid var(--edge)}
+.bar{display:flex;flex-wrap:wrap;gap:6px}.bar+.bar{margin-top:8px}.bar button{background:#fff}
+#tabP,#tabE{border-radius:20px}.bar [aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+#body{min-height:60vh;margin:0;overflow:hidden;resize:none;font:15px/1.75 Consolas,Menlo,monospace}
+/* 본문: 블로그 글과 같은 글자 크기와 간격 */
+#view{width:100%;min-height:50vh;line-height:1.8;overflow-wrap:break-word}#view img{max-width:100%}#view iframe{pointer-events:none;max-width:100%}
+.blk{margin:0 -10px;padding:1px 10px;border-radius:6px;cursor:text;overflow-x:auto;overflow-y:hidden}.blk:focus{background:var(--memo)}
+@media(hover:hover){.blk:hover{background:var(--memo)}}
+.blk>*{margin:.5rem 0}.blk h1,.blk h2,.blk h3,.blk h4{margin:1.3rem 0 .4rem;line-height:1.35;font-weight:700}
+.blk h1{font-size:2.1rem}.blk h2{font-size:1.7rem}.blk h3{font-size:1.35rem}.blk h4{font-size:1.15rem}
+.blk ul,.blk ol{padding-left:1.4rem}.blk a{color:#a13325}.blk blockquote{padding-left:1rem;border-left:4px solid var(--edge);color:var(--soft)}
+.blk code{padding:2px 5px;border-radius:4px;background:#f6f0e6;font:.88em Consolas,Menlo,monospace}.blk pre{padding:12px;overflow-x:auto;border-radius:6px;background:#f6f0e6}.blk pre code{padding:0}
+.blk table{border-collapse:collapse}.blk th,.blk td{padding:6px 12px;border:1px solid var(--edge)}
+#view textarea{display:block;height:auto;min-height:0;margin:6px 0;overflow:hidden;resize:none;line-height:1.75;background:var(--memo);border-color:var(--accent)}#view textarea:focus{outline:2px solid var(--pick)}
+.add{margin-top:14px;padding:16px;border:1px dashed #cdbb9d;border-radius:8px;color:var(--soft);text-align:center;cursor:text}
+.wait{padding:24px;text-align:center;color:var(--soft);background:var(--memo);border-radius:6px}
+#foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:24px;padding-top:16px;border-top:1px solid var(--edge)}
+#save,#in{padding:6px 24px;background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}#del{color:#b00020}
+@media(hover:hover){#save:hover,#in:hover,.bar [aria-pressed=true]:hover{background:#6f3a1b}}
+#auto{color:var(--soft);font-size:13px}
+#ed.drop{outline:3px dashed var(--focus);outline-offset:-6px}
+@media(max-width:800px){main{flex-direction:column}nav{width:100%;padding:12px 14px 18px;box-shadow:0 5px 14px rgba(30,12,0,.3)}.cat{margin-top:10px}
+ #ed{flex:none;width:calc(100% - 20px);margin:16px auto 32px;padding:18px 16px 20px}#title{font-size:23px}#stick{margin:0 -16px 14px;padding:8px 16px}
+ #tools{flex-wrap:nowrap;overflow-x:auto}#tools button{flex:none}#eq{order:-1}.blk h1{font-size:1.8rem}.blk h2{font-size:1.5rem}.blk h3{font-size:1.25rem}}
+/* 창 */
+dialog{border:0;border-radius:10px;padding:20px;width:min(360px,85vw);color:var(--ink);background:var(--memo);box-shadow:0 10px 40px rgba(20,8,0,.5)}dialog::backdrop{background:rgba(30,14,4,.5)}
+dialog p{white-space:pre-line}dialog>div{display:flex;justify-content:flex-end;gap:8px}dialog button{background:#fff}#ok,#eqok,#pengo{background:var(--accent)!important;border-color:var(--accent);color:#fff}
+#eqd{width:min(680px,94vw);box-sizing:border-box}#eqd math-field{display:block;font-size:24px;border:1px solid var(--edge);border-radius:6px;padding:8px;margin:10px 0}
 #eqp{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:4px}#eqp button{padding:4px 9px;min-width:40px;font-size:14px}
 #eqf{display:block!important}#eqkb{display:block!important;position:relative;height:0}#eqd math-field::part(menu-toggle){display:none}
 #eqd textarea{height:70px;font-family:Consolas,Menlo,monospace;font-size:14px}#eqo{flex-wrap:wrap;align-items:center;justify-content:flex-start!important;margin-bottom:10px}#eqo input{width:auto;margin:0}#eqt{width:70px!important}#eqe{color:#b00020;margin:0 0 8px}
-#eqok{background:#e1f5fe!important;border:2px solid #1565c0!important}
 #pen{width:min(900px,96vw);box-sizing:border-box;padding:16px;-webkit-user-select:none;user-select:none}
-#penc{display:block;width:100%;height:min(50vh,420px);margin:10px 0;box-sizing:border-box;border:1px solid #999;border-radius:6px;background:#fff;touch-action:none;cursor:crosshair}
-#penm{margin:0 0 8px;min-height:1.6em}#penk:not([hidden]){display:block!important;margin-bottom:10px}#pen>div{flex-wrap:wrap}#pengo{background:#e1f5fe!important;border:2px solid #1565c0!important}
-#auto{color:#666;margin-left:8px;font-size:13px}
+#penc{display:block;width:100%;height:min(50vh,420px);margin:10px 0;box-sizing:border-box;border:1px solid var(--edge);border-radius:6px;background:#fff;touch-action:none;cursor:crosshair}
+#penm{margin:0 0 8px;min-height:1.6em}#penk:not([hidden]){display:block!important;margin-bottom:10px}#pen>div{flex-wrap:wrap}
 </style></head><body>
-<header><b>블로그 편집</b><button id="out" hidden>로그아웃</button></header>
-<p id="msg" role="status" style="padding:0 16px"></p>
+<header><b>블로그 편집</b><div class="skins" id="skins" role="group" aria-label="스킨 고르기"></div><button id="out" hidden>로그아웃</button></header>
+<p id="msg" role="status"></p>
 <section id="login"><label>GitHub 토큰<input id="token" type="password"></label><button id="in">로그인</button></section>
 <main id="app" hidden><nav><button id="addcat">+ 카테고리 추가</button><div id="list"></div></nav>
 <section id="ed" hidden><label>제목<input id="title"></label><label>태그 (쉼표로 구분)<input id="tags"></label>
 <div id="stick"><div class="bar" id="tools"><button data-t="&#10;# 대제목&#10;"># 대제목</button><button data-t="&#10;## 중제목&#10;">## 중제목</button><button data-t="&#10;### 소제목&#10;">### 소제목</button><button data-t="**굵은 글씨**">굵게</button><button data-t="&#10;- 항목&#10;">목록</button><button id="eq">수식 편집기</button></div>
 <div class="bar"><button id="tabP">보면서 쓰기</button><button id="tabE">원문 보기</button></div></div>
-<div id="panes"><textarea id="body" aria-label="본문"></textarea><div id="view" hidden></div></div><button id="save">저장</button> <button id="del">삭제</button> <button id="close">닫기</button><span id="auto" role="status"></span></section></main>
+<div id="panes"><textarea id="body" aria-label="본문"></textarea><div id="view" hidden></div></div><div id="foot"><button id="save">저장</button> <button id="del">삭제</button> <button id="close">닫기</button><span id="auto" role="status"></span></div></section></main>
 <dialog id="dlg"><b id="dt"></b><p id="dm"></p><div><button id="no"></button><button id="ok"></button></div></dialog>
 <dialog id="eqd" aria-label="수식 편집기"><b>수식 편집기</b> <button id="eqpen">✍ 손으로 쓰기</button><div id="eqf"></div><div id="eqkb"></div><div id="eqp"></div>
 <label>LaTeX 코드<textarea id="eqx" spellcheck="false"></textarea></label>
@@ -56,6 +110,10 @@ dialog p{white-space:pre-line}dialog>div{display:flex;justify-content:flex-end;g
 <script>
 const REPO='ahffkdy515/ahffkdy515.github.io',BRANCH='master',NAV='_data/navigation.yml';
 const $=i=>document.getElementById(i),say=t=>$('msg').textContent=t;
+for(const [s,name,color] of [['oak','오크','#dba468'],['walnut','월넛','#8d5733'],['ebony','흑단','#45332b'],['none','원래','#fff']]){
+ const b=document.createElement('button'),i=document.createElement('i'),root=document.documentElement;i.style.background=color;b.append(i);b.title=name;b.setAttribute('aria-label',name+' 스킨');
+ b.setAttribute('aria-pressed',root.dataset.skin===s);
+ b.onclick=()=>{root.dataset.skin=s;for(const x of $('skins').children)x.setAttribute('aria-pressed',x===b);try{localStorage.setItem('blog-skin',s)}catch(e){}};$('skins').append(b)}
 let token='',nav=null,cur=null,dirty=false,busy=false;
 try{token=localStorage.getItem('gh')||''}catch(e){}
 function ask(title,msg,ok='확인',no='취소'){return new Promise(res=>{const d=$('dlg');$('dt').textContent=title;$('dm').textContent=msg;$('ok').textContent=ok;$('no').textContent=no;
@@ -178,7 +236,7 @@ function preview(){active=null;blocks=splitBlocks($('body').value).map(s=>({s}))
  add.onclick=()=>addBlock('');add.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addBlock('')}};
  $('view').replaceChildren(...blocks.map(shown),add)}
 function grow(){fit($('body'))}
-function tab(p){live=p;$('body').hidden=p;$('view').hidden=!p;if(p)preview();else{$('view').textContent='';grow()}}
+function tab(p){live=p;$('tabP').setAttribute('aria-pressed',p);$('tabE').setAttribute('aria-pressed',!p);$('body').hidden=p;$('view').hidden=!p;if(p)preview();else{$('view').textContent='';grow()}}
 function changed(){dirty=true;grow()}
 $('tabE').onclick=()=>tab(false);$('tabP').onclick=()=>tab(true);
 document.querySelectorAll('[data-t]').forEach(b=>{b.onpointerdown=b.onmousedown=e=>e.preventDefault();b.onclick=()=>{
