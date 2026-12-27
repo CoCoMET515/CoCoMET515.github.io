@@ -19,4 +19,6 @@ math:
       - title: 쉬운 행렬곱 시뮬레이터
         url: /2026/12/27/easy-matrix-multiplication.html
   - title: 테스트
-    children: []
+    children:
+      - title: ㅡ
+        url: /2026/12/27/post-1798395716667.html
