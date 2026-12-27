@@ -60,7 +60,7 @@ function draw(){
  +t(110,405,`(${fx}) dx`,'middle','th')+t(222,405,'=','middle','th')+t(335,405,dyy?'dy / y':`(${G}) dy`,'middle','th')+t(560,405,`∫(${fx})dx = ${right}`,'middle','th');
  const idx=[...Array(m).keys()],terms=fn=>short(idx.map(fn)).join(' + ')||'0';
  $('o').textContent=`x = ${num(xs[m])}, y ≈ ${num(ys[m])}`+(m<n?' (값이 너무 커져 멈췄어요)':'');
- $('sum').innerHTML=`<p><b>칸마다 □의 넓이는 같다.</b> y<sub>n+1</sub> = y<sub>n</sub> + dy<sub>n</sub></p>
+ $('sum').innerHTML=`<p><b>칸마다 □의 넓이는 같아요.</b> y<sub>n+1</sub> = y<sub>n</sub> + dy<sub>n</sub></p>
  <p>x = ∫dx = ${terms(i=>`dx<sub>${i}</sub>`)}<br>= ${terms(()=>h)} = ${num(xs[m])}</p>
  <p>y = y<sub>0</sub> + ∫dy = y<sub>0</sub> + ${terms(i=>`dy<sub>${i}</sub>`)}<br>= 1 + ${terms(i=>num(dy[i]))} = ${num(ys[m])}</p>`}
 ['f','g','h','s'].forEach(i=>$(i).oninput=draw);draw();
