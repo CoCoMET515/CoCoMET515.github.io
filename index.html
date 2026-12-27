@@ -20,9 +20,7 @@ full_width: true
 .tray i{position:absolute;bottom:14px;height:8px;border-radius:4px;box-shadow:0 2px 2px rgba(0,0,0,.35)}
 /* 낙서 */
 .doodles svg{position:absolute;overflow:visible;pointer-events:none;fill:none;stroke:var(--chalk);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.6}
-.doodles text{fill:var(--chalk);stroke:none;font-size:22px;text-anchor:middle}
-.doodles .plane{top:34px;left:27%;width:128px}.doodles .cat{bottom:-3px;left:29%;width:84px}.doodles .bunny{bottom:-1px;left:14px;width:clamp(70px,14vh,128px)}.doodles .boss{bottom:-1px;right:8px;width:clamp(70px,14vh,128px);pointer-events:auto;cursor:pointer}
-.doodles .bunny,.doodles .boss{opacity:.75}.boss .panic,.boss.oops .cool,.lin .boss{display:none}.boss.oops .panic{display:inline;animation:shake .35s 2}@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.doodles .plane{top:34px;left:27%;width:128px}.doodles .cat{bottom:-3px;left:29%;width:84px}
 .doodles .tail{transform-origin:70px 86px;animation:wag 3.5s ease-in-out infinite}.doodles .eyes{transform-origin:50% 38px;animation:blink 5s infinite}
 @keyframes wag{50%{transform:rotate(-9deg)}}@keyframes blink{0%,95%,100%{transform:none}97%{transform:scaleY(.1)}}
 /* 책상 */
@@ -47,8 +45,8 @@ full_width: true
 .leaf a{display:block;padding:14px 2px;border-bottom:1px solid var(--rule);color:var(--ink);font-size:17px;font-weight:700;line-height:1.45;text-decoration:none}
 .leaf a:hover b{text-decoration:underline;text-underline-offset:5px}.leaf small{display:block;color:var(--soft);font-size:14px;font-weight:400}
 @media(max-width:820px){#desk{grid-template-columns:minmax(0,1fr);padding-top:36px}}
-@media(max-width:820px){.doodles .cat{display:none}.doodles .boss{bottom:12px}}
-@media(max-width:600px){.doodles .plane{top:14px;left:auto;right:10px;width:88px}.doodles .bunny,.doodles .boss{width:92px}.doodles .bunny{left:6px;bottom:8px}.doodles .boss{right:4px}.lin .bunny{display:none}
+@media(max-width:820px){.doodles .cat{left:12px}}
+@media(max-width:600px){.doodles .plane{top:14px;left:auto;right:10px;width:88px}.doodles .cat{left:10px;width:62px}
 #board>.in{grid-template-columns:minmax(0,1fr);gap:0}#board h1{font-size:42px}#board p{margin-top:8px;font-size:16px}#cv{height:230px}
 .book{width:138px}.spread>div{grid-template-columns:minmax(0,1fr);min-height:0}.leaf{padding:18px 20px}.leaf:first-child{flex-direction:row;justify-content:flex-start;gap:16px;text-align:left;border-radius:4px 4px 0 0;border-bottom:1px solid var(--rule);box-shadow:none;animation:none}.leaf:first-child svg{width:64px;flex:none}.leaf h2{margin:0;font-size:25px}.leaf:last-child{padding-top:6px;border-radius:0 0 4px 4px;box-shadow:none}.leaf a:last-child{border:0}}
 @media(prefers-reduced-motion:reduce){.leaf,.book,.doodles *{animation:none !important;transition:none}}
@@ -121,10 +119,9 @@ cv.onkeydown=e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowD
 const ro=new ResizeObserver(()=>draw());ro.observe(cv);
 function pick(n){const from=books.map(b=>[b.offsetLeft,b.offsetTop]);$('desk').classList.toggle('open',n>=0);
  books.forEach((b,i)=>b.setAttribute('aria-pressed',i===n));spreads.forEach((s,i)=>s.hidden=i!==n);
- const k=books[n]?books[n].dataset.draw:'calc';lin=k==='lin';wave=k==='wave';cv.classList.toggle('free',lin);$('board').classList.toggle('lin',lin);appear();
+ const k=books[n]?books[n].dataset.draw:'calc';lin=k==='lin';wave=k==='wave';cv.classList.toggle('free',lin);appear();
  if(!still())books.forEach((b,i)=>{const x=from[i][0]-b.offsetLeft,y=from[i][1]-b.offsetTop;if(x||y)b.animate([{translate:x+'px '+y+'px'},{translate:'0 0'}],{duration:350,easing:'ease-out'})})}
 books.forEach((b,i)=>b.onclick=()=>{const shut=b.getAttribute('aria-pressed')==='true';pick(shut?-1:i);if(!shut&&innerWidth<=820)spreads[i].scrollIntoView({block:'nearest',behavior:still()?'auto':'smooth'})});
 pick(-1);
-document.querySelector('.boss').onclick=e=>e.currentTarget.classList.toggle('oops');
 }
 </script>
