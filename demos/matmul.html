@@ -6,10 +6,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 /* 게임 화면이라 낮에도 밤에도 검은 바탕 */
-:root{--k:#000;--w:#f1ede4;--dim:#9aa4b8;--line:#39415a;--pan:#10131f;--a:#e2a07c;--b:#93b7e3;--g:#86cda6}
+:root{--k:#000;--w:#f4f6fb;--dim:#9aa4b8;--line:#39415a;--pan:#10131f;--a:#ff8f52;--b:#6fb0ff;--g:#4fe08d}
 *{box-sizing:border-box;border-radius:0}
 html,body{background:var(--k)!important}
-body{margin:0 auto;padding:12px;color:var(--w);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+body{margin:0 auto;padding:12px;color:var(--w);font:16px/1.6 ui-monospace,Menlo,Consolas,"Apple SD Gothic Neo","Noto Sans KR",monospace}
 p{margin:0}[hidden]{display:none!important}
 #c{display:block;width:100%;height:clamp(340px,58vw,470px);touch-action:none;cursor:grab;background:var(--k)!important;mix-blend-mode:normal!important}#c:active{cursor:grabbing}
 button{min-height:44px;padding:6px 12px;border:2px solid var(--line);background:var(--pan);color:var(--w);font:inherit;font-weight:700;cursor:pointer;box-shadow:0 4px 0 #262c40}
@@ -36,7 +36,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:26px;border:0;background:v
 </style>
 </head>
 <body>
-<canvas id="c" role="img" aria-label="왼쪽 행렬과 오른쪽 행렬을 세우고, 숫자 판이 만나 곱해진 뒤 바닥에 떨어져 더해지는 그림"></canvas>
+<canvas id="c" role="img" aria-label="왼쪽 행렬과 오른쪽 행렬을 세우고, 숫자 블록이 부딪혀 곱해진 뒤 바닥에 떨어져 더해지는 그림"></canvas>
 <div id="f"></div>
 <div class="play"><button id="play">❚❚ 멈춤</button><input type="range" id="s" min="0" step="0.01" value="0" aria-label="진행"><button id="next">다음 칸</button></div>
 <p class="hint">바닥 칸을 누르면 그 칸만 다시 보여 준다. 그림은 끌어서 돌릴 수 있다.</p>
@@ -57,67 +57,74 @@ const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>(x=clamp(x),x*x*(3-2*
 const isQ=v=>Math.abs(Math.abs(v)-q3)<1e-9,num=v=>String(+v.toFixed(2)+0).replace('-','−');
 const html=v=>isQ(v)?`${v<0?'−':''}<span class="fr"><i>1</i><i>√<u>3</u></i></span>`:num(v);
 const par=(v,s)=>v<0?`(${s})`:s;
-// 숫자와 분수를 한 줄로, 원점 가운데에 쓴다. max보다 넓으면 줄인다
-function put(list,z,max,col){
-  const F=k=>g.font=`700 ${z*k}px -apple-system,"Segoe UI",Helvetica,Arial,sans-serif`,it=list.flatMap(v=>typeof v==='string'?[v]:isQ(v)?(v<0?['−',null]:[null]):[num(v)]);
-  F(1);const w=it.map(t=>{if(t!==null)return g.measureText(t).width;F(.8);const u=g.measureText('√3').width+z*.14;F(1);return u}),all=w.reduce((a,b)=>a+b,0);
-  if(all>max)g.scale(max/all,max/all);
-  let p=-all/2;g.fillStyle=g.strokeStyle=col;g.textBaseline='middle';g.textAlign='center';
-  it.forEach((t,i)=>{const o=p+w[i]/2;p+=w[i];if(t!==null)return g.fillText(t,o,z*.05);
-    F(.8);g.fillText('1',o,-z*.44);g.fillText('√3',o,z*.54);g.lineWidth=z*.07;g.beginPath();g.moveTo(o-w[i]/2,0);g.lineTo(o+w[i]/2,0);
-    const s=g.measureText('√3').width,t3=g.measureText('3').width;g.moveTo(o+s/2-t3*1.02,z*.18);g.lineTo(o+s/2,z*.18);g.stroke();F(1)});
-}
+// 5×7 픽셀 글자. 값 하나를 점 그림으로 만든다
+const FONT={'0':'01110 10001 10001 10001 10001 10001 01110','1':'00100 01100 00100 00100 00100 00100 01110','2':'01110 10001 00001 00110 01000 10000 11111','3':'11110 00001 00001 01110 00001 00001 11110','4':'00010 00110 01010 10010 11111 00010 00010','5':'11111 10000 11110 00001 00001 10001 01110','6':'00110 01000 10000 11110 10001 10001 01110','7':'11111 00001 00010 00100 01000 01000 01000','8':'01110 10001 10001 01110 10001 10001 01110','9':'01110 10001 10001 01111 00001 00010 01100','−':'000 000 000 111 000 000 000','+':'00000 00100 00100 11111 00100 00100 00000','×':'00000 10001 01010 00100 01010 10001 00000','.':'0 0 0 0 0 0 1'};
+const FRAC=['00000100000','00001100000','00000100000','00000100000','00000100000','00000100000','00001110000','00000000000','11111111111','00000000000','00001111111','00001000000','00001011110','00010000001','00010000001','10010001110','01100000001','01100000001','00100011110'];
+const join=(...L)=>{const h=Math.max(...L.map(b=>b.length));return Array.from({length:h},(_,y)=>L.map(b=>{const o=y-((h-b.length)>>1);return b[o]||'0'.repeat(b[0].length)}).join('0'))};
+const text=s=>join(...[...s].map(ch=>FONT[ch].split(' ')));
+const bits={},bm=v=>{const s=typeof v==='string'?v:isQ(v)?(v<0?'-q':'q'):num(v);return bits[s]||(bits[s]=s==='q'?FRAC:s==='-q'?join(text('−'),FRAC):text(s))};
+// 점 그림을 이어진 가로줄로 묶어서 [x, y, 길이]로 돌려준다
+const runs=b=>b.flatMap((row,y)=>[...row.matchAll(/1+/g)].map(q=>[q.index,y,q[0].length]));
 function setup(a,b){A=a;B=b;m=A.length;K=B.length;n=B[0].length;C=A.map(r=>B[0].map((_,j)=>r.reduce((s,v,k)=>s+v*B[k][j],0)));
-  cellT=FALL+(K-1)*.2+.55+.65;end=STAND+m*n*cellT;$('s').max=end}
-const GAP=.14,TH=.15,add=(p,...q)=>q.reduce((s,[v,k])=>[s[0]+v[0]*k,s[1]+v[1]*k,s[2]+v[2]*k],p);
-// 눈이 편하도록 채도를 낮춘 흙빛, 남빛, 풀빛. k가 1보다 작으면 어둡게, 크면 밝게
-const OR=[172,92,64],BL=[70,106,156],GR=[56,120,92],INK='#f6f1e6',mix=(c,k)=>`rgb(${c.map(v=>Math.round(k>1?v+(255-v)*(k-1):v*k))})`;
+  cellT=FALL+(K-1)*.2+.45+.65;end=STAND+m*n*cellT;$('s').max=end}
+const GAP=.16,TH=.15,I=.05,add=(p,...q)=>q.reduce((s,[v,k])=>[s[0]+v[0]*k,s[1]+v[1]*k,s[2]+v[2]*k],p);
+const RGB={a:[214,84,28],b:[38,106,222],c:[22,140,72]},tone=(col,k)=>`rgb(${col.map(v=>Math.round(k>1?v+(255-v)*(k-1):v*k))})`;
 function draw(){
   const W=c.clientWidth,H=c.clientHeight,r=devicePixelRatio||1;if(!W)return;
   if(c.width!==Math.round(W*r)||c.height!==Math.round(H*r)){c.width=Math.round(W*r);c.height=Math.round(H*r)}
-  g.setTransform(r,0,0,r,0,0);g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,W,H);g.lineJoin='round';
+  g.setTransform(r,0,0,r,0,0);g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,W,H);g.lineJoin='miter';
   // 눕힌 채로 위에서 내려다보다가, 세우면서 비스듬히 본다. 가까운 것이 크게 보인다
   const e=ease((T-.7)/1.5),th=e*Math.PI/2,ct=Math.cos(th),st=Math.sin(th),yaw=clamp(.6*e+dy,0,1.35),pit=clamp(1.4-.76*e+dp,.15,1.5);
   const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit),O=[(n-K*ct)/2,K*st/2,(m-K*ct)/2],D=11;
   const cam=(x,y,z)=>{x-=O[0];y-=O[1];z-=O[2];const d=x*sy+z*cy;return[x*cy-z*sy,d*sp-y*cp,d*cp+y*sp]},raw=p=>{const q=cam(...p),f=D/(D-q[2]);return[q[0]*f,q[1]*f,f,q[2]]};
-  const Ua=[-ct,st,0],Zz=[0,0,1],Xx=[1,0,0],Yy=[0,1,0],Ub=[0,st,-ct];
+  const Fx=[cy,0,-sy],Fz=[sy,0,cy];   // 화면을 마주 보는 두 방향
+  const Ua=[-ct,st,0],Na=[st,ct,0],Zz=[0,0,1],Xx=[1,0,0],Yy=[0,1,0],Ub=[0,st,-ct],Nb=[0,ct,st];
   const a3=(u,z)=>add([-GAP*1,0,z],[Ua,u]),b3=(x,u)=>add([x,0,-GAP],[Ub,u]);
   const tag=[a3(K+.5,m/2),b3(n/2,K+.5),[n/2,0,m+.5]];
-  const box=[a3(K,0),a3(K,m),b3(0,K),b3(n,K),[0,0,m],[n,0,m],[n,0,0],a3(0,m),...tag].map(raw),X=box.map(p=>p[0]),Y=box.map(p=>p[1]);
+  const box=[a3(K,0),a3(K,m),b3(0,K),b3(n,K),[0,-TH,m],[n,-TH,m],[n,-TH,0],a3(0,m),add(a3(K,m),[Na,-TH]),...tag].map(raw),X=box.map(p=>p[0]),Y=box.map(p=>p[1]);
   const x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),u=Math.min((W-30)/(x1-x0),(H-40)/(y1-y0),105);
   const pr=p=>{const q=raw(p);return[W/2+(q[0]-(x0+x1)/2)*u,H/2+(q[1]-(y0+y1)/2)*u,q[2]*u,q[3]]};
-  // 얇은 타일. o 앞면 가운데, R 판의 오른쪽, V 판의 위쪽. 숫자는 판에 붙어서 함께 기운다
-  const tile=(o,R,V,w,h,fill,line,lw,list,col,z=.42,TR=R,TV=V)=>{
-    // 앞면 뒤로 두께만큼 옆면을 붙인다. 보이는 옆면만 그리고, 위를 보는 면은 밝게 둔다
-    const N=[TR[1]*TV[2]-TR[2]*TV[1],TR[2]*TV[0]-TR[0]*TV[2],TR[0]*TV[1]-TR[1]*TV[0]],e=[[-w,-h],[w,-h],[w,h],[-w,h]].map(([i,j])=>add(o,[R,i],[V,j])),F=e.map(pr),G=e.map(p=>pr(add(p,[N,-TH])));
-    const area=P=>P.reduce((s,p,i)=>{const q=P[(i+1)%4];return s+p[0]*q[1]-q[0]*p[1]},0),path=P=>{g.beginPath();P.forEach(p=>g.lineTo(p[0],p[1]));g.closePath()},turn=Math.sign(area(F));
-    for(let i=0;i<4;i++){const j=(i+1)%4,P=[F[j],F[i],G[i],G[j]];if(area(P)*turn<=0)continue;
-      const out=add([0,0,0],[R,[0,1,0,-1][i]],[V,[-1,0,1,0][i]]);path(P);g.fillStyle=g.strokeStyle=fill;g.lineWidth=1;g.fill();g.stroke();g.fillStyle=`rgba(0,0,0,${out[1]>.5?.16:.42})`;g.fill()}
-    path(F);
-    g.fillStyle=fill;g.fill();const c=pr(o);path(F.map(p=>[p[0]+(c[0]-p[0])*.15,p[1]+(c[1]-p[1])*.15]));g.fillStyle='rgba(255,255,255,.09)';g.fill();if(line){path(F);g.strokeStyle=line;g.lineWidth=lw;g.stroke()}if(!list)return;
-    const q=pr(o),x=pr(add(o,[TR,.02])),y=pr(add(o,[TV,-.02])),s=.02*100;g.save();g.transform((x[0]-q[0])/s,(x[1]-q[1])/s,(y[0]-q[0])/s,(y[1]-q[1])/s,q[0],q[1]);put(list,z*100,w*170,col);g.restore()};
+  const path=P=>{g.beginPath();P.forEach(p=>g.lineTo(p[0],p[1]));g.closePath()};
+  // 면 위에 붙은 픽셀 글자. o 가운데, R 오른쪽, V 위쪽
+  const decal=(v,o,R,V,size,col)=>{const b=bm(v),w=b[0].length,h=b.length,s=Math.min(size/w,size*(h>7?1.25:.85)/h);g.fillStyle=col;g.beginPath();
+    for(const [x,y,l] of runs(b)){const L=(x-w/2)*s,Q=(x+l-w/2)*s,A=(h/2-y)*s,B=A-s*1.04;[[L,A],[Q,A],[Q,B],[L,B]].forEach(([i,j],k)=>{const p=pr(add(o,[R,i],[V,j]));k?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])});g.closePath()}g.fill()};
+  // 두께가 있는 네모 블록. 세 축 E와 반지름 s, 보이는 면만 밝기를 달리해 칠한다
+  const block=(o,E,s,col,k,edge)=>{const f=[];for(let a=0;a<3;a++)for(const d of[1,-1]){const N=E[a],P=E[(a+1)%3],Q=E[(a+2)%3],sp1=s[(a+1)%3],sq=s[(a+2)%3],m0=add(o,[N,d*s[a]]);
+      const quad=z=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>pr(add(m0,[P,i*(sp1-z)],[Q,j*(sq-z)]))),q=quad(0);
+      const ar=(q[1][0]-q[0][0])*(q[2][1]-q[0][1])-(q[1][1]-q[0][1])*(q[2][0]-q[0][0]);if(ar*d>=0)continue;
+      const l=.62+.38*Math.max(0,N[1]*d)+.2*Math.max(0,N[2]*d)+.04*Math.max(0,N[0]*d);
+      path(q);g.fillStyle=tone(col,k*l*.72);g.fill();path(quad(Math.min(sp1,sq,.45)*.16));g.fillStyle=tone(col,k*l);g.fill();if(edge){path(q);g.strokeStyle=edge;g.lineWidth=2;g.stroke()}f.push(a)}return f};
   const N=m*n,q=T>=STAND?Math.min(N-1,Math.floor((T-STAND)/cellT+1e-9)):-1,ci=q<0?-1:Math.floor(q/n),cj=q%n,t=q<0?0:T-STAND-q*cellT,busy=q>=0&&T<end-1e-6;
-  const land=k=>FALL+(K-1-k)*.2+.55,far=L=>L.sort((a,b)=>raw(a.o)[3]-raw(b.o)[3]),h2=.46;
-  // 두 벽. 왼쪽 벽의 숫자는 서면서 판 안에서 90도 돌아 바로 읽힌다
-  const wall=[],Ra=add([0,0,0],[Ua,-ct],[Zz,-st]),Va=add([0,0,0],[Zz,-ct],[Ua,st]);for(let k=0;k<K;k++){const h=K-.5-k;
-    for(let j=0;j<n;j++)wall.push({o:b3(j+.5,h),R:Xx,V:Ub,v:B[k][j],col:BL,s:busy&&j===cj});
-    for(let i=0;i<m;i++)wall.push({o:a3(h,i+.5),R:Zz,V:Ua,TR:Ra,TV:Va,v:A[i][k],col:OR,s:busy&&i===ci})}
-  far(wall).forEach(w=>tile(w.o,w.R,w.V,h2,h2,mix(w.col,w.s||!busy?1:.5),w.s?INK:null,2,[w.v],w.s||!busy?INK:'rgba(246,241,230,.62)',.5,w.TR,w.TV));
-  // 바닥: 숫자가 바닥 판에 누워 있고, 떨어진 곱만큼 더해진다
-  view=[];for(let i=0;i<m;i++)for(let j=0;j<n;j++){const id=i*n+j;let cnt=0,sum=0,hit=0;
-    for(let k=K-1;k>=0;k--)if(id<q||(id===q&&t>=land(k)-1e-9)){cnt++;sum+=A[i][k]*B[k][j];if(id===q&&busy)hit=Math.max(hit,1-(t-land(k))/.35)}
-    const o=[j+.5,0,i+.5],s=id===q&&busy;hit=clamp(hit);view.push([pr(o),id,u]);
-    tile(o,Xx,[0,0,-1],h2,h2,mix(GR,(cnt?busy&&!s?.85:1:.27)+hit*.4),s?INK:null,2,cnt?[sum]:null,INK,.54)}
-  tag.forEach((p,i)=>{const o=pr(p);g.font=`italic 700 ${clamp(u*.36,18,30)}px "Times New Roman",serif`;g.fillStyle=['#e2a07c','#93b7e3','#86cda6'][i];g.textAlign='center';g.textBaseline='middle';g.fillText(NAME[i],o[0],o[1])});
-  if(busy){const S=.38,go=x=>{x=clamp(x);return x*x*x*(4-3*x)};
-    for(let k=K-1;k>=0;k--){const h=K-.5-k,a=A[ci][k],b=B[k][cj],M=[cj+.5,h,ci+.5];
-      if(t<FLY){ // 주황 판은 왼쪽 벽과, 파란 판은 뒷벽과 나란한 채로 날아온다
-        const f=go((t-.12)/(FLY-.12)),two=[{o:[(cj+.5)*f,h,ci+.5],R:Ra,V:Va,v:a,c:OR},{o:[cj+.5,h,(ci+.5)*f],R:Xx,V:Yy,v:b,c:BL}];
-        far(two).forEach(w=>tile(w.o,w.R,w.V,S,S,mix(w.c,1.06),INK,1.5,[w.v],INK,.46))}
-      else if(t<land(k)){ // 곱한 판은 파란 판과 같은 쪽을 본 채 떨어지고, 바닥에 닿으면서 눕는다
-        const q1=t-FLY,done=q1>.6,x=clamp((t-FALL-(K-1-k)*.2)/.55),f=clamp(x/.65),lie=ease((x-.65)/.35)*Math.PI/2,pop=1+(done?.18*Math.max(0,1-(q1-.6)/.2):.2*Math.max(0,1-q1/.2));
-        const V=[0,Math.cos(lie),-Math.sin(lie)],p=[M[0],h+(S-h)*f*f-(S-TH)*(1-Math.cos(lie)),M[2]];
-        if(done)tile(p,Xx,V,S*pop,S*pop,mix(GR,1.06),INK,1.5,[a*b],INK,.46);else tile(p,Xx,V,.6*pop,S*pop,'#1c1a17','#dcbf78',2.5,[a,'×',b],INK,.4)}}}
+  const land=k=>FALL+(K-1-k)*.2+.4,far=L=>L.sort((a,b)=>raw(a.o)[3]-raw(b.o)[3]),h2=.5-I;
+  // 두 벽. 왼쪽 벽의 숫자는 서면서 90도 돌아 늘 바로 읽힌다
+  const wall=[];for(let k=0;k<K;k++){const h=K-.5-k;
+    for(let j=0;j<n;j++)wall.push({o:add(b3(j+.5,h),[Nb,-TH/2]),E:[Xx,Ub,Nb],f:b3(j+.5,h),R:Xx,V:Ub,N:Nb,v:B[k][j],col:RGB.b,s:busy&&j===cj});
+    for(let i=0;i<m;i++)wall.push({o:add(a3(h,i+.5),[Na,-TH/2]),E:[Ua,Zz,Na],f:a3(h,i+.5),R:add([0,0,0],[Ua,-ct],[Zz,-st]),V:add([0,0,0],[Zz,-ct],[Ua,st]),N:Na,v:A[i][k],col:RGB.a,s:busy&&i===ci})}
+  far(wall).forEach(w=>{const on=w.s||!busy;block(w.o,w.E,[h2,h2,TH/2],w.col,on?1:.42,w.s?'#fff':null);decal(w.v,add(w.f,[w.N,.005]),w.R,w.V,.66,on?'#fff':'rgba(255,255,255,.62)')});
+  // 바닥: 두께는 그대로 두고, 떨어진 곱만큼 숫자가 커진다
+  view=[];const fl=[];for(let i=0;i<m;i++)for(let j=0;j<n;j++){const id=i*n+j;let cnt=0,sum=0,hit=0;
+    for(let k=K-1;k>=0;k--)if(id<q||(id===q&&t>=land(k)-1e-9)){cnt++;sum+=A[i][k]*B[k][j];if(id===q&&busy)hit=Math.max(hit,1-(t-land(k))/.3)}
+    fl.push({o:[j+.5,-TH/2,i+.5],id,cnt,sum,hit:clamp(hit),s:id===q&&busy});view.push([pr([j+.5,0,i+.5]),id,u])}
+  far(fl).forEach(w=>{const p=[w.o[0],.005,w.o[2]];block(w.o,[Xx,Yy,Zz],[h2,TH/2,h2],RGB.c,(w.cnt?w.s?1:.8:.22)+w.hit*.7,w.s?'#fff':null);if(w.cnt)decal(w.sum,p,Fx,[-sy,0,-cy],.68*(1+w.hit*.25),'#fff')});
+  tag.forEach((p,i)=>{const o=pr(p);g.font=`700 ${clamp(u*.36,18,28)}px ui-monospace,Menlo,Consolas,monospace`;g.fillStyle=['#ff8f52','#6fb0ff','#4fe08d'][i];g.textAlign='center';g.textBaseline='middle';g.fillText(NAME[i],o[0],o[1])});
+  // 화면을 향한 픽셀 글자(말풍선, 점수)
+  const flat=(b,x,y,s,col)=>{g.fillStyle=col;const w=b[0].length,h=b.length;for(const [i,j,l] of runs(b))g.fillRect(x+(i-w/2)*s,y+(j-h/2)*s,l*s+.4,s+.4)};
+  const spark=(p,x,cols)=>{if(x<0||x>1)return;const o=pr(p);for(let i=0;i<14;i++){const a=i*2.4,v=u*(.45+(i*37%10)/12)*(1-(1-x)**2),z=Math.max(2,u*.11*(1-x));g.fillStyle=cols[i%cols.length];g.fillRect(o[0]+Math.cos(a)*v-z/2,o[1]+Math.sin(a)*v+u*.5*x*x-z/2,z,z)}};
+  if(busy){const S=.33,go=x=>{x=clamp(x);return x*x*x*(4-3*x)},cube=(p,v,col,s=S,k=1.05)=>{block(p,[Fx,Yy,Fz],[s,s,TH/2],col,k,'rgba(255,255,255,.75)');decal(v,add(p,[Fz,TH/2+.005]),Fx,Yy,s*1.5,'#fff')};
+    for(let k=K-1;k>=0;k--){const h=K-.5-k,a=A[ci][k],b=B[k][cj],M=[cj+.5,h,ci+.5],s=FALL+(K-1-k)*.2;
+      if(t<FLY){const f=go((t-.12)/(FLY-.12)),pa=x=>[S+(cj+.5-S*2)*x,h,ci+.5],pb=x=>[cj+.5,h,S+(ci+.5-S*2)*x];
+        const tail=(P,col)=>{const x=pr(P(Math.max(0,f-.35))),y=pr(P(f)),l=g.createLinearGradient(x[0],x[1],y[0],y[1]+.01);l.addColorStop(0,'transparent');l.addColorStop(1,col);g.strokeStyle=l;g.lineWidth=u*.4;g.beginPath();g.moveTo(x[0],x[1]);g.lineTo(y[0],y[1]);g.stroke()};
+        if(f>.02&&f<.98){tail(pa,'rgba(255,143,82,.55)');tail(pb,'rgba(111,176,255,.55)')}
+        const two=[[pa(f),a,RGB.a],[pb(f),b,RGB.b]].sort((x,y)=>raw(x[0])[3]-raw(y[0])[3]);two.forEach(x=>cube(...x))}
+      else if(t<land(k)){const x=clamp((t-s)/.4),p=[M[0],h+(S*.6-h)*x*x,M[2]],q1=t-FLY,done=q1>.6;
+        if(done){cube(p,a*b,RGB.c,S*(1+.3*Math.max(0,1-(q1-.6)/.2)),1.1)}
+        else{const o=pr(p),L=join(bm(a),text('×'),bm(b)),z=Math.min(u*.82/L[0].length,u*(L.length>7?.62:.4)/L.length,5)*(1+.4*Math.max(0,1-q1/.18)),w=L[0].length*z/2+u*.12,v=L.length*z/2+u*.1;
+          g.fillStyle='#000';g.fillRect(o[0]-w,o[1]-v,w*2,v*2);g.strokeStyle='#ffd84d';g.lineWidth=3;g.strokeRect(o[0]-w,o[1]-v,w*2,v*2);flat(L,o[0],o[1],z,'#fff')}
+        spark(p,q1/.45,['#ff8f52','#6fb0ff','#fff'])}
+      else{const x=(t-land(k))/.5;spark([M[0],.1,M[2]],x,['#4fe08d','#fff']);}
+    }
+    // 떨어질 때마다 점수처럼 +곱
+    for(let k=0;k<K;k++){const x=(t-land(k))/.55;if(x<0||x>1)continue;const v=A[ci][k]*B[k][cj],o=pr([cj+.5,.55+x*.5,ci+.5]),L=v<0?bm(v):join(text('+'),bm(v)),z=Math.max(2,u*.045)*(L.length>7?.7:1),w=L[0].length*z/2+z*2,h=L.length*z/2+z*2,X=o[0]+u*.95;g.globalAlpha=1-x*x*x;g.fillStyle='#000';g.fillRect(X-w,o[1]-h,w*2,h*2);flat(L,X,o[1],z,'#ffd84d');g.globalAlpha=1;break}}
   // 아래 계산식
   let s='';if(q<0)s=T<.7?'두 행렬을 눕혀 놓고':'하나는 왼쪽에, 하나는 위에 세운다';
   else if(!busy)s=`<span class="r">${NAME[2]} 완성!</span>`;
