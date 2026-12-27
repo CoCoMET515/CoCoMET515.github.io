@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko" data-fit>
+<head>
+<meta charset="utf-8">
+<title>세워서 보는 행렬곱</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#fff;--fg:#1d232c;--mu:#5a6472;--rule:#d9dee6;--soft:#f3f5f8;--c1:#2f6cad;--c2:#c8560f;--pu:#8238b3;--ok:#23805a}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:820px;padding:16px;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+p{margin:0}[hidden]{display:none!important}
+#c{display:block;width:100%;height:clamp(330px,56vw,450px);touch-action:none;cursor:grab}#c:active{cursor:grabbing}
+[data-lamp=night] #c{mix-blend-mode:normal!important;background:none!important}
+.seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--soft)}
+.seg button{flex:1;min-width:0;min-height:44px;padding:6px 4px;border:0;border-radius:9px;background:none;color:var(--mu);font:inherit;line-height:1.25;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--c1);color:#fff;font-weight:700}
+.btn{flex:none;min-height:44px;padding:6px 14px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit;cursor:pointer}
+.seg button:not([aria-pressed=true]):hover,.btn:hover{background:#e6eaf0}
+:focus-visible{outline:3px solid #1a73e8;outline-offset:2px}
+.hint{color:var(--mu);font-size:14px;text-align:center}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;height:36px;margin:0;background:none;cursor:pointer;touch-action:pan-y;--a:var(--c1)}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--a) var(--p,0%),#cdd5df var(--p,0%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--a) var(--p,0%),#cdd5df var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border:3px solid #fff;border-radius:50%;background:var(--a);box-shadow:0 1px 4px rgba(20,30,45,.4)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border:3px solid #fff;border-radius:50%;background:var(--a);box-shadow:0 1px 4px rgba(20,30,45,.4)}
+#f{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 8px;min-height:60px;font-size:20px;font-weight:700}
+#f .t{white-space:nowrap}#f .t.off{opacity:.3}#f .r{color:var(--ok)}.A{color:var(--c2)}.B{color:var(--c1)}
+.fr{display:inline-block;vertical-align:middle;line-height:1.15;font-size:.8em;text-align:center}.fr i{display:block;padding:0 3px;font-style:normal}.fr i+i{border-top:2px solid}.fr u{text-decoration:none;border-top:1.5px solid}
+.play{display:flex;align-items:center;gap:12px;margin:6px 0}
+.play .btn:first-child{min-width:92px}
+#edit{margin-top:12px;padding-top:14px;border-top:1px solid var(--rule)}
+.mats{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px}
+.mats div{display:grid;gap:5px;padding:6px 9px;border:solid currentColor;border-width:0 2px;border-radius:9px}
+.mats input{width:50px;height:44px;padding:0;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit;text-align:center}
+.mats input[aria-invalid=true]{border:2px solid #c0271a}
+@media(max-width:480px){body{padding:10px}#f{font-size:17px}.play{gap:8px}.play .btn{padding:6px 10px}.play .btn:first-child{min-width:84px}.mats{gap:6px}.mats div{gap:4px;padding:5px}.mats input{width:41px}}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="왼쪽 행렬과 오른쪽 행렬을 세우고, 숫자가 만나 곱해진 뒤 바닥에 쌓이는 그림"></canvas>
+<div id="f"></div>
+<div class="play"><button class="btn" id="play">❚❚ 멈춤</button><input type="range" id="s" min="0" step="0.01" value="0" aria-label="진행"><button class="btn" id="next">다음 칸</button></div>
+<p class="hint">바닥 칸을 누르면 그 칸만 다시 보여 준다. 그림은 끌어서 돌릴 수 있다.</p>
+<div id="edit" hidden>
+  <div class="seg" role="group" aria-label="크기"><button data-z="2,2,2">2×2 · 2×2</button><button data-z="2,3,2">2×3 · 3×2</button><button data-z="3,3,3">3×3 · 3×3</button></div>
+  <div class="mats"><div id="ia" class="A"></div><b>×</b><div id="ib" class="B"></div></div>
+</div>
+<script>
+const $=i=>document.getElementById(i),c=$('c'),g=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const q3=1/Math.sqrt(3),sigma=location.search==='?sigma';
+const SET={'2,2,2':[[[1,2],[3,1]],[[2,1],[0,3]]],'2,3,2':[[[1,2,0],[0,1,3]],[[2,1],[1,0],[0,2]]],'3,3,3':[[[1,0,2],[0,3,1],[2,1,0]],[[1,2,0],[0,1,1],[3,0,1]]]};
+let A,B,C,m,K,n,NAME=sigma?['D⁻¹','P','Σ⁺']:['A','B','AB'];
+let T=0,end=1,cellT=1,on=false,seen=true,loop=true,goal=0,wait=0,raf=0,prev=0,dy=0,dp=0,hold=null,view=null;
+const STAND=2.4,FLY=1.05,FALL=1.95;   // 세우기가 끝나는 때, 한 칸 안에서 만나는 때와 떨어지는 때
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>(x=clamp(x),x*x*(3-2*x));
+
+// 숫자 표시: 1/√3은 분수로, 나머지는 소수 둘째 자리까지
+const isQ=v=>Math.abs(Math.abs(v)-q3)<1e-9,num=v=>String(+v.toFixed(2)+0).replace('-','−');
+const html=v=>isQ(v)?`${v<0?'−':''}<span class="fr"><i>1</i><i>√<u>3</u></i></span>`:num(v);
+const par=(v,s)=>v<0?`(${s})`:s;
+function put(list,x,y,z,col){ // 글자와 분수를 한 줄로 가운데 맞춰 쓴다
+  const F=k=>g.font=`700 ${z*k}px -apple-system,"Segoe UI",Helvetica,Arial,sans-serif`,it=list.flatMap(v=>typeof v==='string'?[v]:isQ(v)?(v<0?['−',null]:[null]):[num(v)]);
+  F(1);const w=it.map(t=>{if(t!==null)return g.measureText(t).width;F(.74);const u=g.measureText('√3').width+z*.12;F(1);return u});
+  let p=x-w.reduce((a,b)=>a+b,0)/2;g.fillStyle=g.strokeStyle=col;g.textBaseline='middle';g.textAlign='center';
+  it.forEach((t,i)=>{const o=p+w[i]/2;p+=w[i];if(t!==null)return g.fillText(t,o,y+z*.05);
+    F(.74);g.fillText('1',o,y-z*.4);g.fillText('√3',o,y+z*.5);g.lineWidth=Math.max(1.2,z*.07);g.beginPath();g.moveTo(o-w[i]/2,y);g.lineTo(o+w[i]/2,y);
+    const s=g.measureText('√3').width,t3=g.measureText('3').width;g.moveTo(o+s/2-t3*1.02,y+z*.17);g.lineTo(o+s/2,y+z*.17);g.stroke();F(1)});
+}
+function setup(a,b){A=a;B=b;m=A.length;K=B.length;n=B[0].length;C=A.map(r=>B[0].map((_,j)=>r.reduce((s,v,k)=>s+v*B[k][j],0)));
+  SL=.36/K;cellT=FALL+(K-1)*.2+.45+.65;end=STAND+m*n*cellT;$('s').max=end}
+const GAP=.14;let SL=.2;
+function draw(){
+  const W=c.clientWidth,H=c.clientHeight,r=devicePixelRatio||1;if(!W)return;
+  if(c.width!==Math.round(W*r)||c.height!==Math.round(H*r)){c.width=Math.round(W*r);c.height=Math.round(H*r)}
+  const css=getComputedStyle(document.documentElement),[bg,fg,mu,ca,cb,cc]=['--bg','--fg','--mu','--c2','--c1','--ok'].map(v=>css.getPropertyValue(v).trim());
+  g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W,H);
+  // 눕힌 채로 위에서 내려다보다가, 세우면서 비스듬히 본다
+  const e=ease((T-.7)/1.5),th=e*Math.PI/2,yaw=clamp(.62*e+dy,0,1.35),pit=clamp(1.4-.86*e+dp,.15,1.5);
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit),raw=(x,y,z)=>[x*cy-z*sy,(x*sy+z*cy)*sp-y*cp];
+  const a3=(u,z)=>[-u*Math.cos(th)-GAP,u*Math.sin(th),z],b3=(x,u)=>[x,u*Math.sin(th),-u*Math.cos(th)-GAP];
+  const tag=[a3(K+.42,m/2),b3(n/2,K+.42),[n/2,0,m+.5]];
+  const box=[a3(K,0),a3(K,m),b3(0,K),b3(n,K),[0,0,m],[n,0,m],[n,0,0],a3(0,m),...tag].map(p=>raw(...p)),X=box.map(p=>p[0]),Y=box.map(p=>p[1]);
+  const x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),u=Math.min((W-28)/(x1-x0),(H-34)/(y1-y0),105);
+  const pr=(x,y,z)=>{const p=raw(x,y,z);return[W/2+(p[0]-(x0+x1)/2)*u,H/2+(p[1]-(y0+y1)/2)*u]};
+  const fs=clamp(u*.34,13,30);
+  const poly=(pts,col,al,line=al)=>{g.beginPath();pts.forEach(p=>g.lineTo(...pr(...p)));g.closePath();g.lineJoin='round';g.fillStyle=g.strokeStyle=bg;g.lineWidth=5;g.fill();g.stroke();g.globalAlpha=al;g.fillStyle=col;g.fill();g.globalAlpha=line;g.strokeStyle=col;g.lineWidth=1.5;g.stroke();g.globalAlpha=1};
+  const mid=(a,b)=>pr((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2),I=.05;
+  // 지금 계산하는 바닥 칸
+  const N=m*n,q=T>=STAND?Math.min(N-1,Math.floor((T-STAND)/cellT+1e-9)):-1,ci=q<0?-1:Math.floor(q/n),cj=q%n,t=q<0?0:T-STAND-q*cellT,busy=q>=0&&T<end-1e-6;
+  for(let k=0;k<K;k++){const h=K-1-k;
+    for(let j=0;j<n;j++){const p=[b3(j+I,h+I),b3(j+1-I,h+I),b3(j+1-I,h+1-I),b3(j+I,h+1-I)],s=busy&&j===cj;poly(p,cb,s?.34:.13,s?1:.45);const o=mid(p[0],p[2]);put([B[k][j]],o[0],o[1],fs,cb)}
+    for(let i=0;i<m;i++){const p=[a3(h+I,i+I),a3(h+I,i+1-I),a3(h+1-I,i+1-I),a3(h+1-I,i+I)],s=busy&&i===ci;poly(p,ca,s?.34:.13,s?1:.45);const o=mid(p[0],p[2]);put([A[i][k]],o[0],o[1],fs,ca)}}
+  // 바닥: 떨어진 곱이 한 장씩 쌓이고, 맨 위에 지금까지의 합을 적는다
+  const land=k=>FALL+(K-1-k)*.2+.45;view=[];
+  for(let d=0;d<m+n-1;d++)for(let i=0;i<m;i++){const j=d-i;if(j<0||j>=n)continue;const id=i*n+j;
+    let cnt=0,sum=0;for(let k=K-1;k>=0;k--)if(id<q||(id===q&&t>=land(k)-1e-9)){cnt++;sum+=A[i][k]*B[k][j]}
+    const x=[j+I,j+1-I],z=[i+I,i+1-I],top=y=>[[x[0],y,z[0]],[x[1],y,z[0]],[x[1],y,z[1]],[x[0],y,z[1]]],s=id===q&&busy;
+    if(!cnt)poly(top(0),cc,s?.16:.05,s?.9:.35);
+    for(let l=0;l<cnt;l++){const y=l*SL,Y=y+SL-.03;poly([[x[0],y,z[1]],[x[1],y,z[1]],[x[1],Y,z[1]],[x[0],Y,z[1]]],cc,.5,.7);poly([[x[1],y,z[0]],[x[1],y,z[1]],[x[1],Y,z[1]],[x[1],Y,z[0]]],cc,.62,.7);poly(top(Y),cc,s?.36:.22,.8)}
+    const o=pr(j+.5,cnt*SL,i+.5);view.push([o,id,u]);if(cnt)put([sum],o[0],o[1],fs*1.08,fg)}
+  tag.forEach((p,i)=>{const o=pr(...p);g.font=`italic 700 ${clamp(u*.36,18,30)}px "Times New Roman",serif`;g.fillStyle=[ca,cb,cc][i];g.textAlign='center';g.textBaseline='middle';g.fillText(NAME[i],...o)});
+  if(busy)for(let k=K-1;k>=0;k--){
+    const h=K-1-k+.5,a=A[ci][k],b=B[k][cj],R=Math.max(u*.3,13);
+    const ball=(p,v,col,al,rr=R)=>{const o=pr(...p);g.globalAlpha=al;g.beginPath();g.arc(o[0],o[1],rr,0,7);g.fillStyle=col;g.fill();g.globalAlpha=1;if(v!==null)put([v],o[0],o[1],Math.min(fs,rr*1.05),bg)};
+    const pa=f=>[-GAP+(cj+.5+GAP)*f,h,ci+.5],pb=f=>[cj+.5,h,-GAP+(ci+.5+GAP)*f],go=x=>{x=clamp(x);return x*x*x*(4-3*x)};
+    if(t<FLY){const f=x=>go((x-.12)/(FLY-.12));for(const s of[.2,.13,.06]){ball(pa(f(t-s)),null,ca,.13,R*.85);ball(pb(f(t-s)),null,cb,.13,R*.85)}ball(pb(f(t)),b,cb,1);ball(pa(f(t)),a,ca,1)}
+    else if(t<land(k)){const s=FALL+(K-1-k)*.2,x=clamp((t-s)/.45),y=h+((K-1-k+1)*SL-h)*x*x,o=pr(cj+.5,y,ci+.5),done=t>FLY+.55,pop=1+.35*Math.max(0,1-(t-FLY)/.22)+(done?.25*Math.max(0,1-(t-FLY-.55)/.2):0),z=fs*pop,w=(done?u*.36:Math.max(u*.62,fs*1.75))*pop,hh=Math.max(u*.32,fs*.95)*pop;
+      g.beginPath();g.roundRect(o[0]-w,o[1]-hh,w*2,hh*2,hh);g.fillStyle=done?cc:bg;g.fill();g.strokeStyle=cc;g.lineWidth=2.5;g.stroke();
+      if(done)put([a*b],o[0],o[1],z,bg);else put([a,'×',b],o[0],o[1],z*.86,fg)}
+  }
+  // 아래 계산식
+  let s='';if(q<0)s=T<.7?'두 행렬을 눕혀 놓고':'하나는 왼쪽에, 하나는 위에 세운다';
+  else if(!busy)s=`<span class="r">${NAME[2]} 완성</span>`;
+  else{s=A[ci].map((a,k)=>`<span class="t ${t<FLY?'off':''}">${k?'+ ':''}<span class="A">${par(a,html(a))}</span>×<span class="B">${par(B[k][cj],html(B[k][cj]))}</span></span>`).join('');s+=`<span class="t r ${t<land(0)?'off':''}">= ${html(C[ci][cj])}</span>`}
+  if($('f').dataset.s!==s){$('f').dataset.s=s;$('f').innerHTML=s}
+  $('s').value=T;$('s').style.setProperty('--p',T/end*100+'%');
+}
+// 자동 재생: 첫 칸은 천천히, 그다음은 빠르게. 화면에 안 보이면 멈춤
+function tick(t){raf=0;if(!on||!seen)return;const dt=Math.min(60,t-(prev||t))/1000;prev=t;
+  if(wait>0)wait-=dt;else if(T>=end){T=0;wait=.3}
+  else{T+=dt*(loop&&T>STAND+cellT?1.7:1);const g=loop?end:goal;if(T>=g-1e-6){T=g;if(!loop){draw();return stop()}wait=3.5}}
+  draw();raf=requestAnimationFrame(tick)}
+function run(){if(on&&seen&&!raf){prev=0;raf=requestAnimationFrame(tick)}}
+function stop(){on=false;$('play').textContent='▶ 재생'}
+function start(l,to){loop=l;goal=to;wait=0;on=true;$('play').textContent='❚❚ 멈춤';run()}
+function cell(id){T=STAND+id*cellT;const to=id===m*n-1?end:T+cellT-.02;if(still){stop();T=to;draw()}else{draw();start(false,to)}}
+$('play').onclick=()=>on?stop():start(true);
+$('s').oninput=e=>{stop();T=+e.target.value;draw()};
+$('next').onclick=()=>{const id=T<STAND?0:Math.floor((T-STAND+.05)/cellT)+1;cell(id>=m*n?0:id)};
+c.onpointerdown=e=>{hold=[e.clientX,e.clientY,0];c.setPointerCapture(e.pointerId)};
+c.onpointermove=e=>{if(!hold)return;const x=e.clientX-hold[0],y=e.clientY-hold[1];hold[2]+=Math.hypot(x,y);if(hold[2]<6)return;dy=clamp(dy-x*.008,-1.35,1.35);dp=clamp(dp+y*.008,-1.3,1.3);hold[0]=e.clientX;hold[1]=e.clientY;draw()};
+c.onpointerup=e=>{if(hold&&hold[2]<6){const b=c.getBoundingClientRect(),d=view.map(([o,id,u])=>[Math.hypot(e.clientX-b.left-o[0],e.clientY-b.top-o[1])/u,id]).sort((a,b)=>a[0]-b[0])[0];if(d&&d[0]<.55)cell(d[1])}hold=null};
+c.onpointercancel=()=>hold=null;
+// 숫자 바꾸기
+function form(){document.querySelectorAll('[data-z]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.z===[m,K,n].join()));
+  for(const [id,M,name] of[['ia',A,'왼쪽'],['ib',B,'오른쪽']]){const d=$(id);d.style.gridTemplateColumns=`repeat(${M[0].length},auto)`;d.replaceChildren(...M.flatMap((r,i)=>r.map((v,j)=>{const x=document.createElement('input');x.value=v;x.maxLength=5;x.autocomplete='off';x.setAttribute('aria-label',`${name} 행렬 ${i+1}행 ${j+1}열`);x.onfocus=()=>x.select();
+    x.oninput=()=>{const s=x.value.trim().replace('−','-'),v=Number(s),ok=s!==''&&Number.isFinite(v)&&Math.abs(v)<1000;x.setAttribute('aria-invalid',!ok);if(ok){M[i][j]=v;setup(A,B);draw()}};return x})))}}
+function size(z){setup(...SET[z].map(M=>M.map(r=>[...r])));form();T=0;draw();if(!still)start(true)}
+document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>size(b.dataset.z));
+if(sigma){setup([[q3,0],[0,1]],[[1,0,0],[0,1,0]]);if(!still)start(true)}else{$('edit').hidden=false;size('2,3,2')}
+if(still){stop();T=end}
+draw();new ResizeObserver(draw).observe(c);
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-lamp']});
+new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting;run()}).observe(c);
+</script>
+</body>
+</html>
