@@ -69,7 +69,7 @@ function put(list,z,max,col){
 }
 function setup(a,b){A=a;B=b;m=A.length;K=B.length;n=B[0].length;C=A.map(r=>B[0].map((_,j)=>r.reduce((s,v,k)=>s+v*B[k][j],0)));
   cellT=FALL+(K-1)*.2+.55+.65;end=STAND+m*n*cellT;$('s').max=end}
-const GAP=.14,add=(p,...q)=>q.reduce((s,[v,k])=>[s[0]+v[0]*k,s[1]+v[1]*k,s[2]+v[2]*k],p);
+const GAP=.14,TH=.15,add=(p,...q)=>q.reduce((s,[v,k])=>[s[0]+v[0]*k,s[1]+v[1]*k,s[2]+v[2]*k],p);
 const OR=[200,86,15],BL=[47,108,173],GR=[35,128,90],mix=(c,k,to=255)=>`rgb(${c.map(v=>Math.round(to+(v-to)*k))})`;
 function draw(){
   const W=c.clientWidth,H=c.clientHeight,r=devicePixelRatio||1;if(!W)return;
@@ -85,9 +85,14 @@ function draw(){
   const box=[a3(K,0),a3(K,m),b3(0,K),b3(n,K),[0,0,m],[n,0,m],[n,0,0],a3(0,m),...tag].map(raw),X=box.map(p=>p[0]),Y=box.map(p=>p[1]);
   const x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),u=Math.min((W-30)/(x1-x0),(H-40)/(y1-y0),105);
   const pr=p=>{const q=raw(p);return[W/2+(q[0]-(x0+x1)/2)*u,H/2+(q[1]-(y0+y1)/2)*u,q[2]*u,q[3]]};
-  // 두께 없는 판. o 가운데, R 판의 오른쪽, V 판의 위쪽. 숫자는 판에 붙어서 함께 기운다
+  // 얇은 타일. o 앞면 가운데, R 판의 오른쪽, V 판의 위쪽. 숫자는 판에 붙어서 함께 기운다
   const tile=(o,R,V,w,h,fill,line,lw,list,col,z=.42,TR=R,TV=V)=>{
-    g.beginPath();[[-w,-h],[w,-h],[w,h],[-w,h]].forEach(([i,j])=>{const p=pr(add(o,[R,i],[V,j]));g.lineTo(p[0],p[1])});g.closePath();
+    // 앞면 뒤로 두께만큼 옆면을 붙인다. 보이는 옆면만 그리고, 위를 보는 면은 밝게 둔다
+    const N=[TR[1]*TV[2]-TR[2]*TV[1],TR[2]*TV[0]-TR[0]*TV[2],TR[0]*TV[1]-TR[1]*TV[0]],e=[[-w,-h],[w,-h],[w,h],[-w,h]].map(([i,j])=>add(o,[R,i],[V,j])),F=e.map(pr),G=e.map(p=>pr(add(p,[N,-TH])));
+    const area=P=>P.reduce((s,p,i)=>{const q=P[(i+1)%4];return s+p[0]*q[1]-q[0]*p[1]},0),path=P=>{g.beginPath();P.forEach(p=>g.lineTo(p[0],p[1]));g.closePath()},turn=Math.sign(area(F));
+    for(let i=0;i<4;i++){const j=(i+1)%4,P=[F[j],F[i],G[i],G[j]];if(area(P)*turn<=0)continue;
+      const out=add([0,0,0],[R,[0,1,0,-1][i]],[V,[-1,0,1,0][i]]);path(P);g.fillStyle=g.strokeStyle=fill;g.lineWidth=1;g.fill();g.stroke();g.fillStyle=`rgba(0,0,0,${out[1]>.5?.16:.42})`;g.fill()}
+    path(F);
     g.fillStyle=fill;g.fill();g.strokeStyle=line;g.lineWidth=lw;g.stroke();if(!list)return;
     const q=pr(o),x=pr(add(o,[TR,.02])),y=pr(add(o,[TV,-.02])),s=.02*100;g.save();g.transform((x[0]-q[0])/s,(x[1]-q[1])/s,(y[0]-q[0])/s,(y[1]-q[1])/s,q[0],q[1]);put(list,z*100,w*170,col);g.restore()};
   const N=m*n,q=T>=STAND?Math.min(N-1,Math.floor((T-STAND)/cellT+1e-9)):-1,ci=q<0?-1:Math.floor(q/n),cj=q%n,t=q<0?0:T-STAND-q*cellT,busy=q>=0&&T<end-1e-6;
@@ -110,7 +115,7 @@ function draw(){
         far(two).forEach(w=>tile(w.o,w.R,w.V,S,S,mix(w.c,1),'#fff',1.5,[w.v],'#fff'))}
       else if(t<land(k)){ // 곱한 판은 파란 판과 같은 쪽을 본 채 떨어지고, 바닥에 닿으면서 눕는다
         const q1=t-FLY,done=q1>.6,x=clamp((t-FALL-(K-1-k)*.2)/.55),f=clamp(x/.65),lie=ease((x-.65)/.35)*Math.PI/2,pop=1+(done?.18*Math.max(0,1-(q1-.6)/.2):.2*Math.max(0,1-q1/.2));
-        const V=[0,Math.cos(lie),-Math.sin(lie)],p=[M[0],h+(S-h)*f*f-(S-.02)*(1-Math.cos(lie)),M[2]];
+        const V=[0,Math.cos(lie),-Math.sin(lie)],p=[M[0],h+(S-h)*f*f-(S-TH)*(1-Math.cos(lie)),M[2]];
         if(done)tile(p,Xx,V,S*pop,S*pop,mix(GR,1),'#fff',1.5,[a*b],'#fff');else tile(p,Xx,V,.6*pop,S*pop,'#fff',mix(GR,1),2.5,[a,'×',b],'#1d232c',.38)}}}
   // 아래 계산식
   let s='';if(q<0)s=T<.7?'두 행렬을 눕혀 놓고':'하나는 왼쪽에, 하나는 위에 세운다';
