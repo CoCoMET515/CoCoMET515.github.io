@@ -110,7 +110,7 @@ function draw(){
   // 화면을 향한 픽셀 글자(말풍선, 점수)
   const flat=(b,x,y,s,col)=>{g.fillStyle=col;const w=b[0].length,h=b.length;for(const [i,j,l] of runs(b))g.fillRect(x+(i-w/2)*s,y+(j-h/2)*s,l*s+.4,s+.4)};
   const spark=(p,x,cols)=>{if(x<0||x>1)return;const o=pr(p);for(let i=0;i<14;i++){const a=i*2.4,v=u*(.45+(i*37%10)/12)*(1-(1-x)**2),z=Math.max(2,u*.11*(1-x));g.fillStyle=cols[i%cols.length];g.fillRect(o[0]+Math.cos(a)*v-z/2,o[1]+Math.sin(a)*v+u*.5*x*x-z/2,z,z)}};
-  if(busy){const S=.33,go=x=>{x=clamp(x);return x*x*x*(4-3*x)},cube=(p,v,col,s=S,k=1.05)=>{block(p,[Fx,Yy,Fz],[s,s,TH/2],col,k,'rgba(255,255,255,.75)');decal(v,add(p,[Fz,TH/2+.005]),Fx,Yy,s*1.5,'#fff')};
+  if(busy){const S=.33,go=x=>{x=clamp(x);return x*x*x*(4-3*x)},cube=(p,v,col,s=S,k=1.05)=>{block(p,[Fx,Yy,Fz],[s,s,s],col,k,'rgba(255,255,255,.75)');decal(v,add(p,[Fz,s+.005]),Fx,Yy,s*1.5,'#fff')};
     for(let k=K-1;k>=0;k--){const h=K-.5-k,a=A[ci][k],b=B[k][cj],M=[cj+.5,h,ci+.5],s=FALL+(K-1-k)*.2;
       if(t<FLY){const f=go((t-.12)/(FLY-.12)),pa=x=>[S+(cj+.5-S*2)*x,h,ci+.5],pb=x=>[cj+.5,h,S+(ci+.5-S*2)*x];
         const tail=(P,col)=>{const x=pr(P(Math.max(0,f-.35))),y=pr(P(f)),l=g.createLinearGradient(x[0],x[1],y[0],y[1]+.01);l.addColorStop(0,'transparent');l.addColorStop(1,col);g.strokeStyle=l;g.lineWidth=u*.4;g.beginPath();g.moveTo(x[0],x[1]);g.lineTo(y[0],y[1]);g.stroke()};
