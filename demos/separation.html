@@ -2,7 +2,7 @@
 <html lang="ko" data-fit><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>변수분리 시뮬레이터</title>
 <style>
-:root{--bg:#fff;--fg:#2a1d14;--mu:#6b5747;--rule:#e2d5bf;--soft:#faf5ea;--c1:#2f6cad;--c2:#c8560f;--pu:#8238b3;--ok:#23805a}
+:root{--bg:#fff;--fg:#1d232c;--mu:#5a6472;--rule:#d9dee6;--soft:#f3f5f8;--c1:#2f6cad;--c2:#c8560f;--pu:#8238b3;--ok:#23805a}
 *{box-sizing:border-box}
 body{margin:0 auto;max-width:820px;padding:16px;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
 p{margin:0}
@@ -11,15 +11,15 @@ canvas{display:block;width:100%;touch-action:pan-y;cursor:grab}canvas:active{cur
 .seg button{flex:1;min-width:0;min-height:44px;padding:6px 4px;border:0;border-radius:9px;background:none;color:var(--mu);font:inherit;line-height:1.25;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--c1);color:#fff;font-weight:700}
 .btn{min-height:44px;padding:6px 16px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit;cursor:pointer}
-.seg button:not([aria-pressed=true]):hover,.btn:hover{background:#f1e8d6}
-:focus-visible{outline:3px solid #d08a1c;outline-offset:2px}
+.seg button:not([aria-pressed=true]):hover,.btn:hover{background:#e6eaf0}
+:focus-visible{outline:3px solid #1a73e8;outline-offset:2px}
 .card{padding:12px 14px;border-radius:12px;background:var(--soft)}
 .hint{color:var(--mu);font-size:14px;text-align:center}
 input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;height:36px;margin:0;background:none;cursor:pointer;touch-action:pan-y;--a:var(--c1)}
-input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--a) var(--p,50%),#dccfb8 var(--p,50%))}
-input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--a) var(--p,50%),#dccfb8 var(--p,50%))}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border:3px solid #fff;border-radius:50%;background:var(--a);box-shadow:0 1px 4px rgba(35,14,0,.45)}
-input[type=range]::-moz-range-thumb{width:18px;height:18px;border:3px solid #fff;border-radius:50%;background:var(--a);box-shadow:0 1px 4px rgba(35,14,0,.45)}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--a) var(--p,50%),#cdd5df var(--p,50%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--a) var(--p,50%),#cdd5df var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border:3px solid #fff;border-radius:50%;background:var(--a);box-shadow:0 1px 4px rgba(20,30,45,.4)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border:3px solid #fff;border-radius:50%;background:var(--a);box-shadow:0 1px 4px rgba(20,30,45,.4)}
 .x{color:var(--c1)}.y{color:var(--c2)}
 .eq{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;font:italic 21px "Times New Roman",serif}
 .eq input{width:104px;height:44px;padding:4px 8px;border:2px solid var(--k);border-radius:10px;background:var(--bg);color:var(--fg);font:18px "Times New Roman",serif;text-align:center}
@@ -31,9 +31,9 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:3px solid #fff
 figure{min-width:0;margin:0;padding:8px 0 4px;border:1px solid var(--rule);border-radius:12px}
 figcaption{padding:0 10px;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}figcaption i{font:italic 17px "Times New Roman",serif}
 #two{grid-column:1/-1;display:flex;gap:8px}#two figure{flex:none}#area span{display:inline-block;margin:0 8px}
-svg{display:block;width:100%}svg text{font-size:12px;fill:#6b5747}svg .th{font:italic 700 15px "Times New Roman",serif;fill:var(--fg);paint-order:stroke;stroke:#fff;stroke-width:4px}
+svg{display:block;width:100%}svg text{font-size:12px;fill:#5a6472}svg .th{font:italic 700 15px "Times New Roman",serif;fill:var(--fg);paint-order:stroke;stroke:#fff;stroke-width:4px}
 #area{grid-column:1/-1;padding:8px 10px;border-radius:12px;background:var(--soft);text-align:center}#area b{font-size:18px}
-.key{margin:10px 0;color:var(--mu);font-size:14px;text-align:center}.key i{display:inline-block;width:22px;margin:0 6px 0 12px;vertical-align:middle;border-top:4px solid #b5a68d}.key i.g{border-top:3px solid var(--ok)}
+.key{margin:10px 0;color:var(--mu);font-size:14px;text-align:center}.key i{display:inline-block;width:22px;margin:0 6px 0 12px;vertical-align:middle;border-top:4px solid #a3adba}.key i.g{border-top:3px solid var(--ok)}
 .play{display:block;width:100%;margin:8px 0;background:var(--c1);border-color:var(--c1);color:#fff;font-weight:700}.play:hover{background:#275c95}
 .sum{overflow-wrap:break-word}.sum p+p{margin-top:8px}
 @media(max-width:480px){body{padding:10px}figcaption{padding:0 8px;font-size:14px}}
@@ -75,7 +75,7 @@ function panel(b,W,H,xl,yl,free){
  const step=r=>{const p=10**Math.floor(Math.log10(r/4)),q=r/4/p;return p*(q>5?10:q>2?5:q>1?2:1)};
  let s=step(x1-x0);while(s*u<30)s*=2;for(let v=Math.ceil(x0/s)*s;v<=x1+1e-9;v+=s)if(Math.abs(v)>1e-9){grid+=`M${X(v)} ${Y(y0)}V${Y(y1)}`;h+=t(X(v),ay+16,num(v))}
  s=step(y1-y0);while(s*w<20)s*=2;for(let v=Math.ceil(y0/s)*s;v<=y1+1e-9;v+=s)if(Math.abs(v)>1e-9){grid+=`M${X(x0)} ${Y(v)}H${X(x1)}`;h+=t(ax-7,Y(v)+4,num(v),'end')}
- return {X,Y,h:`<path d="${grid}" stroke="#ece3d2" fill="none"/>`+h+`<path d="M${ax} ${Y(y0)}V${ye}M${X(x0)} ${ay}H${xe}M${ax-4} ${ye+7}L${ax} ${ye}l4 7M${xe-7} ${ay-4}L${xe} ${ay}l-7 4" fill="none" stroke="#6b5747" stroke-width="1.5"/>`+t(ax+8,ye+6,yl,'start','th')+t(xe,ay-9,xl,'end','th')}}
+ return {X,Y,h:`<path d="${grid}" stroke="#e3e7ed" fill="none"/>`+h+`<path d="M${ax} ${Y(y0)}V${ye}M${X(x0)} ${ay}H${xe}M${ax-4} ${ye+7}L${ax} ${ye}l4 7M${xe-7} ${ay-4}L${xe} ${ay}l-7 4" fill="none" stroke="#5a6472" stroke-width="1.5"/>`+t(ax+8,ye+6,yl,'start','th')+t(xe,ay-9,xl,'end','th')}}
 const path=(p,pts,c,w)=>`<path d="${pts.map((a,i)=>(i?'L':'M')+p.X(a[0])+' '+p.Y(a[1])).join('')}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
 const bars=(p,list,c)=>`<path d="${list.map(([a,b,v])=>`M${p.X(a)} ${p.Y(0)}V${p.Y(v)}H${p.X(b)}V${p.Y(0)}Z`).join('')}" fill="${c}" fill-opacity="0.35" stroke="${c}" stroke-width="${list.length>50?0:.8}"/>`;
 const integral=(fn,a,b)=>{let s=0,d=(b-a)/200;for(let i=0;i<200;i++)s+=fn(a+(i+.5)*d)*d;return s};
@@ -105,8 +105,8 @@ function draw(){
  const lastBar=(p,l,c)=>l.length?bars(p,l.slice(-1),c).replace('0.35','0.8'):'';
  put('p1',A.h+bars(A,fb,'#2f6cad')+lastBar(A,fb,'#2f6cad')+path(A,fc,'#2f6cad',2.5),Wa,Hb);
  put('p2',B.h+bars(B,gb,'#c8560f')+lastBar(B,gb,'#c8560f')+path(B,gc,'#c8560f',2.5),Wb,Hb);
- put('p3',C.h+path(C,ex,'#b5a68d',4)+path(C,line,'#23805a',2.5)+dot(C,line[m]));
- put('p4',D.h+path(D,exact,'#b5a68d',4)+path(D,xs.map((x,i)=>[x,ys[i]]),'#23805a',2.5)+dot(D,[xs[m],ys[m]]));
+ put('p3',C.h+path(C,ex,'#a3adba',4)+path(C,line,'#23805a',2.5)+dot(C,line[m]));
+ put('p4',D.h+path(D,exact,'#a3adba',4)+path(D,xs.map((x,i)=>[x,ys[i]]),'#23805a',2.5)+dot(D,[xs[m],ys[m]]));
  $('n1').textContent=`${fx}  dx`;$('n2').textContent=dyy?'dy / y':`${G}  dy`;
  const sum=fb.reduce((s,[a,b,v])=>s+v*(b-a),0),true_=exact[Math.round(xs[m]/.005)];
  $('area').innerHTML=m?`<span>진한 칸 넓이 <b class="x">${num(fb[m-1][2]*h)}</b> = <b class="y">${num(gb[m-1][2]*dy[m-1])}</b></span><span>칸 ${m}개 합 <b class="x">${num(sum)}</b> = <b class="y">${num(gb.reduce((s,[a,b,v])=>s+v*(b-a),0))}</b></span>`:'x를 오른쪽으로 옮기면 칸이 채워진다.';

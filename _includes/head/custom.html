@@ -61,8 +61,8 @@
 .article__content h1,.article__content h2,.article__content h3{scroll-margin-top:76px}
 .article__section-navigator{border-top:1px solid var(--rule)}
 .col-main .MJXc-display,.col-main .MathJax_Display{max-width:100%;overflow-x:auto;overflow-y:hidden}
-[data-lamp=night] .artifact:not(.artifact--full){background:none;border-color:var(--rule)}
-[data-lamp=night] .artifact:not(.artifact--full):not(:fullscreen) iframe{mix-blend-mode:multiply}
+[data-lamp=night] .artifact{filter:brightness(.9)}
+[data-lamp=night] .artifact--full,[data-lamp=night] .artifact:fullscreen{filter:none}
 /* 글 차례 메모지 */
 .has-aside .col-aside{width:252px}
 .has-aside .col-aside>.page__aside{position:-webkit-sticky !important;position:sticky !important;top:92px !important;left:auto !important;width:auto;padding-left:32px;overflow:visible}
