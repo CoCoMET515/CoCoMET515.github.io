@@ -1,0 +1,16 @@
+{
+  "id": "/edit.html",
+  "name": "EDITOR",
+  "short_name": "EDITOR",
+  "lang": "ko",
+  "start_url": "/edit.html",
+  "scope": "/edit",
+  "display": "standalone",
+  "theme_color": "#4a2917",
+  "background_color": "#ffffff",
+  "icons": [
+    { "src": "/assets/edit-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/edit-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/assets/edit-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

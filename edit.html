@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com;style-src 'unsafe-inline' https://cdnjs.cloudflare.com;font-src 'self' https://cdnjs.cloudflare.com;frame-src 'self';img-src 'self' https:;connect-src 'self' https://api.github.com https://generativelanguage.googleapis.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';manifest-src 'self';script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com;style-src 'unsafe-inline' https://cdnjs.cloudflare.com;font-src 'self' https://cdnjs.cloudflare.com;frame-src 'self';img-src 'self' https:;connect-src 'self' https://api.github.com https://generativelanguage.googleapis.com">
 <title>블로그 편집</title>
 <script>
 /* 블로그와 같은 나무 색(blog-skin)과 낮·밤(blog-lamp) 설정을 함께 씀 */
@@ -11,7 +11,9 @@
 </script>
 <link rel="icon" href="/assets/admin-icon.svg?v=3" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/admin-icon.png?v=3">
-<meta name="apple-mobile-web-app-title" content="블로그 편집">
+<link rel="manifest" href="/assets/edit.webmanifest">
+<meta name="theme-color" content="#4a2917">
+<meta name="apple-mobile-web-app-title" content="EDITOR">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <style>
 /* 수학 서재 디자인: 색과 모양은 블로그(_includes/head/custom.html, index.html, _includes/contents.html)와 같은 값 */
