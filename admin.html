@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com;style-src 'unsafe-inline' https://cdnjs.cloudflare.com;font-src 'self' https://cdnjs.cloudflare.com;frame-src 'self';img-src 'self' https:;connect-src https://api.github.com https://generativelanguage.googleapis.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com;style-src 'unsafe-inline' https://cdnjs.cloudflare.com;font-src 'self' https://cdnjs.cloudflare.com;frame-src 'self';img-src 'self' https:;connect-src 'self' https://api.github.com https://generativelanguage.googleapis.com">
 <title>블로그 편집</title>
 <script>
 /* 블로그와 같은 나무 색(blog-skin)과 낮·밤(blog-lamp) 설정을 함께 씀 */
@@ -50,6 +50,9 @@ header :focus-visible,#desk :focus-visible,#board :focus-visible{outline:3px sol
 /* 알림: 어디까지 내려가 있어도 화면 위쪽에 떠 있음 */
 #msg{position:fixed;z-index:60;top:calc(72px + env(safe-area-inset-top) + var(--vt,0px));left:50%;transform:translateX(-50%);width:max-content;max-width:min(560px,calc(100% - 24px));margin:0;padding:12px 22px;color:#fff6e6;background:#5a2f18;border:1px solid #c89a6a;border-radius:10px;box-shadow:0 8px 24px rgba(35,14,0,.5);font-weight:600;text-align:center;overflow-wrap:anywhere;cursor:pointer;transition:opacity .25s,visibility .25s}
 #msg:empty,#msg.off{opacity:0;visibility:hidden}
+/* 새 버전 알림: 화면 아래쪽 */
+#fresh{position:fixed;z-index:59;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 24px);padding:10px 10px 10px 20px;color:#fff6e6;background:#5a2f18;border:1px solid #c89a6a;border-radius:12px;box-shadow:0 8px 24px rgba(35,14,0,.5);font-weight:600}
+#fresh span{margin-right:8px}#fresh button{min-height:44px;border:0;background:none;white-space:nowrap}#fresh #freshgo{color:#2a1d14;background:#ffd37a;font-weight:700}#fresh :focus-visible{outline-color:#ffcf6b}
 #login{width:min(400px,calc(100% - 24px));margin:9vh auto;padding:28px 26px;background:var(--paper);box-shadow:8px 14px 26px var(--sh)}
 /* 칠판. 글을 여는 동안 칠판과 책상은 숨김 */
 #ed:not([hidden])~*{display:none}
@@ -161,6 +164,7 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents))>div{display:flex;jus
 <div id="skins" role="group" aria-label="나무 색"></div>
 <button id="out" aria-label="로그아웃" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M9 12h11M16 8l4 4-4 4"/></svg><span>로그아웃</span></button></div></header>
 <p id="msg" role="status"></p>
+<div role="status"><div id="fresh" hidden><span>새 버전이 있어요</span><button id="freshno">나중에</button><button id="freshgo">업데이트</button></div></div>
 <section id="login"><label>GitHub 토큰<input id="token" type="password"></label><button id="in">로그인</button></section>
 <main id="app" hidden>
 <section id="ed" hidden><div id="sheet"><label>제목<input id="title"></label><label>태그 (쉼표로 구분)<input id="tags"></label>
@@ -186,6 +190,7 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents))>div{display:flex;jus
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.2.4/purify.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script>
+const pageOf=d=>[...d.querySelectorAll('style')].map(x=>x.textContent).join('')+d.body.innerHTML.trim(),MINE=pageOf(document); /* 화면이 바뀌기 전의 이 페이지. 새 버전 확인에 씀 */
 const REPO='ahffkdy515/ahffkdy515.github.io',BRANCH='master',NAV='_data/navigation.yml';
 const $=i=>document.getElementById(i),say=(t,stay)=>{const m=$('msg');clearTimeout(say.t);m.textContent=t;m.classList.remove('off');if(!stay)say.t=setTimeout(()=>m.classList.add('off'),5000)};
 /* 안내를 누르면 닫힘. 화면 키보드가 화면을 밀어도 보이는 곳에 둠 */
@@ -493,6 +498,16 @@ addEventListener('drop',e=>{if(!hasFiles(e))return;e.preventDefault();$('ed').cl
  if($('ed').hidden||!$('ed').contains(e.target))return;
  const n=[...$('view').children].findIndex(x=>x.contains(e.target));addArtifacts([...e.dataTransfer.files],blocks[n])});
 onbeforeunload=()=>keep();
+/* 새 버전 확인: 열 때, 앱에 돌아올 때, 켜 둔 동안 5분마다 사이트의 페이지와 비교. 인터넷이 없으면 조용히 넘어감 */
+let skipped='',newest='';
+async function check(){if(document.visibilityState==='hidden')return;
+ try{const r=await fetch(location.pathname,{cache:'no-cache'});if(!r.ok)return;
+  newest=pageOf(new DOMParser().parseFromString(await r.text(),'text/html'));$('fresh').hidden=newest===MINE||newest===skipped}catch(e){}}
+$('freshno').onclick=()=>{skipped=newest;$('fresh').hidden=true};
+$('freshgo').onclick=()=>{if(busy)return say('지금 하는 작업이 끝나면 다시 눌러 주세요.');
+ keep();if(cur&&dirty&&!$('ed').hidden&&snap()!==last)return say('쓰던 글을 임시 저장하지 못했어요. 글을 먼저 저장해 주세요.');
+ location.reload()};
+document.addEventListener('visibilitychange',check);addEventListener('pageshow',check);setInterval(check,300000);
 function start(){run(async()=>{nav=(await loadNav()).d;render();try{localStorage.setItem('gh',token)}catch(e){}
  $('token').value='';$('login').hidden=true;$('app').hidden=$('out').hidden=$('toc').hidden=false;say('');setTimeout(resume,0)})}
 $('in').onclick=()=>{token=$('token').value.trim();start()};
