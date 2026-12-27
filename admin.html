@@ -248,29 +248,59 @@ function keep(){if(!cur||!dirty||$('ed').hidden)return;const now=snap();if(now==
  catch(e){$('auto').textContent='임시 저장 실패'}}
 const gh=(p,opt={})=>fetch(`https://api.github.com/repos/${REPO}/${p}`,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'}});
 async function ok(r){if(!r.ok)throw Error('GitHub 오류 '+r.status);return r.json()}
-async function readDrafts(){const r=await gh('contents/drafts.json?ref=drafts');if(r.status===404)return {all:{}};
+async function readDrafts(){const r=await gh('contents/drafts.json?ref=drafts');if(r.status===404)return {all:{},done:{}};
  const j=await ok(r);const all=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\s/g,'')),c=>c.charCodeAt(0))));
- for(const k in all)if(all[k].done)delete all[k]; /* 이미 게시된 글의 동기화 기록 */
- return {sha:j.sha,all}}
+ const done={};for(const k in all)if(all[k].done){if(Date.now()-all[k].done<6048e5)done[k]=all[k];delete all[k]} /* 게시하거나 지운 글의 기록. 다른 기기가 보고 닫도록 7일 남김 */
+ return {sha:j.sha,all,done}}
 async function ensureBranch(){const r=await gh('git/ref/heads/drafts');if(r.status!==404)return ok(r);
  const m=await ok(await gh('git/ref/heads/'+BRANCH));await ok(await gh('git/refs',{method:'POST',body:JSON.stringify({ref:'refs/heads/drafts',sha:m.object.sha})}))}
 function cloud(fn){const job=chain.then(async()=>{await ensureBranch();
- for(let n=0;;n++){const {all,sha}=await readDrafts(),before=JSON.stringify(all);fn(all);if(JSON.stringify(all)===before)return true;
-  let t='';new TextEncoder().encode(JSON.stringify(all)).forEach(b=>t+=String.fromCharCode(b));
+ for(let n=0;;n++){const {all,done,sha}=await readDrafts(),before=JSON.stringify([all,done]);fn(all,done);for(const k in all)delete done[k];if(JSON.stringify([all,done])===before)return true;
+  let t='';new TextEncoder().encode(JSON.stringify({...done,...all})).forEach(b=>t+=String.fromCharCode(b));
   const r=await gh('contents/drafts.json',{method:'PUT',body:JSON.stringify({message:'임시 저장',content:btoa(t),sha,branch:'drafts'})});
   if(r.status!==409||n>1){await ok(r);return true}}}).catch(e=>{$('auto').textContent='다른 기기용 임시 저장 실패: '+e.message;return false});
  chain=job;return job}
-function cloudKeep(){if(!cur||!dirty||$('ed').hidden)return;const now=snap();if(now===lastCloud)return;
- const k=key(),d=data();lastCloud=now;cloud(all=>all[k]=d).then(done=>{if(done)$('auto').textContent='클라우드에 임시 저장됨 '+new Date().toLocaleTimeString();else lastCloud=''})}
-function drop(k){try{localStorage.removeItem(k)}catch(e){}cloud(all=>{delete all[k]})}
+/* 한 글은 한 기기에서만: 다른 기기가 '이어서 쓰기'로 가져가면 이쪽은 닫음.
+   ses는 지금 연 글의 상태. base: 열 때 있던 클라우드 글, seen: 이 글이 이어받은 판들의 시각, sent·time: 내가 마지막으로 올린 내용과 시각 */
+let ses={seen:[],time:0};const tok=x=>x?x.dev+':'+x.time:'';
+const lost=(my,x)=>x?x.dev!==dev&&tok(x)!==my.base:!!my.time;
+function push(force){const my=ses,k=key(),text=snap(),d={...data(),seen:my.seen};let no=false;lastCloud=text;
+ return cloud(all=>{no=!force&&lost(my,all[k]);if(!no)all[k]=d}).then(done=>{const here=my===ses&&!$('ed').hidden;
+  if(done&&!no){my.sent=text;my.time=d.time;if(here)$('auto').textContent='클라우드에 임시 저장됨 '+new Date().toLocaleTimeString();return}
+  if(my===ses)lastCloud='';if(no)here?peek():say('다른 기기에서 이 글을 쓰고 있어서, 여기서 쓴 내용은 이 기기에만 임시 저장했어요.',true)})}
+function cloudKeep(){if(!cur||!dirty||$('ed').hidden||snap()===lastCloud)return;push()}
+function drop(k,posted){const my=ses,seen=[...my.seen,my.time];try{localStorage.removeItem(k)}catch(e){}
+ my.time=0;my.sent=null;cloud((all,done)=>{if(posted&&all[k])done[k]={done:Date.now(),dev,seen};delete all[k]})}
+function leave(){$('ed').hidden=true;relay();scrollTo(0,0);dirty=false}
+let peeking=false;
+async function peek(){const idle=()=>cur&&!busy&&!$('ed').hidden&&document.visibilityState==='visible'&&!document.querySelector('dialog[open]');
+ if(peeking||!idle())return;peeking=true;
+ try{const my=ses,k=key(),job=chain.then(readDrafts);chain=job.catch(()=>{});const {all,done}=await job,x=all[k];
+  if(my!==ses||!idle())return;
+  if(my.base===undefined){my.base=tok(x);return}
+  if(!lost(my,x)){my.gone=0;return}
+  if(!x&&!my.gone){my.gone=1;return} /* 방금 올린 글이 아직 안 보이는 것일 수 있어 한 번 더 확인 */
+  if(my.wait>Date.now())return;
+  const y=x||done[k];
+  if(!dirty||(y&&snap()===my.sent&&(y.seen||[]).includes(my.time))){
+   try{localStorage.removeItem(k)}catch(e){}leave();
+   if(!x)await run(async()=>{nav=(await loadNav()).d;render()});
+   return say(x?'다른 기기에서 이어서 쓰고 있어서 여기서는 닫았어요.':'다른 기기에서 저장했거나 지운 글이라 여기서는 닫았어요.',true)}
+  const a=await ask('다른 기기에서 쓰고 있는 글',(x?'다른 기기에서 이 글을 이어서 쓰고 있어요.':'다른 기기에서 이 글을 저장했거나 지웠어요.')+'\n그런데 그쪽으로 넘어가지 않은 내용이 여기에 있어요.\n여기서 계속 쓰고 저장하면 그쪽 내용을 덮어쓸 수 있어요.','여기서 계속 쓰기','버리고 닫기');
+  if(my!==ses)return;
+  if(a===null){my.wait=Date.now()+60000;return}
+  if(!a){try{localStorage.removeItem(k)}catch(e){}return leave()}
+  if(!x&&cur.path)try{cur.sha=(await read(cur.path)).sha}catch(e){}
+  my.base=tok(x);my.time=0;my.gone=0;await push(true)
+ }catch(e){}finally{peeking=false}}
 async function resume(){let all;try{all=(await readDrafts()).all}catch(e){return say('다른 기기의 임시 글을 확인하지 못했어요. '+e.message)}
  const d=Object.values(all).filter(x=>x.dev!==dev).sort((a,b)=>b.time-a.time)[0];if(!d)return;
  const i=nav.math.findIndex(c=>c.title===d.cat);if(i<0)return;
  if(!await ask('다른 기기에서 쓰던 글',`'${d.title||'제목 없음'}'\n${new Date(d.time).toLocaleString()}\n이어서 쓰시겠습니까?`,'이어서 쓰기','나중에'))return;
  let j=d.j;if(d.url){const n=(nav.math[i].children||[]).findIndex(c=>c.url===d.url&&d.url!=='/');if(n>=0)j=n}
  open({i,j,url:d.url,title:d.title,resume:true})}
-setInterval(keep,1000);setInterval(cloudKeep,30000);
-document.addEventListener('visibilitychange',()=>{keep();if(document.visibilityState==='hidden')cloudKeep()});
+setInterval(keep,1000);setInterval(cloudKeep,30000);setInterval(peek,10000);
+document.addEventListener('visibilitychange',()=>{keep();if(document.visibilityState==='hidden')cloudKeep();else peek()});
 async function api(path,opt={}){
  const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${path}${opt.method?'':'?ref='+BRANCH}`,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'}});
  if(!r.ok)throw Error(`GitHub 오류 ${r.status}: ${(await r.json().catch(()=>({}))).message||''}`);
@@ -366,14 +396,15 @@ function split(t){const m=t.replace(/\r/g,'').match(/^---\n([\s\S]*?)\n---\n?([\
 function seeLink(){$('see').style.visibility=cur.path?'':'hidden';$('see').href=cur.url||'/'}
 function open(o){keep();cloudKeep();
  run(async()=>{const m=(o.url||'').match(/^\/(\d{4})\/(\d\d)\/(\d\d)\/(.+)\.html$/);
- cur={...o,fm:{},path:null};let body='';
+ cur={...o,fm:{},path:null};ses={seen:[],time:0};let body='';
  if(m){cur.path=`_posts/${m[1]}-${m[2]}-${m[3]}-${m[4]}.md`;const f=await read(cur.path),s=split(f.text);Object.assign(cur,{sha:f.sha,fm:s.fm});body=s.body}
  $('title').value=cur.fm.title||o.title||'';$('tags').value=[].concat(cur.fm.tags||[]).join(', ');$('body').value=body;$('ed').hidden=false;$('del').hidden=cur.j===undefined;seeLink();$('auto').textContent='';dirty=false;
  let d=null;try{d=JSON.parse(localStorage.getItem(key()))}catch(e){}
- try{const c=(await readDrafts()).all[key()];if(c&&(!d||c.time>(d.time||0)))d=c}catch(e){}
+ try{const c=(await readDrafts()).all[key()];ses.base=tok(c);if(c&&(!d||c.time>(d.time||0)))d=c}catch(e){}
  lastCloud='';
  if(d){const yes=o.resume?true:await ask('임시 저장된 글',(d.sha!==cur.sha?'임시 저장 뒤에 게시된 글이 바뀌었어요.\n':'')+'이어서 쓸까요?','불러오기','버리기');
-  if(yes){$('title').value=d.title;$('tags').value=d.tags;$('body').value=d.body;dirty=true}else if(yes===false)drop(key())}
+  if(yes){try{const c=(await readDrafts()).all[key()];if(c){ses.base=tok(c);if(c.time>d.time)d=c}}catch(e){} /* 묻는 동안 더 쓴 내용까지 */
+   $('title').value=d.title;$('tags').value=d.tags;$('body').value=d.body;dirty=true;ses.seen=[...(d.seen||[]),d.time].slice(-30);push(true)}else if(yes===false)drop(key())}
  last=snap();tab(true);say(m?'글을 불러왔어요.':'새 글을 쓰세요.');scrollTo(0,0)})}
 $('save').onclick=()=>run(async()=>{const title=$('title').value.trim();if(!title)return say('제목을 입력하세요.');
  let {path,url,sha,i,j}=cur;const before=snap(),oldKey=key();const isNew=!path;
@@ -382,13 +413,13 @@ $('save').onclick=()=>run(async()=>{const title=$('title').value.trim();if(!titl
  const r=await write(path,`---\n${dump(fm)}---\n\n${$('body').value}\n`,sha);
  Object.assign(cur,{path,url,sha:r.content.sha,fm});
  await changeNav(m=>{const list=m[i].children=m[i].children||[];if(j===undefined){j=list.length;list.push({title,url})}else list[j]={title,url}});
- cur.j=j;$('del').hidden=false;seeLink();drop(oldKey);dirty=snap()!==before;last='';if(dirty)keep();else $('auto').textContent='';say('저장했어요. 블로그에는 몇 분 뒤 반영돼요.')});
+ cur.j=j;$('del').hidden=false;seeLink();drop(oldKey,true);dirty=snap()!==before;last='';if(dirty)keep();else $('auto').textContent='';say('저장했어요. 블로그에는 몇 분 뒤 반영돼요.')});
 $('del').onclick=async()=>{if(!await ask('확인',`'${$('title').value}'\n글을 정말 삭제하시겠습니까?\n삭제하면 블로그에서도 사라집니다.`))return;
  run(async()=>{const {path,sha,i,j}=cur,oldKey=key();
  if(path){await api(path,{method:'DELETE',body:JSON.stringify({message:'삭제: '+path,sha,branch:BRANCH})});cur.path=null}
  await changeNav(m=>m[i].children.splice(j,1));
- drop(oldKey);$('ed').hidden=true;relay();scrollTo(0,0);dirty=false;say('삭제했어요. 블로그에는 몇 분 뒤 반영돼요.')})};
-$('close').onclick=()=>{const had=dirty;keep();cloudKeep();$('ed').hidden=true;relay();scrollTo(0,0);dirty=false;if(had)say('임시 저장했어요. 다시 열면 이어서 쓸 수 있어요.')};
+ drop(oldKey,true);leave();say('삭제했어요. 블로그에는 몇 분 뒤 반영돼요.')})};
+$('close').onclick=()=>{const had=dirty;keep();cloudKeep();leave();if(had)say('임시 저장했어요. 다시 열면 이어서 쓸 수 있어요.')};
 /* 제목을 누르면 처음 화면으로: 쓰던 글은 임시 저장하고 닫고, 펴 둔 책은 덮음 */
 $('home').onclick=()=>{if(!$('ed').hidden)$('close').click();shut();scrollTo({top:0,behavior:still()?'auto':'smooth'})};
 const alone=(t,a,b)=>/(^|\n[ \t]*\n)[ \t]*$/.test(t.slice(0,a))&&/^[ \t]*(\n|$)/.test(t.slice(b)); /* 블로그처럼 혼자 있는 $$만 가운데 수식 */
