@@ -6,6 +6,7 @@
   <header class="header" {%- if include.background -%} style="background: {{ include.background }};" {%- endif -%}>
 {%- endif -%}
     <div class="main">
+      <button type="button" id="contents-open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>목차</span></button>
       <div class="header__title">
         <div class="header__brand">
           {%- include svg/logo.svg -%}
@@ -48,3 +49,4 @@
     </div>
     <div class="ribbon"></div>
   </header>
+  {%- include contents.html -%}

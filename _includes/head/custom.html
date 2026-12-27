@@ -44,6 +44,10 @@
 .woods{display:flex}.tools .woods button{min-width:34px;padding:0}
 .woods i{box-sizing:border-box;width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,240,215,.55)}
 .woods [aria-pressed=true] i{box-shadow:0 0 0 2px var(--bar),0 0 0 4px #ffd37a}
+#contents-open{display:inline-flex;flex:none;align-items:center;justify-content:center;gap:8px;height:44px;margin:0 16px 0 -10px;padding:0 12px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;font-size:16px;font-weight:700;white-space:nowrap;cursor:pointer}
+#contents-open:hover{background:rgba(255,235,205,.15)}#contents-open:focus-visible{outline:3px solid #ffcf6b}#contents-open[hidden]{display:none}
+#contents-open svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+@media(max-width:600px){#contents-open{margin:0 2px 0 -10px;padding:0 9px}#contents-open span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 /* 읽은 만큼 길어지는 책갈피 */
 .ribbon{position:absolute;top:100%;right:26px;width:20px;height:calc(26px + var(--p,0)*110px);background:linear-gradient(90deg,#8c1f16,#c23a2b 45%,#9c261b);-webkit-clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 9px),0 100%);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 9px),0 100%);pointer-events:none}
 [data-page=home] .ribbon{display:none}
