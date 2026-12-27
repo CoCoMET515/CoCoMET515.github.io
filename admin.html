@@ -36,8 +36,9 @@ header b{flex:1;font-size:18px;white-space:nowrap}
 .skins i{width:20px;height:20px;border-radius:50%;border:1px solid rgba(60,35,15,.4);box-shadow:0 0 0 1px var(--line)}
 .skins [aria-pressed=true] i{box-shadow:0 0 0 2px var(--bar),0 0 0 4px var(--hot)}
 /* 알림 */
-#msg{align-self:center;max-width:calc(100% - 24px);margin:14px 12px 0;padding:8px 18px;background:var(--memo);border-radius:8px;box-shadow:0 3px 9px rgba(35,14,0,.35);overflow-wrap:anywhere}
-#msg:empty{margin:0;padding:0;box-shadow:none}
+/* 어디까지 내려가 있어도 화면 위쪽에 떠 있음 */
+#msg{position:fixed;z-index:60;top:calc(12px + env(safe-area-inset-top) + var(--vt,0px));left:50%;transform:translateX(-50%);width:max-content;max-width:min(560px,calc(100% - 24px));margin:0;padding:12px 22px;color:#fff6e6;background:#5a2f18;border:1px solid #c89a6a;border-radius:10px;box-shadow:0 8px 24px rgba(35,14,0,.5);font-weight:600;text-align:center;overflow-wrap:anywhere;cursor:pointer;transition:opacity .25s,visibility .25s}
+#msg:empty,#msg.off{opacity:0;visibility:hidden}
 #login{width:min(400px,calc(100% - 24px));margin:9vh auto;padding:28px 26px;background:var(--paper);box-shadow:5px 9px 18px rgba(35,14,0,.42)}
 /* 왼쪽 글 목록 */
 main{flex:1;display:flex;align-items:stretch;margin-top:14px}
@@ -122,7 +123,10 @@ dialog p{white-space:pre-line}dialog>div{display:flex;justify-content:flex-end;g
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script>
 const REPO='ahffkdy515/ahffkdy515.github.io',BRANCH='master',NAV='_data/navigation.yml';
-const $=i=>document.getElementById(i),say=t=>$('msg').textContent=t;
+const $=i=>document.getElementById(i),say=(t,stay)=>{const m=$('msg');clearTimeout(say.t);m.textContent=t;m.classList.remove('off');if(!stay)say.t=setTimeout(()=>m.classList.add('off'),5000)};
+/* 안내를 누르면 닫힘. 화면 키보드가 화면을 밀어도 보이는 곳에 둠 */
+$('msg').onclick=()=>$('msg').classList.add('off');
+if(window.visualViewport)for(const e of['resize','scroll'])visualViewport.addEventListener(e,()=>$('msg').style.setProperty('--vt',visualViewport.offsetTop+'px'));
 for(const [s,name,color] of [['oak','오크','#dba468'],['walnut','월넛','#8d5733'],['ebony','흑단','#45332b'],['none','원래','#fff']]){
  const b=document.createElement('button'),i=document.createElement('i'),root=document.documentElement;i.style.background=color;b.append(i);b.title=name;b.setAttribute('aria-label',name+' 스킨');
  b.setAttribute('aria-pressed',root.dataset.skin===s);
@@ -174,7 +178,7 @@ function write(path,text,sha){let s='';new TextEncoder().encode(text).forEach(b=
 const load=t=>jsyaml.load(t,{schema:jsyaml.CORE_SCHEMA}),dump=o=>jsyaml.dump(o,{schema:jsyaml.CORE_SCHEMA,lineWidth:-1});
 async function loadNav(){const f=await read(NAV);const d=load(f.text)||{};d.math=d.math||[];return {d,sha:f.sha}}
 async function changeNav(fn){const n=await loadNav();fn(n.d.math);await write(NAV,dump(n.d),n.sha);nav=n.d;render()}
-async function run(fn){if(busy)return;busy=true;say('처리 중…');try{await fn()}catch(e){say(e.message)}busy=false}
+async function run(fn){if(busy)return;busy=true;say('처리 중…',true);try{await fn()}catch(e){say(e.message,true)}busy=false}
 function btn(label,name,fn){const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-label',name);b.onclick=fn;return b}
 function row(text,cls,...bs){const d=document.createElement('div');d.className='row '+cls;const s=document.createElement('span');s.textContent=text;d.append(s,...bs);$('list').append(d)}
 const BOOKS=[['#2f5d8a',-3],['#8a3b3b',2],['#3d6b4f',-1],['#6a4c86',2],['#8a6a2f',-2],['#3f4a56',1]];
@@ -354,7 +358,7 @@ function addArtifacts(files,after){if(busy)return say('앞 작업이 끝난 뒤 
  run(async()=>{const post=cur;
  if(files.some(f=>!/\.html?$/i.test(f.name)))return say('.html 파일만 넣을 수 있어요. 아티팩트를 HTML로 내려받아 주세요.');
  if(files.some(f=>f.size>5e6))return say('파일이 너무 커요. 5MB 이하만 넣을 수 있어요.');
- for(const f of files){say(`'${f.name}' 올리는 중…`);
+ for(const f of files){say(`'${f.name}' 올리는 중…`,true);
   const name=f.name.replace(/\.html?$/i,''),slug=name.replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40).toLowerCase()||'artifact';
   const path=`demos/${slug}-${Date.now().toString(36)}.html`;await write(path,await f.text());
   if(cur!==post||$('ed').hidden)throw Error('글이 닫혀서 본문에는 넣지 못했어요. 글을 열고 다시 끌어다 놓으세요.');
