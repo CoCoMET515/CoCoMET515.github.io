@@ -6,24 +6,24 @@
 <title>네 점으로 보는 컬 0</title>
 <meta name="claude:search" content="곡면 위 네 점의 높이로 ∂M/∂y = ∂N/∂x(컬 0, 클레로 정리)를 유도하는 설명 페이지. 높이를 슬라이더로 바꾸고 x 먼저, y 먼저, 한 바퀴를 눌러 값이 같은지 확인한다.">
 <style>
-:root{--bg:#fff;--fg:#1d232c;--mu:#5a6472;--rule:#d9dee6;--soft:#f3f5f8;--c1:#2f6cad;--c2:#c8560f;--pu:#8238b3;--ok:#23805a}
+:root{--bg:#fff;--fg:#2a1d14;--mu:#6b5747;--rule:#e2d5bf;--soft:#faf5ea;--c1:#2f6cad;--c2:#c8560f;--pu:#8238b3;--ok:#23805a}
 *{box-sizing:border-box}
 body{margin:0 auto;max-width:820px;padding:16px;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
 p{margin:0}
-canvas{display:block;width:100%;touch-action:pan-y;cursor:grab}canvas:active{cursor:grabbing}
+canvas{display:block;width:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
 .seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--soft)}
 .seg button{flex:1;min-width:0;min-height:44px;padding:6px 4px;border:0;border-radius:9px;background:none;color:var(--mu);font:inherit;line-height:1.25;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--c1);color:#fff;font-weight:700}
 .btn{min-height:44px;padding:6px 16px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit;cursor:pointer}
-.seg button:not([aria-pressed=true]):hover,.btn:hover{background:#e6eaf0}
-:focus-visible{outline:3px solid #1a73e8;outline-offset:2px}
+.seg button:not([aria-pressed=true]):hover,.btn:hover{background:#f1e8d6}
+:focus-visible{outline:3px solid #d08a1c;outline-offset:2px}
 .card{padding:12px 14px;border-radius:12px;background:var(--soft)}
 .hint{color:var(--mu);font-size:14px;text-align:center}
 input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;height:36px;margin:0;background:none;cursor:pointer;touch-action:pan-y;--a:var(--c1)}
-input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--a) var(--p,50%),#cdd5df var(--p,50%))}
-input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--a) var(--p,50%),#cdd5df var(--p,50%))}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border:3px solid #fff;border-radius:50%;background:var(--a);box-shadow:0 1px 4px rgba(20,30,45,.4)}
-input[type=range]::-moz-range-thumb{width:18px;height:18px;border:3px solid #fff;border-radius:50%;background:var(--a);box-shadow:0 1px 4px rgba(20,30,45,.4)}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--a) var(--p,50%),#dccfb8 var(--p,50%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--a) var(--p,50%),#dccfb8 var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border:3px solid #fff;border-radius:50%;background:var(--a);box-shadow:0 1px 4px rgba(35,14,0,.45)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border:3px solid #fff;border-radius:50%;background:var(--a);box-shadow:0 1px 4px rgba(35,14,0,.45)}
 
 @media(max-width:480px){body{padding:10px}}
 #cv{height:clamp(270px,44vw,360px)}#cv2{height:clamp(260px,42vw,340px)}
@@ -45,7 +45,7 @@ hr{margin:24px 0 16px;border:0;border-top:1px solid var(--rule)}
 <canvas id="cv" role="img" aria-label="네 점의 높이를 3차원으로 보여주는 그림"></canvas>
 <div id="out" aria-live="polite"></div>
 <div id="z"><label class="card"><span>z(c)<b id="vc"></b></span><input type="range" id="c" min="-5" max="5" value="1"></label><label class="card"><span>z(d)<b id="vd"></b></span><input type="range" id="d" min="-5" max="5" value="5"></label><label class="card"><span>z(a)<b id="va"></b></span><input type="range" id="a" min="-5" max="5" value="0"></label><label class="card"><span>z(b)<b id="vb"></b></span><input type="range" id="b" min="-5" max="5" value="2"></label></div>
-<div class="foot"><p class="hint">옆으로 끌면 돌아간다.</p><button class="btn" id="reset">처음 값으로</button></div>
+<div class="foot"><p class="hint">그림을 끌면 돌아간다.</p><button class="btn" id="reset">처음 값으로</button></div>
 <hr>
 <div class="key"><span><i class="d"></i>예측</span><span><i></i>실제</span><span><i class="g"></i>틈</span></div>
 <canvas id="cv2" role="img" aria-label="보라색 틈을 보여주는 3차원 그림"></canvas>
@@ -76,9 +76,9 @@ const cv=$('cv'),g=cv.getContext('2d'),r=window.devicePixelRatio||1,W=cv.clientW
 cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const fg=css('--fg'),ln=css('--mu'),c1=css('--c1'),c2=css('--c2'),k=Math.min(W/3.1,H/3);
-const R=painter(g,W/2,H/2+8,k,(Math.min(0,a,b,c,d)+Math.max(0,a,b,c,d))/2),GR='#c3ccd8';
+const R=painter(g,W/2,H/2+8,k,(Math.min(0,a,b,c,d)+Math.max(0,a,b,c,d))/2),GR='#d9c9a8';
 const Z=(x,y)=>{const s=(x+1)/2,t=(y+1)/2;return a*(1-s)*(1-t)+b*s*(1-t)+c*(1-s)*t+d*s*t};
-for(let i=0;i<8;i++)for(let j=0;j<8;j++){const x=-1+i/4,y=-1+j/4,q=.25;R.quad([[x,y,Z(x,y)],[x+q,y,Z(x+q,y)],[x+q,y+q,Z(x+q,y+q)],[x,y+q,Z(x,y+q)]],'hsla(212,60%,'+(90+Z(x+q/2,y+q/2)*1.2)+'%,.72)')}
+for(let i=0;i<8;i++)for(let j=0;j<8;j++){const x=-1+i/4,y=-1+j/4,q=.25;R.quad([[x,y,Z(x,y)],[x+q,y,Z(x+q,y)],[x+q,y+q,Z(x+q,y+q)],[x,y+q,Z(x,y+q)]],'hsla('+(40-Z(x+q/2,y+q/2)*3)+',75%,'+(88+Z(x+q/2,y+q/2)*1.2)+'%,.72)')}
 for(let i=0;i<=8;i++){const t=-1+i/4;R.line([t,-1,Z(t,-1)],[t,1,Z(t,1)],GR,1,0);R.line([-1,t,Z(-1,t)],[1,t,Z(1,t)],GR,1,0)}
 const Q={a:[-1,-1,a],b:[1,-1,b],c:[-1,1,c],d:[1,1,d]};
 const xy=(n,t)=>'ab cd dc ba'.includes(n+t)?c1:c2;
@@ -90,14 +90,14 @@ const E={x:[['a','b'],['c','d']],y:[['a','c'],['b','d']],o:[['a','b'],['b','d'],
 for(const[s,t]of E){R.line(Q[s],Q[t],xy(s,t),5,3);R.arrow(Q[s],Q[t],0.62,xy(s,t),4)}
 for(const n in Q)R.dot(Q[n],fg);
 R.paint();
-for(const n in Q){const q=R.at(Q[n]);g.textAlign='center';label(g,n+' = '+Q[n][2],q[0],q[1]-13,fg,css('--bg'));g.textAlign='start'}
-for(const[t,x,y]of [['dx',0,-1.3],['dy',-1.3,0]])label(g,t,...R.at([x,y,0]),fg,css('--bg'));
+for(const n in Q){const q=R.at(Q[n]);g.textAlign='center';label(g,n+' = '+Q[n][2],q[0],q[1]-13,fg,'#fff');g.textAlign='start'}
+for(const[t,x,y]of [['dx',0,-1.3],['dy',-1.3,0]])label(g,t,...R.at([x,y,0]),fg,'#fff');
 cv.setAttribute('aria-label','네 점 높이 z(a)='+a+', z(b)='+b+', z(c)='+c+', z(d)='+d)}
 function idea(a,b,c,d){
 const cv=$('cv2'),g=cv.getContext('2d'),r=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
 cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim(),fg=css('--fg'),k=Math.min(W/3.1,H/3);
-const R=painter(g,W/2,H/2+8,k,(Math.min(a,b,c,d,b+c-a)+Math.max(a,b,c,d,b+c-a))/2),GR='#dbe1e9';
+const R=painter(g,W/2,H/2+8,k,(Math.min(a,b,c,d,b+c-a)+Math.max(a,b,c,d,b+c-a))/2),GR='#e4dac6';
 const A=[-1,-1,a],B=[1,-1,b],C=[-1,1,c],D=[1,1,d],A0=A,B0=[1,-1,a],C0=[-1,1,a],D0=[1,1,a],E=[1,1,c+b-a];
 const X=css('--c1'),Y=css('--c2'),N=css('--mu');
 const Z=(x,y)=>{const u=(x+1)/2,v=(y+1)/2;return a*(1-u)*(1-v)+b*u*(1-v)+c*(1-u)*v+d*u*v};
@@ -109,8 +109,8 @@ for(const[u,v,col]of[[A,B,X],[C,D,X],[A,C,Y],[B,D,Y]]){R.line(u,v,col,4,3);R.arr
 R.line(E,D,css('--pu'),4,5);
 for(const q of[A,B,C,D])R.dot(q,fg);
 R.paint();
-for(const[n,q]of[['a',A],['b',B],['c',C],['d',D]]){const p=R.at(q);label(g,n,p[0]+8,p[1]-9,fg,css('--bg'))}
-label(g,'dx',...R.at([0,-1.3,a]),fg,css('--bg'));label(g,'dy',...R.at([-1.35,0,a]),fg,css('--bg'));
+for(const[n,q]of[['a',A],['b',B],['c',C],['d',D]]){const p=R.at(q);label(g,n,p[0]+8,p[1]-9,fg,'#fff')}
+label(g,'dx',...R.at([0,-1.3,a]),fg,'#fff');label(g,'dy',...R.at([-1.35,0,a]),fg,'#fff');
 const sg=n=>n<0?'('+n+')':n,t=a+d-b-c;
 const tri=(id,col,r1,r2)=>{const q=40/Math.max(Math.abs(r1),Math.abs(r2),4),Y=v=>55-v*q,x1=30,x2=240;
 const ln=(u,v,w,z,st)=>'<line x1="'+u+'" y1="'+v+'" x2="'+w+'" y2="'+z+'" style="'+st+'"/>';
@@ -128,7 +128,7 @@ $('pur').innerHTML='<span class="x">'+sg(d-c)+' − '+sg(b-a)+'</span> = <span c
 cv.setAttribute('aria-label','보라색 틈 z(a)+z(d)−z(b)−z(c) = '+t)}
 const cv=$('cv');
 cv.onpointerdown=e=>{last=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
-cv.onpointermove=e=>{if(!last)return;th+=(e.clientX-last[0])*0.01;if(e.pointerType==='mouse')el=Math.max(0.05,Math.min(1.55,el+(e.clientY-last[1])*0.008));last=[e.clientX,e.clientY];draw()};
+cv.onpointermove=e=>{if(!last)return;th+=(e.clientX-last[0])*0.01;el=Math.max(0.05,Math.min(1.55,el+(e.clientY-last[1])*0.008));last=[e.clientX,e.clientY];draw()};
 cv.onpointerup=cv.onpointercancel=()=>last=null;
 for(const n of['onpointerdown','onpointermove','onpointerup','onpointercancel'])$('cv2')[n]=cv[n];
 $('cv2').onpointerdown=e=>{last=[e.clientX,e.clientY];$('cv2').setPointerCapture(e.pointerId)};
