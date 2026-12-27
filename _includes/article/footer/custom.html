@@ -20,7 +20,8 @@
 .article__content .artifact .artifact__code{position:absolute;top:0;right:0;bottom:0;left:0;margin:0;padding:14px;overflow:auto;background:#1e1e1e;color:#e6e6e6;font:13px/1.6 Consolas,Menlo,monospace;white-space:pre;tab-size:2}
 .article__content .artifact .artifact__code[hidden]{display:none}
 /* 밤: 종이와 같은 색 */
-[data-lamp=night] .artifact{border-color:var(--rule);background:var(--paper)}
+.artifact{background:var(--paper)}
+[data-lamp=night] .artifact{border-color:var(--rule)}
 [data-lamp=night] .artifact__bar{border-color:var(--rule);background:#ecdcbb}
 [data-lamp=night] .artifact__bar button,[data-lamp=night] .artifact__tabs,[data-lamp=night] .artifact__zoom{background:#e0cea9}
 [data-lamp=night] .artifact__tabs button{background:none}[data-lamp=night] .artifact__tabs button[aria-pressed=true]{background:var(--paper)}
@@ -63,6 +64,7 @@ document.querySelectorAll('.article__content iframe[src^="/demos/"]').forEach(fu
       d.head.append(s); box.setAttribute('data-synced', '');
     }
     d.documentElement.setAttribute('data-lamp', root.getAttribute('data-lamp'));
+    d.documentElement.style.setProperty('--bg', getComputedStyle(root).getPropertyValue('--paper').trim()); /* 바탕은 늘 글 종이와 같은 색 */
   }
   new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lamp'] });
   frame.addEventListener('load', function () {

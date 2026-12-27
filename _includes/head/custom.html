@@ -15,9 +15,11 @@
 [data-lamp=night]{--board:#15302a;--board2:#0e211d;--paper:#f3e6cb;--memo:#efdfbf;--rule:#d5c29e;--soft:#604b39;--sh:rgba(0,0,0,.7)}
 .page__main{color:var(--ink)}
 .page__main-inner{background:var(--desk) var(--wood) 0 0/900px auto;background-blend-mode:multiply}
-/* 밤: 스탠드 불빛만 남김. 배경에 fixed를 쓰면 아이패드에서 첫 화면만 어두워지므로 쓰지 않음 */
+/* 밤: 스탠드 불빛만 남김. background-attachment:fixed는 아이패드에서 첫 화면만 어두워지므로, 화면에 고정된 막(::before)으로 칠함 */
 [data-lamp=night] .page__main-inner{background:linear-gradient(rgba(22,10,3,.6),rgba(22,10,3,.6)),var(--desk) var(--wood) 0 0/900px auto;background-blend-mode:normal,multiply}
-@media(min-width:1024px){[data-lamp=night] .page__main-inner{background:linear-gradient(90deg,rgba(18,8,2,.8),rgba(40,18,4,.38) 50%,rgba(18,8,2,.8)),var(--desk) var(--wood) 0 0/900px auto;background-blend-mode:normal,multiply}}
+@media(min-width:1024px){[data-lamp=night] .page__main-inner{background:var(--desk) var(--wood) 0 0/900px auto;background-blend-mode:multiply}
+[data-lamp=night] .page__main-inner:not(:has(.artifact--full)){isolation:isolate}
+[data-lamp=night] .page__main-inner::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;pointer-events:none;background:radial-gradient(75vmax 60vmax at 50% 46%,rgba(60,28,4,.12),rgba(18,8,2,.82) 78%)}}
 /* 과목과 글은 책에서 고르므로 왼쪽 목차는 숨김 */
 .page__sidebar,.page__actions,.page__mask{display:none !important}
 /* 위아래 바 */
