@@ -12,12 +12,12 @@
 :root{--desk:#dba468;--bar:#5d341e;--cream:#fff3df;--board:#24483d;--board2:#1b382f;--chalk:#f4f1e6;--paper:#fffdf8;--memo:#fff8ea;--ink:#2a1d14;--soft:#6b5747;--rule:#e2d5bf;--red:#a62c1f;--sh:rgba(35,14,0,.45);--wood:url("{{ '/assets/wood_v1.jpg' | relative_url }}")}
 [data-skin=walnut]{--desk:#a06a42;--bar:#422416}
 [data-skin=ebony]{--desk:#655046;--bar:#271b17}
-[data-lamp=night]{--board:#15302a;--board2:#0e211d;--paper:#f3e6cb;--memo:#efdfbf;--rule:#d5c29e;--soft:#604b39;--sh:rgba(0,0,0,.7)}
+[data-lamp=night]{--board:#15302a;--board2:#0e211d;--paper:#e2ddd3;--memo:#e4dbc9;--rule:#bdb7aa;--soft:#554a40;--sh:rgba(0,0,0,.7)}
 .page__main{color:var(--ink)}
 .page__main-inner{background:var(--desk) var(--wood) 0 0/900px auto;background-blend-mode:multiply}
-/* 밤: 스탠드 불빛만 남김 */
+/* 밤: 스탠드 불빛만 남김. 배경에 fixed를 쓰면 아이패드에서 첫 화면만 어두워지므로 쓰지 않음 */
 [data-lamp=night] .page__main-inner{background:linear-gradient(rgba(22,10,3,.6),rgba(22,10,3,.6)),var(--desk) var(--wood) 0 0/900px auto;background-blend-mode:normal,multiply}
-@media(min-width:1024px){[data-lamp=night] .page__main-inner{background:radial-gradient(75vmax 60vmax at 50% 46%,rgba(60,28,4,.12),rgba(18,8,2,.82) 78%) fixed,var(--desk) var(--wood) 0 0/900px auto;background-blend-mode:normal,multiply}}
+@media(min-width:1024px){[data-lamp=night] .page__main-inner{background:linear-gradient(90deg,rgba(18,8,2,.8),rgba(40,18,4,.38) 50%,rgba(18,8,2,.8)),var(--desk) var(--wood) 0 0/900px auto;background-blend-mode:normal,multiply}}
 /* 과목과 글은 책에서 고르므로 왼쪽 목차는 숨김 */
 .page__sidebar,.page__actions,.page__mask{display:none !important}
 /* 위아래 바 */
@@ -61,8 +61,7 @@
 .article__content h1,.article__content h2,.article__content h3{scroll-margin-top:76px}
 .article__section-navigator{border-top:1px solid var(--rule)}
 .col-main .MJXc-display,.col-main .MathJax_Display{max-width:100%;overflow-x:auto;overflow-y:hidden}
-[data-lamp=night] .artifact{filter:brightness(.9)}
-[data-lamp=night] .artifact--full,[data-lamp=night] .artifact:fullscreen{filter:none}
+[data-lamp=night][data-page=post] .col-main{box-shadow:0 1px 0 #aaa392,3px 4px 0 -1px #cbc4b6,4px 5px 0 -1px #a39b8a,8px 14px 26px var(--sh)}
 /* 글 차례 메모지 */
 .has-aside .col-aside{width:252px}
 .has-aside .col-aside>.page__aside{position:-webkit-sticky !important;position:sticky !important;top:92px !important;left:auto !important;width:auto;padding-left:32px;overflow:visible}

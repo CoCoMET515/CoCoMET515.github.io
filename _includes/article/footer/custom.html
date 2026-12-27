@@ -19,6 +19,13 @@
 .artifact__stage iframe{display:block;width:calc(100% / var(--z,1));height:calc(100% / var(--z,1));max-width:none;transform:scale(var(--z,1));transform-origin:0 0}
 .article__content .artifact .artifact__code{position:absolute;top:0;right:0;bottom:0;left:0;margin:0;padding:14px;overflow:auto;background:#1e1e1e;color:#e6e6e6;font:13px/1.6 Consolas,Menlo,monospace;white-space:pre;tab-size:2}
 .article__content .artifact .artifact__code[hidden]{display:none}
+/* 밤: 종이와 같은 색 */
+[data-lamp=night] .artifact{border-color:#bdb7aa;background:var(--paper);box-shadow:0 3px 12px rgba(20,12,4,.2)}
+[data-lamp=night] .artifact__bar{border-color:#bdb7aa;background:#d6d1c6}
+[data-lamp=night] .artifact__bar button,[data-lamp=night] .artifact__tabs,[data-lamp=night] .artifact__zoom{background:#c8c2b5}
+[data-lamp=night] .artifact__tabs button{background:none}[data-lamp=night] .artifact__tabs button[aria-pressed=true]{background:var(--paper)}
+[data-lamp=night] .artifact__bar button:hover{background:#bbb4a6}
+[data-lamp=night] .artifact:not([data-synced]) iframe{mix-blend-mode:multiply}
 .artifact--full{position:fixed;top:0;right:0;bottom:0;left:0;z-index:99999;margin:0;border:0;border-radius:0}
 .artifact:fullscreen{margin:0;border:0;border-radius:0}
 .artifact:fullscreen .artifact__stage,.artifact--full .artifact__stage{flex:1;height:auto;min-height:0}
@@ -45,8 +52,21 @@ document.querySelectorAll('.article__content iframe[src^="/demos/"]').forEach(fu
     var d = frame.contentDocument;
     if (d && d.body && d.documentElement.hasAttribute('data-fit')) stage.style.setProperty('--h', Math.ceil(d.body.getBoundingClientRect().height * steps[at] / 100) + 'px');
   }
+  /* 낮·밤을 아티팩트 안쪽에도 전함. data-fit이 없는 아티팩트는 위의 multiply로 종이색에 맞춤 */
+  function sync() {
+    var d = frame.contentDocument, root = document.documentElement;
+    if (!d || !d.head || !d.documentElement.hasAttribute('data-fit')) return;
+    if (!d.getElementById('lamp-style')) {
+      var s = d.createElement('style'); s.id = 'lamp-style';
+      s.textContent = '[data-lamp=night]{--bg:#e2ddd3;--fg:#1d1a16;--mu:#4f4a43;--rule:#bdb7aa;--soft:#d6d1c6;--c1:#285d96;--c2:#a0430a;--pu:#6d2e97;--ok:#1b6547}' +
+        '[data-lamp=night] :is(canvas,svg){mix-blend-mode:multiply}[data-lamp=night] .view #c{background:#f3f5f8}[data-lamp=night] .seg button:not([aria-pressed=true]):hover,[data-lamp=night] .btn:not(.play):hover{background:#c8c2b5}[data-lamp=night] .eq>div.on{background:#bccad6}';
+      d.head.append(s); box.setAttribute('data-synced', '');
+    }
+    d.documentElement.setAttribute('data-lamp', root.getAttribute('data-lamp'));
+  }
+  new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lamp'] });
   frame.addEventListener('load', function () {
-    fit();
+    sync(); fit();
     if (window.ResizeObserver && frame.contentDocument && frame.contentDocument.body) new ResizeObserver(fit).observe(frame.contentDocument.body);
   });
   function setZoom(i) {
