@@ -18,9 +18,9 @@
 ##############################
 text_skin: default # "default" (default), "dark", "forest", "ocean", "chocolate", "orange"
 highlight_theme: default # "default" (default), "tomorrow", "tomorrow-night", "tomorrow-night-eighties", "tomorrow-night-blue", "tomorrow-night-bright"
-url     : https://ahffkdy515.github.io
+url     : https://cocomet515.github.io
 baseurl : # does not include hostname
-title   : ahffkdy515
+title   : CoCoMET515
 description: > # this means to ignore newlines until "Language & timezone"
   Your Site Description
 
@@ -55,7 +55,7 @@ author:
 
 ## => GitHub Repository (if the site is hosted by GitHub)
 ##############################
-repository: ahffkdy515/ahffkdy515.github.io
+repository: CoCoMET515/CoCoMET515.github.io
 repository_tree: master
 
 
