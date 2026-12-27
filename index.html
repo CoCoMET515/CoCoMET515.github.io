@@ -1,6 +1,6 @@
 ---
 layout: page
-title: 심심하오
+title: Simulator
 full_width: true
 ---
 
@@ -47,7 +47,7 @@ full_width: true
 {%- assign _tilts = "-3deg,2deg,-1deg,2deg,-2deg,1deg" | split: "," -%}
 <section id="board">
   <div class="in">
-    <div><h1>심심하오</h1>{% if site.posts[0] %}<p>최근 글 <a href="{{ site.posts[0].url | relative_url }}">{{ site.posts[0].title | escape }}</a></p>{% endif %}</div>
+    <div><h1>Simulator</h1>{% if site.posts[0] %}<p>최근 글 <a href="{{ site.posts[0].url | relative_url }}">{{ site.posts[0].title | escape }}</a></p>{% endif %}</div>
     <div><canvas id="cv" tabindex="0" role="img"></canvas><p id="cap"></p></div>
   </div>
   <div class="tray"><i style="left:12%;width:58px;background:#f7f4ea"></i><i style="left:calc(12% + 72px);width:34px;background:#ffd86b"></i><i style="right:14%;width:92px;height:20px;border-radius:3px;background:linear-gradient(#3c4a63 55%,#d9d2c0 55%)"></i></div>

@@ -8,14 +8,7 @@
   r.setAttribute('data-page','{% if page.url == "/" or page.url == "/index.html" %}home{% else %}post{% endif %}');
 })();
 </script>
-<link rel="preload" href="{{ '/assets/fonts/LINESeedKR-Rg.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
 <style media="screen">
-/* 글씨체: 제목은 Gmarket Sans, 본문은 LINE Seed (assets/fonts) */
-@font-face{font-family:"Blog Text";src:url("{{ '/assets/fonts/LINESeedKR-Rg.woff2' | relative_url }}") format("woff2");font-weight:400;font-display:swap;ascent-override:95%;descent-override:25%;line-gap-override:0%}
-@font-face{font-family:"Blog Text";src:url("{{ '/assets/fonts/LINESeedKR-Bd.woff2' | relative_url }}") format("woff2");font-weight:600 700;font-display:swap;ascent-override:95%;descent-override:25%;line-gap-override:0%}
-@font-face{font-family:"Blog Title";src:url("{{ '/assets/fonts/GmarketSansMedium.woff' | relative_url }}") format("woff");font-weight:400 700;font-display:swap;ascent-override:93%;descent-override:27%;line-gap-override:0%}
-body,.button,.tools button{font-family:"Blog Text",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
-h1,h2,h3,h4,h5,h6,.header__brand>a,.book span,.article__section-navigator a{font-family:"Blog Title","Blog Text",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;letter-spacing:-.02em;word-spacing:.08em}
 :root{--desk:#dba468;--bar:#5d341e;--cream:#fff3df;--board:#24483d;--board2:#1b382f;--chalk:#f4f1e6;--paper:#fffdf8;--memo:#fff8ea;--ink:#2a1d14;--soft:#6b5747;--rule:#e2d5bf;--red:#a62c1f;--sh:rgba(35,14,0,.45);--wood:url("{{ '/assets/wood_v1.jpg' | relative_url }}")}
 [data-skin=walnut]{--desk:#a06a42;--bar:#422416}
 [data-skin=ebony]{--desk:#655046;--bar:#271b17}
@@ -36,7 +29,7 @@ h1,h2,h3,h4,h5,h6,.header__brand>a,.book span,.article__section-navigator a{font
 .header .header__title>.header__brand{height:60px}
 .header__brand>svg{flex:none;width:32px;height:32px;margin-right:12px}
 .header__brand .st0{fill:var(--cream)}
-.header__brand>a{font-size:19px}
+.header__brand>a{font-size:20px}
 :root .header a{color:var(--cream) !important}:root .header a:hover,:root .header .navigation__item--active a{color:#ffd37a !important}
 .header .search-button{display:none !important}
 .navigation>ul{height:60px;margin:0;padding:0}
@@ -62,7 +55,7 @@ h1,h2,h3,h4,h5,h6,.header__brand>a,.book span,.article__section-navigator a{font
 /* 글·Archive·About: 책상 위 종이 */
 [data-page=post] .page__content>.main{max-width:1072px;padding:0 20px}
 [data-page=post] .col-main{box-sizing:border-box;margin:40px 0 64px;padding:32px clamp(18px,5vw,60px) 40px;background:var(--paper);box-shadow:0 1px 0 #d8c9ad,3px 4px 0 -1px #efe4cd,4px 5px 0 -1px #cdbd9f,8px 14px 26px var(--sh)}
-[data-page=post] .article__content{line-height:1.85;word-break:keep-all;overflow-wrap:break-word}
+[data-page=post] .article__content{line-height:1.8}
 [data-page=post] .article__content h1,[data-page=post] .article__content h2{border-color:var(--rule)}
 .article__content h1,.article__content h2,.article__content h3{scroll-margin-top:76px}
 .article__section-navigator{border-top:1px solid var(--rule)}

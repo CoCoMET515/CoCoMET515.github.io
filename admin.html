@@ -12,10 +12,6 @@
 <meta name="apple-mobile-web-app-title" content="블로그 편집">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <style>
-/* 글씨체: 제목은 Gmarket Sans, 본문은 LINE Seed (assets/fonts) */
-@font-face{font-family:"Blog Text";src:url("/assets/fonts/LINESeedKR-Rg.woff2") format("woff2");font-weight:400;font-display:swap;ascent-override:95%;descent-override:25%;line-gap-override:0%}
-@font-face{font-family:"Blog Text";src:url("/assets/fonts/LINESeedKR-Bd.woff2") format("woff2");font-weight:600 700;font-display:swap;ascent-override:95%;descent-override:25%;line-gap-override:0%}
-@font-face{font-family:"Blog Title";src:url("/assets/fonts/GmarketSansMedium.woff") format("woff");font-weight:400 700;font-display:swap;ascent-override:93%;descent-override:27%;line-gap-override:0%}
 /* 색: 블로그 나무 스킨(_includes/head/custom.html)과 같은 값 */
 :root{--desk:#f3f4f6;--panel:#fff;--bar:#fff;--on:#222;--hot:#a13325;--line:rgba(0,0,0,.12);--wood:none;--ts:none;
  --paper:#fff;--memo:#fffaf0;--ink:#222;--soft:#6b5a4c;--edge:#e3d8c5;--pick:#ecdcc0;--accent:#8a4b26;--focus:#2f5d8a}
@@ -25,7 +21,7 @@
 [data-skin]:not([data-skin=none]){--on:#fff3df;--hot:#ffd37a;--line:rgba(255,225,180,.28);--wood:url("/assets/wood_v1.jpg");--ts:0 1px 2px #1d0c04}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;font:16px/1.6 "Blog Text",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--desk) var(--wood) 0 0/900px auto;background-blend-mode:multiply}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--desk) var(--wood) 0 0/900px auto;background-blend-mode:multiply}
 button{font:inherit;font-size:14px;color:inherit;cursor:pointer;min-height:38px;padding:5px 13px;border:1px solid var(--edge);border-radius:8px;background:var(--memo)}
 button:disabled{opacity:.5;cursor:default}[hidden]{display:none!important}
 @media(hover:hover){button:hover{background:var(--pick)}}
@@ -34,7 +30,7 @@ input,textarea{width:100%;padding:9px 11px;margin:4px 0 12px;font:inherit;color:
 label{font-size:14px;color:var(--soft)}label input,label textarea{font-size:16px;color:var(--ink)}
 /* 위쪽 바 */
 header{position:relative;z-index:6;display:flex;align-items:center;gap:12px;padding:9px 16px;color:var(--on);background:var(--bar) var(--wood) 0 0/760px auto;background-blend-mode:multiply;box-shadow:0 4px 14px rgba(30,12,0,.35)}
-header b{flex:1;font-size:18px;white-space:nowrap}header b,.cat span,.cover,#title,.blk h1,.blk h2,.blk h3,.blk h4{font-family:"Blog Title","Blog Text",sans-serif;letter-spacing:-.02em;word-spacing:.08em}
+header b{flex:1;font-size:18px;white-space:nowrap}
 #out{background:none;border-color:var(--line)}
 .skins{display:flex}.skins button{display:grid;place-items:center;width:34px;height:38px;padding:0;border:0;background:none}
 .skins i{width:20px;height:20px;border-radius:50%;border:1px solid rgba(60,35,15,.4);box-shadow:0 0 0 1px var(--line)}
@@ -74,7 +70,7 @@ nav button{background:none;border-color:var(--line)}#addcat{width:100%}
 #tabP,#tabE{border-radius:20px}.bar [aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 #body{min-height:60vh;margin:0;overflow:hidden;resize:none;font:15px/1.75 Consolas,Menlo,monospace}
 /* 본문: 블로그 글과 같은 글자 크기와 간격 */
-#view{width:100%;min-height:50vh;line-height:1.8;overflow-wrap:break-word;word-break:keep-all}#view img{max-width:100%}#view iframe{pointer-events:none;max-width:100%}
+#view{width:100%;min-height:50vh;line-height:1.8;overflow-wrap:break-word}#view img{max-width:100%}#view iframe{pointer-events:none;max-width:100%}
 .blk{margin:0 -10px;padding:1px 10px;border-radius:6px;cursor:text;overflow-x:auto;overflow-y:hidden}.blk:focus{background:var(--memo)}
 @media(hover:hover){.blk:hover{background:var(--memo)}}
 .blk>*{margin:.5rem 0}.blk h1,.blk h2,.blk h3,.blk h4{margin:1.3rem 0 .4rem;line-height:1.35;font-weight:700}
