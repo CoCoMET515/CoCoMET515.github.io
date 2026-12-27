@@ -37,6 +37,7 @@ header button,header a{display:inline-flex;align-items:center;justify-content:ce
 header svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 header .brand{flex:1;display:flex;align-items:center;min-width:0;font-size:20px;font-weight:700;white-space:nowrap}
 header .brand svg{width:32px;height:32px;margin-right:12px;fill:var(--cream);stroke:none}
+header #home{gap:0;margin:0 -8px;padding:0 8px;font-size:inherit;font-weight:inherit}
 #toc{margin:0 16px 0 -10px;font-size:16px;font-weight:700}
 @media(hover:hover){header button:hover,header a:hover{background:rgba(255,235,205,.15)}}
 header :focus-visible,#desk :focus-visible,#board :focus-visible{outline:3px solid #ffcf6b;outline-offset:2px}
@@ -45,7 +46,7 @@ header :focus-visible,#desk :focus-visible,#board :focus-visible{outline:3px sol
 #skins{display:flex}#skins button{min-width:34px;padding:0}
 #skins i{width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,240,215,.55)}
 #skins [aria-pressed=true] i{box-shadow:0 0 0 2px var(--bar),0 0 0 4px #ffd37a}
-@media(max-width:760px){header>div{padding:0 6px 0 12px}header span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}header .brand{font-size:17px}header .brand svg{display:none}#toc{margin:0 2px 0 -10px}header button,header a{min-width:38px;padding:0 7px}#skins button{min-width:30px}}
+@media(max-width:760px){header>div{padding:0 6px 0 12px}header span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}header .brand{font-size:17px}header .brand svg{display:none}header #home{margin:0;padding:0}#toc{margin:0 2px 0 -10px}header button,header a{min-width:38px;padding:0 7px}#skins button{min-width:30px}}
 /* 알림: 어디까지 내려가 있어도 화면 위쪽에 떠 있음 */
 #msg{position:fixed;z-index:60;top:calc(72px + env(safe-area-inset-top) + var(--vt,0px));left:50%;transform:translateX(-50%);width:max-content;max-width:min(560px,calc(100% - 24px));margin:0;padding:12px 22px;color:#fff6e6;background:#5a2f18;border:1px solid #c89a6a;border-radius:10px;box-shadow:0 8px 24px rgba(35,14,0,.5);font-weight:600;text-align:center;overflow-wrap:anywhere;cursor:pointer;transition:opacity .25s,visibility .25s}
 #msg:empty,#msg.off{opacity:0;visibility:hidden}
@@ -154,7 +155,7 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents))>div{display:flex;jus
 #penm{margin:0 0 8px;min-height:1.6em}#penk:not([hidden]){display:block!important;margin-bottom:10px}#pen>div{flex-wrap:wrap}
 </style></head><body>
 <header><div><button id="toc" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>목차</span></button>
-<div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.7,22.3c5.7-5.7,11.3-5.7,17,0c3.3-3.3,3.5-5.3,0.8-6c2.7,0.7,3.5-1.1,2.3-5.6s-3.3-5.2-6.3-2.1c3-3,2.3-5.2-2.1-6.3S7,1.8,7.7,4.6C7,1.8,5,2.1,1.7,5.3C7.3,11,7.3,16.7,1.7,22.3"/></svg>블로그 편집</div>
+<div class="brand"><button id="home" title="처음 화면으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.7,22.3c5.7-5.7,11.3-5.7,17,0c3.3-3.3,3.5-5.3,0.8-6c2.7,0.7,3.5-1.1,2.3-5.6s-3.3-5.2-6.3-2.1c3-3,2.3-5.2-2.1-6.3S7,1.8,7.7,4.6C7,1.8,5,2.1,1.7,5.3C7.3,11,7.3,16.7,1.7,22.3"/></svg>블로그 편집</button></div>
 <a href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg><span>블로그</span></a>
 <button id="lamp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21h10M11 21v-6L6 9l5-5"/><path class="glow" d="m10 3 9 6-7 4z"/></svg><span class="night">밤</span><span class="day">낮</span></button>
 <div id="skins" role="group" aria-label="나무 색"></div>
@@ -339,6 +340,8 @@ $('del').onclick=async()=>{if(!await ask('확인',`'${$('title').value}'\n글을
  await changeNav(m=>m[i].children.splice(j,1));
  drop(oldKey);$('ed').hidden=true;relay();scrollTo(0,0);dirty=false;say('삭제했어요. 블로그에는 몇 분 뒤 반영돼요.')})};
 $('close').onclick=()=>{const had=dirty;keep();cloudKeep();$('ed').hidden=true;relay();scrollTo(0,0);dirty=false;if(had)say('임시 저장했어요. 다시 열면 이어서 쓸 수 있어요.')};
+/* 제목을 누르면 처음 화면으로: 쓰던 글은 임시 저장하고 닫고, 펴 둔 책은 덮음 */
+$('home').onclick=()=>{if(!$('ed').hidden)$('close').click();shut();scrollTo({top:0,behavior:still()?'auto':'smooth'})};
 const alone=(t,a,b)=>/(^|\n[ \t]*\n)[ \t]*$/.test(t.slice(0,a))&&/^[ \t]*(\n|$)/.test(t.slice(b)); /* 블로그처럼 혼자 있는 $$만 가운데 수식 */
 function render1(text){
 const math=[];
