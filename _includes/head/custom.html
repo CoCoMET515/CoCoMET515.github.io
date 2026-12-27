@@ -48,14 +48,11 @@
 #contents-open:hover{background:rgba(255,235,205,.15)}#contents-open:focus-visible{outline:3px solid #ffcf6b}#contents-open[hidden]{display:none}
 #contents-open svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 @media(max-width:600px){#contents-open{margin:0 2px 0 -10px;padding:0 9px}#contents-open span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
-/* 읽은 만큼 길어지는 책갈피 */
-.ribbon{position:absolute;top:100%;right:26px;width:20px;height:calc(26px + var(--p,0)*110px);background:linear-gradient(90deg,#8c1f16,#c23a2b 45%,#9c261b);-webkit-clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 9px),0 100%);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 9px),0 100%);pointer-events:none}
-[data-page=home] .ribbon{display:none}
 .footer{box-shadow:0 -4px 12px var(--sh)}
 :root .footer a{color:var(--cream) !important}:root .footer a:hover{color:#ffd37a !important}
 .footer__nav{display:none;margin-bottom:10px;text-align:center}.footer__nav a{display:inline-block;padding:8px 14px}
 @media(max-width:700px){.navigation{display:none}.footer__nav{display:block}}
-@media(max-width:600px){.header .main,.has-aside .header .main{padding:0 6px 0 12px}.header__brand>svg{width:26px;height:26px;margin-right:7px}.header__brand>a{font-size:17px}.tools{margin:0}.tools button span{display:none !important}.tools button{padding:0 8px;min-width:40px}.tools .woods button{min-width:31px}.ribbon{right:14px;width:14px}}
+@media(max-width:600px){.header .main,.has-aside .header .main{padding:0 6px 0 12px}.header__brand>svg{width:26px;height:26px;margin-right:7px}.header__brand>a{font-size:17px}.tools{margin:0}.tools button span{display:none !important}.tools button{padding:0 8px;min-width:40px}.tools .woods button{min-width:31px}}
 /* 글·Archive·About: 책상 위 종이 */
 [data-page=post] .page__content>.main{max-width:1072px;padding:0 20px}
 [data-page=post] .col-main{box-sizing:border-box;margin:40px 0 64px;padding:32px clamp(18px,5vw,60px) 40px;background:var(--paper);box-shadow:0 1px 0 #d8c9ad,3px 4px 0 -1px #efe4cd,4px 5px 0 -1px #cdbd9f,8px 14px 26px var(--sh)}
@@ -75,6 +72,8 @@
 .toc-aside .toc li{margin:0;border-top:1px solid var(--rule)}.toc-aside .toc li a,.toc-aside .toc li.toc-h1 a{display:block;padding:8px 2px;color:var(--ink);font-size:14px;line-height:1.45;white-space:normal}
 .toc-aside .toc li::before,.toc-aside .toc li.active::before{display:none}
 .toc-aside .toc li.toc-h3 a{padding-left:14px}.toc-aside .toc li a:hover,.toc-aside .toc li.active a{color:var(--red)}.toc-aside .toc li.active a{font-weight:700}
+/* 본문 종이는 화면 가운데, 차례 메모지는 그 오른쪽 */
+@media(min-width:1200px){[data-page=post] .has-aside .page__content>.main{max-width:1324px}[data-page=post] .has-aside .col-main{margin-left:252px}}
 @media(max-width:1023px){[data-page=post] .page__content>.main{max-width:800px;padding:0 10px}[data-page=post] .col-main{margin:26px 0 40px;padding-top:18px}}
 </style>
 <script>
@@ -89,13 +88,6 @@ document.addEventListener('DOMContentLoaded',function(){
   if(lamp)lamp.onclick=function(){var v=r.getAttribute('data-lamp')==='night'?'day':'night';r.setAttribute('data-lamp',v);save('blog-lamp',v);mark()};
   woods.forEach(function(b){b.onclick=function(){r.setAttribute('data-skin',b.value);save('blog-skin',b.value);mark()}});
   mark();
-  /* 넓은 화면에서는 .js-page-main이, 좁은 화면에서는 창이 스크롤됨 */
-  var main=document.querySelector('.js-page-main'),ribbon=document.querySelector('.ribbon');
-  function read(){
-    var box=main&&main.scrollHeight>main.clientHeight&&/auto|scroll/.test(getComputedStyle(main).overflowY),e=box?main:document.scrollingElement||r,m=e.scrollHeight-e.clientHeight;
-    ribbon.style.setProperty('--p',m>0?Math.min(1,e.scrollTop/m):1);
-  }
-  if(main&&ribbon){main.addEventListener('scroll',read,{passive:true});addEventListener('scroll',read,{passive:true});addEventListener('resize',read);read()}
   var body=document.querySelector('[data-page=post] .article__content');
   if(body&&body.textContent.trim()==='.')body.innerHTML='<p>아직 쓰고 있는 글이에요.</p>';
 });
