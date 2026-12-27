@@ -1,0 +1,2 @@
+- LINESeedKR-Rg.woff2, LINESeedKR-Bd.woff2: LINE Seed Sans KR (OFL-1.1), https://seed.line.me/index_kr.html
+- GmarketSansMedium.woff: Gmarket Sans, https://noonnu.cc/font_page/366
