@@ -243,7 +243,7 @@ const key=()=>'draft:'+(cur.path||`new:${nav.math[cur.i].title}:${cur.j??''}`);
 let last='',lastCloud='',chain=Promise.resolve();
 let dev='';try{dev=localStorage.getItem('dev')||Math.random().toString(36).slice(2);localStorage.setItem('dev',dev)}catch(e){}
 const data=()=>({...JSON.parse(snap()),sha:cur.sha,time:Date.now(),dev,cat:nav.math[cur.i].title,j:cur.j,url:cur.url});
-function keep(){if(!cur||!dirty||$('ed').hidden)return;const now=snap();if(now===last)return;
+function keep(){if(!cur||!dirty||$('ed').hidden)return;const now=snap();if(now===last||tabLost())return;if(ses.held!==key())hold(ses.first);
  try{localStorage.setItem(key(),JSON.stringify(data()));last=now;$('auto').textContent='임시 저장됨 '+new Date().toLocaleTimeString()}
  catch(e){$('auto').textContent='임시 저장 실패'}}
 const gh=(p,opt={})=>fetch(`https://api.github.com/repos/${REPO}/${p}`,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'}});
@@ -268,9 +268,24 @@ function push(force){const my=ses,k=key(),text=snap(),d={...data(),seen:my.seen}
  return cloud(all=>{no=!force&&lost(my,all[k]);if(!no)all[k]=d}).then(done=>{const here=my===ses&&!$('ed').hidden;
   if(done&&!no){my.sent=text;my.time=d.time;if(here)$('auto').textContent='클라우드에 임시 저장됨 '+new Date().toLocaleTimeString();return}
   if(my===ses)lastCloud='';if(no)here?peek():say('다른 기기에서 이 글을 쓰고 있어서, 여기서 쓴 내용은 이 기기에만 임시 저장했어요.',true)})}
-function cloudKeep(){if(!cur||!dirty||$('ed').hidden||snap()===lastCloud)return;push()}
+function cloudKeep(){if(!cur||!dirty||$('ed').hidden||snap()===lastCloud||tabLost())return;push()}
 function drop(k,posted){const my=ses,seen=[...my.seen,my.time];try{localStorage.removeItem(k)}catch(e){}
  my.time=0;my.sent=null;cloud((all,done)=>{if(posted&&all[k])done[k]={done:Date.now(),dev,seen};delete all[k]})}
+/* 같은 브라우저의 다른 탭: 기기 번호(dev)가 같으므로 localStorage의 tabs에 '어느 탭이 어떤 내용을 이어받았는지' 적어 알림 */
+const TAB=Math.random().toString(36).slice(2),sum=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return t.length+'-'+h};
+const tabs=()=>{try{return JSON.parse(localStorage.getItem('tabs'))||{}}catch(e){return {}}},rec=()=>tabs()[key()],stub=x=>x?x.tab+':'+x.time:'';
+function hold(from,posted,k=key()){const m=tabs();for(const i in m)if(Date.now()-m[i].time>6048e5)delete m[i];m[k]={tab:TAB,time:Date.now(),from,posted};store('tabs',JSON.stringify(m));ses.held=k}
+function tabLost(){const x=rec();return !!x&&x.tab!==TAB&&stub(x)!==ses.rec}
+async function tabCheck(){if(!cur||busy||$('ed').hidden||document.querySelector('dialog[open]')||ses.tabWait>Date.now()||!tabLost())return;
+ const my=ses,x=rec(),fresh=()=>x.posted&&run(async()=>{nav=(await loadNav()).d;render()});
+ if(!dirty||sum(snap())===x.from){leave();await fresh();return say(x.posted?'다른 탭에서 저장했거나 지운 글이라 여기서는 닫았어요.':'다른 탭에서 이어서 쓰고 있어서 여기서는 닫았어요.',true)}
+ const a=await ask('다른 탭에서 쓰고 있는 글',(x.posted?'다른 탭에서 이 글을 저장했거나 지웠어요.':'다른 탭에서 이 글을 쓰고 있어요.')+'\n그런데 그쪽으로 넘어가지 않은 내용이 여기에 있어요.\n여기서 계속 쓰고 저장하면 그쪽 내용을 덮어쓸 수 있어요.','여기서 계속 쓰기','버리고 닫기');
+ if(my!==ses)return;
+ if(a===null){my.tabWait=Date.now()+60000;return}
+ if(!a){leave();return fresh()}
+ if(x.posted&&cur.path)try{cur.sha=(await read(cur.path)).sha}catch(e){}
+ hold(sum(snap()));last='';keep();push(true)}
+addEventListener('storage',e=>{if(e.key==='tabs')tabCheck()});setInterval(tabCheck,1000);
 function leave(){$('ed').hidden=true;relay();scrollTo(0,0);dirty=false}
 let peeking=false;
 async function peek(){const idle=()=>cur&&!busy&&!$('ed').hidden&&document.visibilityState==='visible'&&!document.querySelector('dialog[open]');
@@ -399,13 +414,13 @@ function open(o){keep();cloudKeep();
  cur={...o,fm:{},path:null};ses={seen:[],time:0};let body='';
  if(m){cur.path=`_posts/${m[1]}-${m[2]}-${m[3]}-${m[4]}.md`;const f=await read(cur.path),s=split(f.text);Object.assign(cur,{sha:f.sha,fm:s.fm});body=s.body}
  $('title').value=cur.fm.title||o.title||'';$('tags').value=[].concat(cur.fm.tags||[]).join(', ');$('body').value=body;$('ed').hidden=false;$('del').hidden=cur.j===undefined;seeLink();$('auto').textContent='';dirty=false;
- let d=null;try{d=JSON.parse(localStorage.getItem(key()))}catch(e){}
+ ses.rec=stub(rec());let d=null;try{d=JSON.parse(localStorage.getItem(key()))}catch(e){}
  try{const c=(await readDrafts()).all[key()];ses.base=tok(c);if(c&&(!d||c.time>(d.time||0)))d=c}catch(e){}
  lastCloud='';
  if(d){const yes=o.resume?true:await ask('임시 저장된 글',(d.sha!==cur.sha?'임시 저장 뒤에 게시된 글이 바뀌었어요.\n':'')+'이어서 쓸까요?','불러오기','버리기');
   if(yes){try{const c=(await readDrafts()).all[key()];if(c){ses.base=tok(c);if(c.time>d.time)d=c}}catch(e){} /* 묻는 동안 더 쓴 내용까지 */
-   $('title').value=d.title;$('tags').value=d.tags;$('body').value=d.body;dirty=true;ses.seen=[...(d.seen||[]),d.time].slice(-30);push(true)}else if(yes===false)drop(key())}
- last=snap();tab(true);say(m?'글을 불러왔어요.':'새 글을 쓰세요.');scrollTo(0,0)})}
+   $('title').value=d.title;$('tags').value=d.tags;$('body').value=d.body;dirty=true;ses.seen=[...(d.seen||[]),d.time].slice(-30);hold(sum(snap()));push(true)}else if(yes===false)drop(key())}
+ last=snap();if(!dirty)ses.first=sum(last);tab(true);say(m?'글을 불러왔어요.':'새 글을 쓰세요.');scrollTo(0,0)})}
 $('save').onclick=()=>run(async()=>{const title=$('title').value.trim();if(!title)return say('제목을 입력하세요.');
  let {path,url,sha,i,j}=cur;const before=snap(),oldKey=key();const isNew=!path;
  if(isNew){const d=new Date().toISOString().slice(0,10),slug='post-'+Date.now();path=`_posts/${d}-${slug}.md`;url=`/${d.replace(/-/g,'/')}/${slug}.html`}
@@ -413,13 +428,13 @@ $('save').onclick=()=>run(async()=>{const title=$('title').value.trim();if(!titl
  const r=await write(path,`---\n${dump(fm)}---\n\n${$('body').value}\n`,sha);
  Object.assign(cur,{path,url,sha:r.content.sha,fm});
  await changeNav(m=>{const list=m[i].children=m[i].children||[];if(j===undefined){j=list.length;list.push({title,url})}else list[j]={title,url}});
- cur.j=j;$('del').hidden=false;seeLink();drop(oldKey,true);dirty=snap()!==before;last='';if(dirty)keep();else $('auto').textContent='';say('저장했어요. 블로그에는 몇 분 뒤 반영돼요.')});
+ cur.j=j;$('del').hidden=false;seeLink();hold(sum(before),true,oldKey);drop(oldKey,true);dirty=snap()!==before;last='';if(dirty)keep();else $('auto').textContent='';say('저장했어요. 블로그에는 몇 분 뒤 반영돼요.')});
 $('del').onclick=async()=>{if(!await ask('확인',`'${$('title').value}'\n글을 정말 삭제하시겠습니까?\n삭제하면 블로그에서도 사라집니다.`))return;
  run(async()=>{const {path,sha,i,j}=cur,oldKey=key();
  if(path){await api(path,{method:'DELETE',body:JSON.stringify({message:'삭제: '+path,sha,branch:BRANCH})});cur.path=null}
  await changeNav(m=>m[i].children.splice(j,1));
- drop(oldKey,true);leave();say('삭제했어요. 블로그에는 몇 분 뒤 반영돼요.')})};
-$('close').onclick=()=>{const had=dirty;keep();cloudKeep();leave();if(had)say('임시 저장했어요. 다시 열면 이어서 쓸 수 있어요.')};
+ hold('',true,oldKey);drop(oldKey,true);leave();say('삭제했어요. 블로그에는 몇 분 뒤 반영돼요.')})};
+$('close').onclick=()=>{if(dirty&&tabLost()){ses.tabWait=0;return tabCheck()}const had=dirty;keep();cloudKeep();leave();if(had)say('임시 저장했어요. 다시 열면 이어서 쓸 수 있어요.')};
 /* 제목을 누르면 처음 화면으로: 쓰던 글은 임시 저장하고 닫고, 펴 둔 책은 덮음 */
 $('home').onclick=()=>{if(!$('ed').hidden)$('close').click();shut();scrollTo({top:0,behavior:still()?'auto':'smooth'})};
 const alone=(t,a,b)=>/(^|\n[ \t]*\n)[ \t]*$/.test(t.slice(0,a))&&/^[ \t]*(\n|$)/.test(t.slice(b)); /* 블로그처럼 혼자 있는 $$만 가운데 수식 */
