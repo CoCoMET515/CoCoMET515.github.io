@@ -47,6 +47,19 @@ nav button{background:none;border-color:var(--line)}#addcat{width:100%}
 .row button{min-width:38px;padding:4px;border-color:transparent}
 .cat{margin-top:18px;padding-left:2px;border-bottom:1px solid var(--line)}.cat span{font-size:16px;font-weight:700}
 @media(hover:hover){nav button:hover,#out:hover,.skins button:hover{background:rgba(255,225,180,.18);color:var(--hot)}}
+/* 책상 위 책: 블로그 홈(index.html)과 같은 모양. 글을 여는 동안은 숨김 */
+#shelf{flex:1;min-width:0;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;align-items:flex-start;gap:32px 28px;padding:44px 20px 48px}
+#ed:not([hidden])~#shelf{display:none}
+.book{width:42%;min-width:110px;max-width:170px}
+.cover{display:block;width:100%;aspect-ratio:3/4.1;border:0;border-radius:3px 10px 10px 3px;background:var(--c)!important;color:#fff;font-size:18px;font-weight:600;padding:8px 8px 8px 18px;overflow-wrap:anywhere;box-shadow:inset 12px 0 0 rgba(0,0,0,.25),inset 14px 0 1px rgba(255,255,255,.14),5px 5px 0 #f4efe3,6px 6px 0 #cbbfa6,10px 13px 16px rgba(35,14,0,.55);transform:rotate(var(--r));transition:transform .25s ease}
+.book:hover .cover,.book.on .cover{transform:translateY(-6px)}
+.titles{display:grid;grid-template-rows:0fr;visibility:hidden;margin-top:14px;transition:.3s ease}
+.titles>div{overflow:hidden;background:var(--memo);box-shadow:0 4px 10px rgba(35,14,0,.4)}
+.titles button{display:block;width:100%;min-height:42px;padding:8px 10px;border:0;border-bottom:1px solid #eadfcb;border-radius:0;font-size:14px;line-height:1.4;text-align:left;overflow-wrap:anywhere}
+.titles button:focus-visible{outline-offset:-3px}.titles button:last-child{border-bottom:0;color:#a13325;font-weight:600}
+.book.on .titles{grid-template-rows:1fr;visibility:visible}
+@media(hover:hover){.book:hover .titles{grid-template-rows:1fr;visibility:visible}}
+@media(prefers-reduced-motion:reduce){.cover,.titles{transition:none}}
 /* 책상 위 흰 종이 */
 #ed{flex:1;min-width:0;max-width:860px;margin:20px auto 48px;padding:26px 34px 28px;background:var(--paper);box-shadow:0 1px 0 #d8c9ad,5px 9px 18px rgba(35,14,0,.42)}
 #title{padding:2px 0 8px;border:0;border-bottom:2px solid var(--edge);border-radius:0;font-size:28px;font-weight:700;line-height:1.35}
@@ -73,7 +86,7 @@ nav button{background:none;border-color:var(--line)}#addcat{width:100%}
 @media(hover:hover){#save:hover,#in:hover,.bar [aria-pressed=true]:hover{background:#6f3a1b}}
 #auto{color:var(--soft);font-size:13px}
 #ed.drop{outline:3px dashed var(--focus);outline-offset:-6px}
-@media(max-width:800px){main{flex-direction:column}nav{width:100%;padding:12px 14px 18px;box-shadow:0 5px 14px rgba(30,12,0,.3)}.cat{margin-top:10px}
+@media(max-width:800px){main{flex-direction:column}#shelf{order:-1;flex:none;padding:26px 14px 36px}nav{width:100%;padding:12px 14px 18px;box-shadow:0 5px 14px rgba(30,12,0,.3)}.cat{margin-top:10px}
  #ed{flex:none;width:calc(100% - 20px);margin:16px auto 32px;padding:18px 16px 20px}#title{font-size:23px}#stick{margin:0 -16px 14px;padding:8px 16px}
  #tools{flex-wrap:nowrap;overflow-x:auto}#tools button{flex:none}#eq{order:-1}.blk h1{font-size:1.8rem}.blk h2{font-size:1.5rem}.blk h3{font-size:1.25rem}}
 /* 창 */
@@ -94,7 +107,7 @@ dialog p{white-space:pre-line}dialog>div{display:flex;justify-content:flex-end;g
 <section id="ed" hidden><label>제목<input id="title"></label><label>태그 (쉼표로 구분)<input id="tags"></label>
 <div id="stick"><div class="bar" id="tools"><button data-t="&#10;# 대제목&#10;"># 대제목</button><button data-t="&#10;## 중제목&#10;">## 중제목</button><button data-t="&#10;### 소제목&#10;">### 소제목</button><button data-t="**굵은 글씨**">굵게</button><button data-t="&#10;- 항목&#10;">목록</button><button id="eq">수식 편집기</button></div>
 <div class="bar"><button id="tabP">보면서 쓰기</button><button id="tabE">원문 보기</button></div></div>
-<div id="panes"><textarea id="body" aria-label="본문"></textarea><div id="view" hidden></div></div><div id="foot"><button id="save">저장</button> <button id="del">삭제</button> <button id="close">닫기</button><span id="auto" role="status"></span></div></section></main>
+<div id="panes"><textarea id="body" aria-label="본문"></textarea><div id="view" hidden></div></div><div id="foot"><button id="save">저장</button> <button id="del">삭제</button> <button id="close">닫기</button><span id="auto" role="status"></span></div></section><div id="shelf" aria-label="책으로 보는 글 목록" role="group"></div></main>
 <dialog id="dlg"><b id="dt"></b><p id="dm"></p><div><button id="no"></button><button id="ok"></button></div></dialog>
 <dialog id="eqd" aria-label="수식 편집기"><b>수식 편집기</b> <button id="eqpen">✍ 손으로 쓰기</button><div id="eqf"></div><div id="eqkb"></div><div id="eqp"></div>
 <label>LaTeX 코드<textarea id="eqx" spellcheck="false"></textarea></label>
@@ -164,8 +177,15 @@ async function changeNav(fn){const n=await loadNav();fn(n.d.math);await write(NA
 async function run(fn){if(busy)return;busy=true;say('처리 중…');try{await fn()}catch(e){say(e.message)}busy=false}
 function btn(label,name,fn){const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-label',name);b.onclick=fn;return b}
 function row(text,cls,...bs){const d=document.createElement('div');d.className='row '+cls;const s=document.createElement('span');s.textContent=text;d.append(s,...bs);$('list').append(d)}
-function render(){$('list').textContent='';nav.math.forEach((c,i)=>{
+const BOOKS=[['#2f5d8a',-3],['#8a3b3b',2],['#3d6b4f',-1],['#6a4c86',2],['#8a6a2f',-2],['#3f4a56',1]];
+function book(c,i){const d=document.createElement('div'),t=document.createElement('div'),inner=document.createElement('div'),[color,tilt]=BOOKS[i%BOOKS.length];
+ d.className='book';d.style.setProperty('--c',color);d.style.setProperty('--r',tilt+'deg');t.className='titles';
+ const cover=btn(c.title,c.title,()=>cover.setAttribute('aria-expanded',d.classList.toggle('on')));cover.className='cover';cover.setAttribute('aria-expanded',false);
+ inner.append(...c.children.map((p,j)=>btn(p.title,p.title+' 수정',()=>open({i,j,url:p.url,title:p.title}))),btn('+ 새 글',c.title+'에 새 글 쓰기',()=>open({i})));
+ t.append(inner);d.append(cover,t);$('shelf').append(d)}
+function render(){$('list').textContent=$('shelf').textContent='';nav.math.forEach((c,i)=>{
  c.children=c.children||[];
+ book(c,i);
  row(c.title,'cat',btn('✎','카테고리 이름 수정',()=>{const t=prompt('카테고리 이름',c.title);if(t)run(async()=>{await changeNav(m=>m[i].title=t);say('저장했어요.')})}),btn('+','새 글',()=>open({i})),btn('🗑','카테고리 삭제',()=>delCat(i)));
  c.children.forEach((p,j)=>row(p.title,'',btn('✎','글 수정',()=>open({i,j,url:p.url,title:p.title}))))})}
 function delCat(i){run(async()=>{const c=nav.math[i],n=c.children.length;
@@ -189,7 +209,7 @@ function open(o){keep();cloudKeep();
  lastCloud='';
  if(d){const yes=o.resume?true:await ask('임시 저장된 글',(d.sha!==cur.sha?'임시 저장 뒤에 게시된 글이 바뀌었어요.\n':'')+'이어서 쓸까요?','불러오기','버리기');
   if(yes){$('title').value=d.title;$('tags').value=d.tags;$('body').value=d.body;dirty=true}else if(yes===false)drop(key())}
- last=snap();tab(true);say(m?'글을 불러왔어요.':'새 글을 쓰세요.')})}
+ last=snap();tab(true);say(m?'글을 불러왔어요.':'새 글을 쓰세요.');if(matchMedia('(max-width:800px)').matches)$('ed').scrollIntoView()})}
 $('save').onclick=()=>run(async()=>{const title=$('title').value.trim();if(!title)return say('제목을 입력하세요.');
  let {path,url,sha,i,j}=cur;const before=snap(),oldKey=key();const isNew=!path;
  if(isNew){const d=new Date().toISOString().slice(0,10),slug='post-'+Date.now();path=`_posts/${d}-${slug}.md`;url=`/${d.replace(/-/g,'/')}/${slug}.html`}
@@ -202,9 +222,9 @@ $('del').onclick=async()=>{if(!await ask('확인',`'${$('title').value}'\n글을
  run(async()=>{const {path,sha,i,j}=cur,oldKey=key();
  if(path){await api(path,{method:'DELETE',body:JSON.stringify({message:'삭제: '+path,sha,branch:BRANCH})});cur.path=null}
  await changeNav(m=>m[i].children.splice(j,1));
- drop(oldKey);$('ed').hidden=true;dirty=false;say('삭제했어요. 블로그에는 몇 분 뒤 반영돼요.')})};
+ drop(oldKey);$('ed').hidden=true;scrollTo(0,0);dirty=false;say('삭제했어요. 블로그에는 몇 분 뒤 반영돼요.')})};
 $('addcat').onclick=()=>{const t=prompt('새 카테고리 이름');if(t)run(async()=>{await changeNav(m=>m.push({title:t,children:[]}));say('추가했어요.')})};
-$('close').onclick=()=>{const had=dirty;keep();cloudKeep();$('ed').hidden=true;dirty=false;if(had)say('임시 저장했어요. 다시 열면 이어서 쓸 수 있어요.')};
+$('close').onclick=()=>{const had=dirty;keep();cloudKeep();$('ed').hidden=true;scrollTo(0,0);dirty=false;if(had)say('임시 저장했어요. 다시 열면 이어서 쓸 수 있어요.')};
 const alone=(t,a,b)=>/(^|\n[ \t]*\n)[ \t]*$/.test(t.slice(0,a))&&/^[ \t]*(\n|$)/.test(t.slice(b)); /* 블로그처럼 혼자 있는 $$만 가운데 수식 */
 function render1(text){
 const math=[];
