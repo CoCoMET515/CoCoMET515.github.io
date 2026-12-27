@@ -60,6 +60,8 @@
 [data-page=post] .col-main{box-sizing:border-box;margin:40px 0 64px;padding:32px clamp(18px,5vw,60px) 40px;background:var(--paper);box-shadow:0 1px 0 #d8c9ad,3px 4px 0 -1px #efe4cd,4px 5px 0 -1px #cdbd9f,8px 14px 26px var(--sh)}
 [data-page=post] .article__content{line-height:1.8}
 [data-page=post] .article__content h1,[data-page=post] .article__content h2{border-color:var(--rule)}
+/* 태그와 링크 색도 낮·밤을 바꿀 때 배경과 함께 바로 바뀜(테마 기본값은 0.2초 동안 천천히 변함) */
+.page__main :is(.button,a){-webkit-transition:none !important;transition:none !important}
 /* 밤: 태그, 코드 칸, 표 선도 종이색에 맞춤 */
 [data-lamp=night] .page__main .button--secondary:not(.focus){background:#e0cea9;color:var(--ink)}[data-lamp=night] .page__main .button--secondary:not(.focus):hover{background:#d5c197}
 [data-lamp=night] .article__content pre.highlight{background:#ecdcbb !important}[data-lamp=night] .article__content table :is(th,td){border-color:var(--rule)}
