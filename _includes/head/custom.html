@@ -1,80 +1,99 @@
 <!-- start custom head snippets -->
-<!-- 나무 스킨 v1: 되돌리려면 이 파일을 custom_v0.html 내용으로 덮어쓰기 -->
+<!-- 수학 서재 디자인: 나무 책상, 종이, 낮과 밤. 홈 화면은 index.html, 위쪽 단추는 _includes/header.html -->
 <script>
 (function(){
-  var s='oak';try{s=localStorage.getItem('blog-skin')||s}catch(e){}
-  if(!/^(oak|walnut|ebony|none)$/.test(s))s='oak';
-  var r=document.documentElement;
-  if(s!=='none')r.setAttribute('data-skin',s);
+  var r=document.documentElement,s,l;try{s=localStorage.getItem('blog-skin');l=localStorage.getItem('blog-lamp')}catch(e){}
+  r.setAttribute('data-skin',/^(oak|walnut|ebony)$/.test(s)?s:'oak');
+  r.setAttribute('data-lamp',/^(day|night)$/.test(l)?l:window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches?'night':'day');
   r.setAttribute('data-page','{% if page.url == "/" or page.url == "/index.html" %}home{% else %}post{% endif %}');
 })();
 </script>
 <style media="screen">
-/* 색: data-skin이 없으면(원래) 아래 규칙은 하나도 적용되지 않음 */
-[data-skin=oak]{--desk:#dba468;--panel:#75452a;--bar:#5d341e}
-[data-skin=walnut]{--desk:#a06a42;--panel:#54301e;--bar:#422416}
-[data-skin=ebony]{--desk:#655046;--panel:#33251f;--bar:#271b17}
-[data-skin]{--cream:#fff3df;--link:#a13325}
-[data-skin] .page__main-inner,[data-skin] .page__sidebar,[data-skin] .header,[data-skin] .footer{background:var(--c) url("{{ '/assets/wood_v1.jpg' | relative_url }}") 0 0/760px auto;background-blend-mode:multiply}
-[data-skin] .page__main-inner{--c:var(--desk);background-size:900px auto}
-/* 왼쪽 목차 */
-[data-skin] .page__sidebar{--c:var(--panel);border-right:0;box-shadow:inset -1px 0 rgba(255,225,180,.2),5px 0 16px rgba(30,12,0,.45)}
-[data-skin] .page__sidebar .toc li,[data-skin] .page__sidebar .toc li a{color:var(--cream) !important;border-color:rgba(255,225,180,.3);text-shadow:0 1px 2px #1d0c04}
-[data-skin] .page__sidebar .toc li a:hover,[data-skin] .page__sidebar .toc li.active a{color:#ffd37a !important}
+:root{--desk:#dba468;--bar:#5d341e;--cream:#fff3df;--board:#24483d;--board2:#1b382f;--chalk:#f4f1e6;--paper:#fffdf8;--memo:#fff8ea;--ink:#2a1d14;--soft:#6b5747;--rule:#e2d5bf;--red:#a62c1f;--sh:rgba(35,14,0,.45);--wood:url("{{ '/assets/wood_v1.jpg' | relative_url }}")}
+[data-skin=walnut]{--desk:#a06a42;--bar:#422416}
+[data-skin=ebony]{--desk:#655046;--bar:#271b17}
+[data-lamp=night]{--board:#15302a;--board2:#0e211d;--paper:#f3e6cb;--memo:#efdfbf;--rule:#d5c29e;--soft:#604b39;--sh:rgba(0,0,0,.7)}
+.page__main{color:var(--ink)}
+.page__main-inner{background:var(--desk) var(--wood) 0 0/900px auto;background-blend-mode:multiply}
+/* 밤: 스탠드 불빛만 남김 */
+[data-lamp=night] .page__main-inner{background:linear-gradient(rgba(22,10,3,.6),rgba(22,10,3,.6)),var(--desk) var(--wood) 0 0/900px auto;background-blend-mode:normal,multiply}
+@media(min-width:1024px){[data-lamp=night] .page__main-inner{background:radial-gradient(75vmax 60vmax at 50% 46%,rgba(60,28,4,.12),rgba(18,8,2,.82) 78%) fixed,var(--desk) var(--wood) 0 0/900px auto;background-blend-mode:normal,multiply}}
+/* 과목과 글은 책에서 고르므로 왼쪽 목차는 숨김 */
+.page__sidebar,.page__actions,.page__mask{display:none !important}
 /* 위아래 바 */
-[data-skin] .header,[data-skin] .footer{--c:var(--bar);color:var(--cream)}
-[data-skin] .header{position:relative;z-index:1;box-shadow:0 5px 14px rgba(30,12,0,.42)}
-[data-skin] .footer{box-shadow:0 -4px 12px rgba(30,12,0,.35)}
-[data-skin] .header a,[data-skin] .footer a,[data-skin] .header .search-button{color:var(--cream)}
-[data-skin] .header a:hover,[data-skin] .footer a:hover,[data-skin] .header .navigation__item--active a{color:#ffd37a}
-[data-skin] .header .navigation__item--active::after{border-color:#ffd37a}
-[data-skin] .header .search-button{background:none}
-[data-skin] .header__brand .st0{fill:var(--cream)}
-/* 홈: 책과 최근 글 메모 */
-[data-skin] .desk{background:none;padding-top:40px}
-[data-skin] .cover{box-shadow:inset 12px 0 0 rgba(0,0,0,.25),inset 14px 0 1px rgba(255,255,255,.14),5px 5px 0 #f4efe3,6px 6px 0 #cbbfa6,10px 13px 16px rgba(35,14,0,.55)}
-[data-skin] .titles>div{background:#fffaf0;box-shadow:0 4px 10px rgba(35,14,0,.4)}
-[data-skin] .titles a{border-color:#eadfcb}
-[data-skin] .recent{position:relative;margin:40px 0 32px;padding:34px 18px 14px;background:#fffaf0;color:#2b1a10;box-shadow:5px 9px 16px rgba(35,14,0,.48);transform:rotate(1deg)}
-[data-skin] .recent::before{content:"";position:absolute;top:10px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a86,#c22f22 55%,#861a12);box-shadow:3px 5px 4px rgba(35,14,0,.4)}
-[data-skin] .recent a{color:var(--link)}
-/* 글·Archive·About: 책상 위 흰 종이 */
-[data-skin][data-page=post] .page__content>.main{padding-left:24px;padding-right:24px}
-[data-skin][data-page=post] .col-main{margin:32px 0 48px;padding:8px 24px 24px;background:#fff;box-shadow:0 1px 0 #d8c9ad,5px 9px 18px rgba(35,14,0,.48)}
-[data-skin][data-page=post] .toc-aside:not(:empty){margin:32px 0 0 24px;padding:14px 16px;background:#fffaf0;box-shadow:4px 7px 13px rgba(35,14,0,.42)}
-@media(max-width:1023px){[data-skin][data-page=post] .page__content>.main{padding-left:12px;padding-right:12px}[data-skin][data-page=post] .col-main{margin:18px 0 32px;padding:4px 16px 18px}}
-[data-skin][data-page=post] .col-main .MJXc-display{max-width:100%;overflow-x:auto;overflow-y:hidden}
-/* 스킨 고르기 */
-.skins{position:fixed;z-index:50;right:16px;bottom:16px;display:flex;gap:2px;padding:4px;border-radius:26px;background:#fffaf0;color:#2b1a10;box-shadow:0 4px 18px rgba(20,8,0,.42)}
-.skins button{display:flex;align-items:center;gap:7px;height:44px;padding:0 12px;border:0;border-radius:22px;background:none;color:inherit;font:600 14px/1 sans-serif;font-family:inherit;white-space:nowrap;cursor:pointer}
-.skins button:focus-visible{outline:3px solid #2f5d8a}
-.skins i{width:20px;height:20px;border-radius:50%;border:1px solid rgba(60,35,15,.35);box-sizing:border-box}
-.skins [aria-pressed=true]{background:#ecdcc0}
-.skins:not(.open) [aria-pressed=false],.skins:not(.open) span{display:none}
-.skins:not(.open) button{background:none}
-@media(max-width:420px){.skins.open button{padding:0 9px;gap:5px}}
+.header,.footer{background:var(--bar) var(--wood) 0 0/760px auto;background-blend-mode:multiply;color:var(--cream)}
+.page__header{position:-webkit-sticky;position:sticky;top:0;z-index:9}
+.header{position:relative;box-shadow:0 4px 14px var(--sh)}
+.header .main,.has-aside .header .main{display:flex;flex-direction:row;align-items:center;max-width:1212px;height:60px;padding:0 16px}
+.header__title{flex:1;height:60px;margin:0}
+.header .header__title>.header__brand{height:60px}
+.header__brand>svg{flex:none;width:32px;height:32px;margin-right:12px}
+.header__brand .st0{fill:var(--cream)}
+.header__brand>a{font-size:20px}
+:root .header a{color:var(--cream) !important}:root .header a:hover,:root .header .navigation__item--active a{color:#ffd37a !important}
+.header .search-button{display:none !important}
+.navigation>ul{height:60px;margin:0;padding:0}
+.header .navigation__item--active::after{border-color:#ffd37a}
+.tools{display:flex;align-items:center;margin-left:14px}
+.tools button{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:44px;min-width:44px;margin:0;padding:0 10px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;font-size:15px;white-space:nowrap;cursor:pointer}
+.tools button:hover{background:rgba(255,235,205,.15)}
+.tools button:focus-visible{outline:3px solid #ffcf6b}
+.tools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+[data-lamp=night] .tools .glow{fill:#ffd676;stroke:#ffd676}
+.tools .day,[data-lamp=night] .tools .night{display:none}[data-lamp=night] .tools .day{display:inline}
+.woods{display:flex}.tools .woods button{min-width:34px;padding:0}
+.woods i{box-sizing:border-box;width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,240,215,.55)}
+.woods [aria-pressed=true] i{box-shadow:0 0 0 2px var(--bar),0 0 0 4px #ffd37a}
+/* 읽은 만큼 길어지는 책갈피 */
+.ribbon{position:absolute;top:100%;right:26px;width:20px;height:calc(26px + var(--p,0)*110px);background:linear-gradient(90deg,#8c1f16,#c23a2b 45%,#9c261b);-webkit-clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 9px),0 100%);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 9px),0 100%);pointer-events:none}
+[data-page=home] .ribbon{display:none}
+.footer{box-shadow:0 -4px 12px var(--sh)}
+:root .footer a{color:var(--cream) !important}:root .footer a:hover{color:#ffd37a !important}
+.footer__nav{display:none;margin-bottom:10px;text-align:center}.footer__nav a{display:inline-block;padding:8px 14px}
+@media(max-width:700px){.navigation{display:none}.footer__nav{display:block}}
+@media(max-width:600px){.header .main,.has-aside .header .main{padding:0 6px 0 12px}.header__brand>svg{width:26px;height:26px;margin-right:7px}.header__brand>a{font-size:17px}.tools{margin:0}.tools button span{display:none !important}.tools button{padding:0 8px;min-width:40px}.tools .woods button{min-width:31px}.ribbon{right:14px;width:14px}}
+/* 글·Archive·About: 책상 위 종이 */
+[data-page=post] .page__content>.main{max-width:1072px;padding:0 20px}
+[data-page=post] .col-main{box-sizing:border-box;margin:40px 0 64px;padding:32px clamp(18px,5vw,60px) 40px;background:var(--paper);box-shadow:0 1px 0 #d8c9ad,3px 4px 0 -1px #efe4cd,4px 5px 0 -1px #cdbd9f,8px 14px 26px var(--sh)}
+[data-page=post] .article__content{line-height:1.8}
+[data-page=post] .article__content h1,[data-page=post] .article__content h2{border-color:var(--rule)}
+.article__content h1,.article__content h2,.article__content h3{scroll-margin-top:76px}
+.article__section-navigator{border-top:1px solid var(--rule)}
+.col-main .MJXc-display,.col-main .MathJax_Display{max-width:100%;overflow-x:auto;overflow-y:hidden}
+[data-lamp=night] .artifact:not(.artifact--full){background:none;border-color:var(--rule)}
+[data-lamp=night] .artifact:not(.artifact--full):not(:fullscreen) iframe{mix-blend-mode:multiply}
+/* 글 차례 메모지 */
+.has-aside .col-aside{width:252px}
+.has-aside .col-aside>.page__aside{position:-webkit-sticky !important;position:sticky !important;top:92px !important;left:auto !important;width:auto;padding-left:32px;overflow:visible}
+.page__aside .toc-aside{display:none}
+.page__aside .toc-aside:not(:empty){display:block;position:relative;box-sizing:border-box;width:220px;max-height:calc(100vh - 120px);margin-top:40px;padding:38px 18px 16px;overflow-y:auto;background:var(--memo);box-shadow:4px 8px 15px var(--sh);transform:rotate(1deg)}
+.page__aside .toc-aside::before{content:"";position:absolute;top:11px;left:calc(50% - 8px);width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a86,#c22f22 55%,#861a12);box-shadow:3px 5px 4px rgba(35,14,0,.4)}
+.toc-aside .toc li{margin:0;border-top:1px solid var(--rule)}.toc-aside .toc li a,.toc-aside .toc li.toc-h1 a{display:block;padding:8px 2px;color:var(--ink);font-size:14px;line-height:1.45;white-space:normal}
+.toc-aside .toc li::before,.toc-aside .toc li.active::before{display:none}
+.toc-aside .toc li.toc-h3 a{padding-left:14px}.toc-aside .toc li a:hover,.toc-aside .toc li.active a{color:var(--red)}.toc-aside .toc li.active a{font-weight:700}
+@media(max-width:1023px){[data-page=post] .page__content>.main{max-width:800px;padding:0 10px}[data-page=post] .col-main{margin:26px 0 40px;padding-top:18px}}
 </style>
-<style media="print">.skins{display:none}</style>
 <script>
 document.addEventListener('DOMContentLoaded',function(){
-  var r=document.documentElement,box=document.createElement('div');
-  box.className='skins';box.setAttribute('role','group');box.setAttribute('aria-label','스킨 고르기');
-  if(r.getAttribute('data-page')==='home'&&innerWidth>=1400)box.className+=' open';
-  var now=r.getAttribute('data-skin')||'none';
-  var bs=[['oak','오크','#dba468'],['walnut','월넛','#8d5733'],['ebony','흑단','#45332b'],['none','원래','#fff']].map(function(o){
-    var b=document.createElement('button');b.type='button';b.title=o[1];b.setAttribute('aria-label',o[1]+' 스킨');
-    b.innerHTML='<i style="background:'+o[2]+'"></i><span>'+o[1]+'</span>';
-    b.onclick=function(){
-      if(!box.classList.contains('open')){box.classList.add('open');return}
-      now=o[0];mark();
-      if(now==='none')r.removeAttribute('data-skin');else r.setAttribute('data-skin',now);
-      try{localStorage.setItem('blog-skin',now)}catch(e){}
-    };
-    b.skin=o[0];box.appendChild(b);return b;
-  });
-  function mark(){bs.forEach(function(b){b.setAttribute('aria-pressed',b.skin===now)})}
-  mark();document.body.appendChild(box);
-  document.addEventListener('click',function(e){if(!box.contains(e.target)&&r.getAttribute('data-page')!=='home')box.classList.remove('open')});
+  var r=document.documentElement,lamp=document.getElementById('lamp'),woods=[].slice.call(document.querySelectorAll('.woods button'));
+  function save(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function mark(){
+    var n=r.getAttribute('data-lamp')==='night';
+    if(lamp)lamp.setAttribute('aria-label',n?'낮으로 바꾸기':'밤으로 바꾸기');
+    woods.forEach(function(b){b.setAttribute('aria-pressed',b.value===r.getAttribute('data-skin'))});
+  }
+  if(lamp)lamp.onclick=function(){var v=r.getAttribute('data-lamp')==='night'?'day':'night';r.setAttribute('data-lamp',v);save('blog-lamp',v);mark()};
+  woods.forEach(function(b){b.onclick=function(){r.setAttribute('data-skin',b.value);save('blog-skin',b.value);mark()}});
+  mark();
+  /* 넓은 화면에서는 .js-page-main이, 좁은 화면에서는 창이 스크롤됨 */
+  var main=document.querySelector('.js-page-main'),ribbon=document.querySelector('.ribbon');
+  function read(){
+    var box=main&&main.scrollHeight>main.clientHeight&&/auto|scroll/.test(getComputedStyle(main).overflowY),e=box?main:document.scrollingElement||r,m=e.scrollHeight-e.clientHeight;
+    ribbon.style.setProperty('--p',m>0?Math.min(1,e.scrollTop/m):1);
+  }
+  if(main&&ribbon){main.addEventListener('scroll',read,{passive:true});addEventListener('scroll',read,{passive:true});addEventListener('resize',read);read()}
+  var body=document.querySelector('[data-page=post] .article__content');
+  if(body&&body.textContent.trim()==='.')body.innerHTML='<p>아직 쓰고 있는 글이에요.</p>';
 });
 </script>
 <!-- end custom head snippets -->

@@ -24,7 +24,7 @@
         });
       }
       function setState(element, disabled) {
-        var scrollTop = $scrollTarget.scrollTop(), i;
+        var scrollTop = $scrollTarget.scrollTop() + 90, i;
         if (disabled || !headingsPos || headingsPos.length < 1) { return; }
         if (element) {
           $activeCur = element;

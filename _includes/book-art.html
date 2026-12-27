@@ -1,0 +1,8 @@
+{%- comment -%} 과목 이름(title)에 맞는 표지 그림. 모르는 과목은 순서(index)대로 다른 그림 {%- endcomment -%}
+{%- assign _n = include.index | modulo: 3 -%}
+{%- if include.title contains '선형' or include.title contains '행렬' -%}<svg class="art" viewBox="0 0 100 80" aria-hidden="true"><path d="M8 72 28 8M26 72 46 8M44 72 64 8M62 72 82 8M4 62 76 74M10 44 84 56M16 26 90 38M22 8 94 20" opacity=".55"/><path d="m35 48 27 4.500-6-5.500m6 5.500-7 3.500M35 48l11-33-6 6m6-6 2 8" stroke-width="2.800"/></svg>
+{%- elsif include.title contains '미적' or include.title contains '미분' or include.title contains '해석' -%}<svg class="art" viewBox="0 0 100 80" aria-hidden="true"><path d="M10 70h82M16 76V6M18 62C34 58 40 20 60 22s18 20 30 6M30 45 74 6"/><path d="M34 70V49M42 70V35M50 70V25M58 70V22M66 70V24" opacity=".55"/><circle cx="50" cy="26" r="2.6" fill="currentColor"/></svg>
+{%- elsif _n == 0 -%}<svg class="art" viewBox="0 0 100 80" aria-hidden="true"><path d="M6 40h88M50 6v68" opacity=".55"/><circle cx="50" cy="40" r="27"/><path d="M50 40 69 21v19"/><circle cx="69" cy="21" r="2.6" fill="currentColor"/></svg>
+{%- elsif _n == 1 -%}<svg class="art" viewBox="0 0 100 80" aria-hidden="true"><path d="M6 68h88M50 10v58" opacity=".55"/><path d="M8 66c22-2 26-50 42-50s20 48 42 50"/><path d="M36 66V34M43 66V20M57 66V20M64 66V34" opacity=".55"/></svg>
+{%- else -%}<svg class="art" viewBox="0 0 100 80" aria-hidden="true"><path d="M6 40h88" opacity=".55"/><path d="M8 40c7-34 14-34 21 0s14 34 21 0 14-34 21 0 14 34 21 0"/><path d="M8 40c14-20 28-20 42 0s28 20 42 0" opacity=".55"/></svg>
+{%- endif -%}

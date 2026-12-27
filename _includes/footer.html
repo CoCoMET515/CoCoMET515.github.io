@@ -1,6 +1,7 @@
 
 <footer class="footer py-4 js-page-footer">
   <div class="main">
+    <nav class="footer__nav">{%- for _item in site.data.navigation.header -%}<a href="{{ _item.url | relative_url }}">{{ _item.title }}</a>{%- endfor -%}</nav>
 
     {%- assign _site_author = site.author -%}
     {%- if _site_author.type == 'organization' -%}
