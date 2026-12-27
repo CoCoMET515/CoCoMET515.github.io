@@ -80,6 +80,8 @@
 /* 본문 종이는 화면 가운데, 차례 메모지는 그 오른쪽 */
 @media(min-width:1200px){[data-page=post] .has-aside .page__content>.main{max-width:1324px}[data-page=post] .has-aside .col-main{margin-left:252px}}
 @media(max-width:1023px){[data-page=post] .page__content>.main{max-width:800px;padding:0 10px}[data-page=post] .col-main{margin:26px 0 40px;padding-top:18px}}
+/* 아주 좁은 휴대폰: 긴 이름이 단추를 밀어내지 않게 */
+@media(max-width:380px){.header__title{min-width:0;overflow:hidden}.header__brand>svg{width:22px;height:22px;margin-right:5px}.header__brand>a{overflow:hidden;font-size:14px;text-overflow:ellipsis;white-space:nowrap}.header .main{padding:0 2px 0 10px}#contents-open{padding:0 5px}.tools{flex:none;margin:0}.tools button{min-width:34px;padding:0 5px}.tools .woods button{min-width:27px}}
 </style>
 <script>
 document.addEventListener('DOMContentLoaded',function(){

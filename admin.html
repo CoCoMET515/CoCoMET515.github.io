@@ -74,7 +74,7 @@ header :focus-visible,#desk :focus-visible,#board :focus-visible{outline:3px sol
 @keyframes wag{50%{transform:rotate(-9deg)}}@keyframes blink{0%,95%,100%{transform:none}97%{transform:scaleY(.1)}}
 /* 책상: 칠판 아래에서 앞으로 뻗어 나온 판(#plane)을 원근으로 봄. 판 위의 책은 두께가 있는 상자. 기울기 --t와 보는 자리는 아래 스크립트가 정함 */
 #room{overflow:hidden;overflow:clip}
-#desk{--t:0deg;position:relative;z-index:1;min-height:430px;perspective:1400px;perspective-origin:50% -180px;background:linear-gradient(transparent 60px,#160b05 60px)}
+#desk{--t:0deg;position:relative;z-index:1;perspective:1400px;perspective-origin:50% -180px;height:430px}
 #plane{position:absolute;top:0;left:0;width:100%;height:100%;transform:rotateX(var(--t));transform-origin:50% 0;transform-style:preserve-3d}
 #spreads{position:absolute;z-index:2;top:0;left:0;width:100%;height:0;perspective:1400px;perspective-origin:50% -180px}
 .wood,.lip{position:absolute;left:-15%;width:130%}
@@ -348,9 +348,10 @@ const plane=()=>{const W=D.clientWidth;return new DOMMatrix().translateSelf(W/2,
 function project(x,y,z=0){const p=plane().transformPoint(new DOMPoint(x,y,z)),ex=D.clientWidth/2,k=EYE/(EYE-p.z);return[ex+(p.x-ex)*k,UP+(p.y-UP)*k]}
 function size(){const B=$('books'),P=$('plane');P.style.height=D.style.height=B.style.marginTop='';
  const flat=document.documentElement.dataset.depth==='flat',near=flat?0:innerWidth>600?.27:.18;B.style.maxWidth=Math.min(1212,D.clientWidth*(1-near))+'px'; /* 앞쪽은 1/(1-near)배까지 커 보이므로 그만큼 좁게 놓아 양끝이 잘리지 않게 함 */
- const h=B.offsetHeight,room=innerHeight-D.getBoundingClientRect().top-scrollY;
- const L=Math.max(h,innerWidth>600?430:0,Math.min(620,room*.94));P.style.height=L+'px';B.style.marginTop=(L-h)*(flat?.15:.45)+'px';
- T=Math.min(48,Math.asin(Math.min(1,near*EYE/L))*180/Math.PI);D.style.setProperty('--t',T+'deg');D.style.height=Math.round(project(0,L,flat?0:-30)[1])+'px'}
+ /* 판 길이 L: 책이 다 놓이고, 편 책이 들어가고, 화면 아래까지 빈틈이 없을 만큼. clientHeight는 휴대폰 주소창이 접혀도 그대로라 스크롤할 때 책상이 흔들리지 않음 */
+ const h=B.offsetHeight,wide=innerWidth>600,open=wide?390:(D.clientWidth-20)/2*4.15/3+36,foot=0,edge=flat?0:-30,want=Math.max(open,document.documentElement.clientHeight-D.getBoundingClientRect().top-scrollY-foot);
+ let L=h;const tilt=()=>{T=Math.min(48,Math.asin(Math.min(1,near*EYE/L))*180/Math.PI);return project(0,L,edge)[1]};let H=tilt();while(H<want&&L<4000){L+=6;H=tilt();if(H>want)H=want}
+ P.style.height=L+'px';B.style.marginTop=(L-h)*(flat?.15:.45)+'px';D.style.setProperty('--t',T+'deg');D.style.height=Math.floor(H)+'px'}
 /* 편 책은 화면을 똑바로 봄. 돌려주는 값은 '책상 위 책 표지에 딱 겹치는 자리' */
 function place(n){const b=slots[n],s=spreads[n],W=D.clientWidth,H=D.clientHeight,phone=innerWidth<=600,w=Math.min(270,Math.floor((W-(phone?20:32))/2)),h=w*4.15/3,bw=b.offsetWidth,bh=b.offsetHeight,bx=$('books').offsetLeft+b.offsetLeft,by=$('books').offsetTop+b.offsetTop,d=parseFloat(getComputedStyle(b).getPropertyValue('--d'));
  s.style.setProperty('--w',w+'px');
