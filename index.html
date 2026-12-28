@@ -18,10 +18,6 @@ full_width: true
 #cv{display:block;width:100%;height:clamp(230px,40vh,360px);cursor:grab;touch-action:none}
 #cv:focus-visible,#desk :focus-visible{outline:3px solid #ffcf6b;outline-offset:3px}
 #board #cap{margin:0;padding-bottom:12px;text-align:center;font:400 24px/1.15 "Nanum Pen Script",cursive;white-space:pre-line}
-/* 3D 켜고 끄기: 끄면 책상을 바로 위에서 본 납작한 화면 */
-#depth{display:inline-flex;align-items:center;gap:9px;min-height:44px;margin:8px 0 0;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:16px;cursor:pointer}
-#depth svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#depth .on{stroke:#ffd86b;stroke-width:3}
-#depth[aria-checked=false] .on{display:none}#depth:focus-visible{outline:3px solid #ffcf6b;outline-offset:3px}@media(hover:hover){#depth:hover{color:#ffe08a}}
 .tray{position:relative;height:20px;background:var(--bar) var(--wood) 0 0/760px auto;background-blend-mode:multiply;border-top:1px solid rgba(255,235,205,.35);box-shadow:0 7px 14px var(--sh)}
 .tray i{position:absolute;bottom:14px;height:8px;border-radius:4px;box-shadow:0 2px 2px rgba(0,0,0,.35)}
 /* 낙서 */
@@ -56,10 +52,6 @@ full_width: true
 @media(hover:hover){.slot:hover .bk{transform:translateZ(34px) rotateX(-9deg)}.slot:hover .sd{opacity:.55;box-shadow:16px 14px 26px 12px rgba(35,14,0,.5)}}
 .bk:has(:focus-visible){transform:translateZ(34px)}
 .slot.out{visibility:hidden}
-[data-depth=flat] :is(.sd,.bk i){display:none}
-[data-depth=flat] #books .slot{--d:0px}
-[data-depth=flat] .bk .book{border-radius:3px 9px 9px 3px;box-shadow:4px 4px 0 #f4ecd9,5px 5px 0 #cbbb9b,9px 13px 18px var(--sh)}
-@media(hover:hover){[data-depth=flat] .slot:hover .bk{transform:translateY(-9px)}}[data-depth=flat] .bk:has(:focus-visible){transform:translateY(-9px)}
 [data-lamp=night] .bk>*{filter:brightness(.86) sepia(.12)}[data-lamp=night] .bk .pf{filter:brightness(.72) sepia(.25)}
 /* 펼친 책: 한쪽 페이지가 표지와 같은 3 : 4.15 비율 */
 .spread{scroll-margin:76px 0 20px;position:absolute;z-index:2;display:flex;perspective:1800px;transform-origin:0 0;filter:drop-shadow(8px 26px 22px var(--sh))}
@@ -83,11 +75,10 @@ full_width: true
 
 {%- assign _colors = "#2f5d8a,#8a3b3b,#3d6b4f,#6a4c86,#8a6a2f,#3f4a56" | split: "," -%}
 {%- assign _tilts = "-3deg,2deg,-1deg,2deg,-2deg,1deg" | split: "," -%}
-<script>try{if(localStorage.getItem('blog-depth')==='flat')document.documentElement.setAttribute('data-depth','flat')}catch(e){}</script>
 <div id="room">
 <section id="board">
   <div class="in">
-    <div><h1>SIMULATOR</h1>{% if site.posts[0] %}<p>최근 글 <a href="{{ site.posts[0].url | relative_url }}">{{ site.posts[0].title | escape }}</a></p>{% endif %}<button type="button" id="depth" role="switch" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5 19 4.5l1 15-15.5.5z"/><path class="on" d="m8 12 4 4.5L21 4"/></svg>3D로 보기</button></div>
+    <div><h1>SIMULATOR</h1>{% if site.posts[0] %}<p>최근 글 <a href="{{ site.posts[0].url | relative_url }}">{{ site.posts[0].title | escape }}</a></p>{% endif %}</div>
     <div><canvas id="cv" tabindex="0" role="img"></canvas><p id="cap"></p></div>
     {% include doodles.html %}
   </div>
@@ -159,11 +150,11 @@ const D=$('desk'),EYE=1400,UP=-180;let T=0;
 const plane=()=>{const W=D.clientWidth;return new DOMMatrix().translateSelf(W/2,0).rotateAxisAngleSelf(1,0,0,T).translateSelf(-W/2,0)};
 function project(x,y,z=0){const p=plane().transformPoint(new DOMPoint(x,y,z)),ex=D.clientWidth/2,k=EYE/(EYE-p.z);return[ex+(p.x-ex)*k,UP+(p.y-UP)*k]}
 function size(){const B=$('books'),P=$('plane');P.style.height=D.style.height=B.style.marginTop='';
- const flat=document.documentElement.dataset.depth==='flat',near=flat?0:innerWidth>600?.27:.18;B.style.maxWidth=Math.min(1212,D.clientWidth*(1-near))+'px'; /* 앞쪽은 1/(1-near)배까지 커 보이므로 그만큼 좁게 놓아 양끝이 잘리지 않게 함 */
+ const near=innerWidth>600?.27:.18;B.style.maxWidth=Math.min(1212,D.clientWidth*(1-near))+'px'; /* 앞쪽은 1/(1-near)배까지 커 보이므로 그만큼 좁게 놓아 양끝이 잘리지 않게 함 */
  /* 판 길이 L: 책이 다 놓이고, 편 책이 들어가고, 화면 아래까지 빈틈이 없을 만큼. clientHeight는 휴대폰 주소창이 접혀도 그대로라 스크롤할 때 책상이 흔들리지 않음 */
  const h=B.offsetHeight,wide=innerWidth>600,open=wide?390:(D.clientWidth-20)/2*4.15/3+36,foot=(document.querySelector('.footer')?.offsetHeight||2)-2,edge=0,want=Math.max(open,document.documentElement.clientHeight-D.getBoundingClientRect().top-scrollY-foot);
  let L=h;const tilt=()=>{T=Math.min(48,Math.asin(Math.min(1,near*EYE/L))*180/Math.PI);return project(0,L,edge)[1]};let H=tilt();while(H<want&&L<4000){L+=6;H=tilt();if(H>want)H=want}
- P.style.height=L+'px';B.style.marginTop=(L-h)*(flat?.15:.45)+'px';D.style.setProperty('--t',T+'deg');D.style.height=Math.floor(H)+'px'}
+ P.style.height=L+'px';B.style.marginTop=(L-h)*.45+'px';D.style.setProperty('--t',T+'deg');D.style.height=Math.floor(H)+'px'}
 /* 편 책은 화면을 똑바로 봄. 돌려주는 값은 '책상 위 책 표지에 딱 겹치는 자리' */
 function place(n){const b=slots[n],s=spreads[n],W=D.clientWidth,H=D.clientHeight,phone=innerWidth<=600,w=Math.min(250,Math.floor((W-(phone?20:32))/2)),h=w*4.15/3,bw=b.offsetWidth,bh=b.offsetHeight,bx=$('books').offsetLeft+b.offsetLeft,by=$('books').offsetTop+b.offsetTop,d=parseFloat(getComputedStyle(b).getPropertyValue('--d'));
  s.style.setProperty('--w',w+'px');
@@ -189,10 +180,6 @@ slots.forEach((b,i)=>b.onclick=e=>{e.stopPropagation();now===i?shut():open(i,e.d
 for(const box of document.body.children)box.addEventListener('click',e=>{if(now>=0&&!e.target.closest('.half.r,#cv,.page__header,dialog'))shut()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]'))shut()});
 addEventListener('resize',()=>{size();if(now>=0)place(now)});
-const swap=$('depth'),told=()=>swap.setAttribute('aria-checked',document.documentElement.dataset.depth!=='flat');told();
-swap.onclick=e=>{e.stopPropagation();const r=document.documentElement,to=r.dataset.depth==='flat'?'deep':'flat';
- if(now>=0)shut();clear();spreads.forEach((s,i)=>{if(!s.hidden)rest(i)});
- r.dataset.depth=to;try{localStorage.setItem('blog-depth',to)}catch(e){}told();size()};
 sketch(-1);size();
 new ResizeObserver(()=>{if(now<0&&!moves.length)size()}).observe($('board'));document.addEventListener('DOMContentLoaded',()=>{if(now<0)size()}); /* 글꼴이 늦게 와서 칠판 높이가 바뀌면 다시 맞춤 */
 }
