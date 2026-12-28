@@ -69,33 +69,23 @@ header :focus-visible,#desk :focus-visible,#board :focus-visible{outline:3px sol
 .plane{top:44px;right:60px;width:150px}.cat{bottom:-3px;left:34px;width:88px}
 .tail{transform-origin:70px 86px;animation:wag 3.5s ease-in-out infinite}.eyes{transform-origin:50% 38px;animation:blink 5s infinite}
 @keyframes wag{50%{transform:rotate(-9deg)}}@keyframes blink{0%,95%,100%{transform:none}97%{transform:scaleY(.1)}}
-/* 책상: 칠판 아래에서 앞으로 뻗어 나온 판(#plane)을 원근으로 봄. 판 위의 책은 두께가 있는 상자. 기울기 --t와 보는 자리는 아래 스크립트가 정함 */
+/* 책상: 위에서 내려다본 나무판(#plane)에 책이 놓임. 높이는 아래 size()가 정함 */
 #room{overflow:hidden;overflow:clip}
-#desk{--t:0deg;position:relative;z-index:1;perspective:1400px;perspective-origin:50% -180px;height:430px}
-#plane{position:absolute;top:0;left:0;width:100%;height:100%;transform:rotateX(var(--t));transform-origin:50% 0;transform-style:preserve-3d}
-#spreads{position:absolute;z-index:2;top:0;left:0;width:100%;height:0;perspective:1400px;perspective-origin:50% -180px}
-.wood,.lip{position:absolute;left:-15%;width:130%}
-.wood{top:0;height:100%;background:linear-gradient(rgba(25,10,0,.55),transparent 70px),radial-gradient(70% 90% at 50% 45%,rgba(255,240,205,.22),transparent),var(--desk) var(--wood) 50% 0/900px auto;background-blend-mode:normal,normal,multiply}
-.lip{top:100%;height:30px;transform:rotateX(-90deg);transform-origin:0 0;background:linear-gradient(rgba(255,235,200,.45),rgba(0,0,0,.15) 3px,rgba(0,0,0,.6)),var(--desk) var(--wood) 50% 0/900px auto;background-blend-mode:normal,multiply}
+#desk{position:relative;z-index:1;height:430px}
+#plane{position:absolute;top:0;left:0;width:100%;height:100%}
+#spreads{position:absolute;z-index:2;top:0;left:0;width:100%;height:0}
+.wood{position:absolute;top:0;left:0;width:100%;height:100%;background:linear-gradient(rgba(25,10,0,.55),transparent 70px),radial-gradient(70% 90% at 50% 45%,rgba(255,240,205,.22),transparent),var(--desk) var(--wood) 50% 0/900px auto;background-blend-mode:normal,normal,multiply}
 [data-lamp=night] .wood{background:radial-gradient(38% 78% at 50% 44%,rgba(255,196,96,.4),rgba(120,60,12,.25) 45%,rgba(14,6,2,.8) 100%),var(--desk) var(--wood) 50% 0/900px auto;background-blend-mode:normal,multiply}
-[data-lamp=night] .lip{filter:brightness(.4)}
-#books{position:relative;display:flex;flex-wrap:wrap;gap:26px 30px;justify-content:center;max-width:1212px;margin:auto;padding:52px 8px 56px;transform-style:preserve-3d}
+#books{position:relative;display:flex;flex-wrap:wrap;gap:26px 30px;justify-content:center;max-width:1212px;margin:auto;padding:52px 8px 56px}
 .book{display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:146px;aspect-ratio:3/4.15;padding:16px 10px 14px 24px;border:0;border-radius:3px 9px 9px 3px;color:#f6e3b4;font-weight:700;font-size:20px;line-height:1.3;overflow-wrap:anywhere;background:linear-gradient(90deg,rgba(0,0,0,.34) 0 11px,rgba(255,255,255,.22) 12px 13px,transparent 16px),linear-gradient(135deg,rgba(255,255,255,.13),transparent 55%),var(--c)!important;box-shadow:4px 4px 0 #f4ecd9,5px 5px 0 #cbbb9b,9px 13px 18px var(--sh);transform:rotate(var(--r));transition:transform .25s}
 .book svg{width:100%;flex:1;min-height:0}
-/* 책 상자: 표지(.book), 앞쪽 종이(.pf), 오른쪽 종이(.pr), 책등(.sp) */
-.slot{--d:14px;position:relative;width:146px;aspect-ratio:3/4.15;transform:translateZ(1px) rotate(var(--r));transform-style:preserve-3d}
-.slot .sd{position:absolute;top:4px;right:2px;bottom:0;left:4px;border-radius:6px;background:rgba(35,14,0,.5);box-shadow:6px 4px 11px 3px rgba(35,14,0,.5);transition:.3s}
-.bk{position:absolute;top:0;right:0;bottom:0;left:0;transform-style:preserve-3d;transition:transform .3s cubic-bezier(.2,.8,.3,1)}
-.bk .book{position:absolute;top:0;left:0;width:100%;height:100%;border-radius:2px 5px 5px 2px;box-shadow:none;transform:translateZ(var(--d));transition:none}
-.bk i{position:absolute}
-.bk .pf{left:0;top:100%;width:100%;height:var(--d);transform:rotateX(90deg);transform-origin:0 0;background:linear-gradient(90deg,var(--c) 5px,transparent 5px),linear-gradient(var(--c) 2px,transparent 2px calc(100% - 2px),var(--c) calc(100% - 2px)),repeating-linear-gradient(#f7eedb 0 2px,#dccfb2 2px 3px)}
-.bk .pr{top:0;left:100%;width:var(--d);height:100%;transform:rotateY(-90deg);transform-origin:0 0;background:linear-gradient(90deg,var(--c) 2px,transparent 2px calc(100% - 2px),var(--c) calc(100% - 2px)),repeating-linear-gradient(90deg,#e9dec5 0 2px,#cbbd9c 2px 3px)}
-.bk .sp{top:0;left:0;width:var(--d);height:100%;transform:rotateY(-90deg);transform-origin:0 0;background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),var(--c)}
-@media(hover:hover){.slot:hover .bk{transform:translateZ(34px) rotateX(-9deg)}.slot:hover .sd{opacity:.55;box-shadow:16px 14px 26px 12px rgba(35,14,0,.5)}}
-.bk:has(:focus-visible){transform:translateZ(34px)}
+/* 책: 자리(.slot)는 기울어 있고, 표지(.book)는 가리키면 살짝 들림 */
+.slot{position:relative;width:146px;aspect-ratio:3/4.15;transform:rotate(var(--r))}
+.slot .book{width:100%;height:100%;transform:none}
+@media(hover:hover){.slot:hover .book{transform:translateY(-9px)}}.slot .book:focus-visible{transform:translateY(-9px)}
 .slot.out{visibility:hidden}
-[data-lamp=night] .bk>*{filter:brightness(.86) sepia(.12)}[data-lamp=night] .bk .pf{filter:brightness(.72) sepia(.25)}
-#addcat{display:grid;place-content:center;gap:4px;width:146px;aspect-ratio:3/4.15;padding:10px;border:2px dashed rgba(50,24,6,.6);border-radius:3px 9px 9px 3px;background:rgba(255,248,234,.4);color:#2f1706;font-size:17px;font-weight:700;text-align:center;transform:translateZ(1px)}
+[data-lamp=night] .slot .book{filter:brightness(.86) sepia(.12)}
+#addcat{display:grid;place-content:center;gap:4px;width:146px;aspect-ratio:3/4.15;padding:10px;border:2px dashed rgba(50,24,6,.6);border-radius:3px 9px 9px 3px;background:rgba(255,248,234,.4);color:#2f1706;font-size:17px;font-weight:700;text-align:center}
 #addcat b{font-size:38px;font-weight:400;line-height:1}
 [data-skin=ebony] #addcat,[data-lamp=night] #addcat{border-color:rgba(255,240,215,.6);background:rgba(20,8,2,.35);color:var(--cream)}
 @media(hover:hover){#addcat:hover{background:rgba(255,248,234,.65)}[data-skin=ebony] #addcat:hover,[data-lamp=night] #addcat:hover{background:rgba(20,8,2,.6)}}
@@ -113,7 +103,7 @@ header :focus-visible,#desk :focus-visible,#board :focus-visible{outline:3px sol
 .r button:hover{text-decoration:underline;text-underline-offset:5px}
 .r small{display:block;color:var(--soft);font-size:14px;font-weight:400}.r .new{color:var(--red)}
 @media(max-width:600px){#board .in{min-height:150px;padding:26px 16px 24px 96px}#board h1{font-size:36px}#board p,#board button{font-size:16px}.plane{display:none}.cat{left:14px;width:66px}
-#books{gap:22px 20px;padding-top:36px}.slot{--d:12px}.slot,#addcat{width:min(124px,32vw)}#books .book{padding:12px 8px 10px 20px;font-size:18px}.leaf{padding:8px 10px;border-width:6px}.l .leaf svg{display:none}.leaf h2{font-size:21px}.r button{padding:9px 0;font-size:15px}.r small{font-size:13px}}
+#books{gap:22px 20px;padding-top:36px}.slot,#addcat{width:min(124px,32vw)}#books .book{padding:12px 8px 10px 20px;font-size:18px}.leaf{padding:8px 10px;border-width:6px}.l .leaf svg{display:none}.leaf h2{font-size:21px}.r button{padding:9px 0;font-size:15px}.r small{font-size:13px}}
 /* 왼쪽에서 펼쳐지는 목차 */
 #contents{position:fixed;inset:0 auto 0 0;width:min(360px,90vw);height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:var(--paper);box-shadow:6px 0 26px var(--sh);overflow:hidden}
 #contents[open]{display:flex;flex-direction:column;justify-content:flex-start;gap:0;animation:contents .22s ease-out}
@@ -170,7 +160,7 @@ header :focus-visible,#desk :focus-visible,#board :focus-visible{outline:3px sol
 /* 창 */
 dialog{border:0;border-radius:10px;padding:20px;width:min(360px,85vw);color:var(--ink);background:var(--memo);box-shadow:0 10px 40px rgba(20,8,0,.5)}dialog::backdrop{background:rgba(25,10,2,.5)}
 dialog p{white-space:pre-line}:where(dialog:not(#contents))>div{display:flex;justify-content:flex-end;gap:8px}#dn{margin-top:14px}#ok,#eqok,#pengo{background:var(--accent)!important;border-color:var(--accent);color:#fff}
-@media(prefers-reduced-motion:reduce){.bk,.sd,.book,.doodle *,#contents{animation:none!important;transition:none}}
+@media(prefers-reduced-motion:reduce){.book,.doodle *,#contents{animation:none!important;transition:none}}
 #eqd{width:min(680px,94vw);box-sizing:border-box}#eqd math-field{display:block;font-size:24px;border:1px solid var(--rule);border-radius:6px;padding:8px;margin:10px 0}
 #eqp{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:4px}#eqp button{padding:4px 9px;min-width:40px;font-size:14px}
 #eqf{display:block!important}#eqkb{display:block!important;position:relative;height:0}#eqd math-field::part(menu-toggle){display:none}
@@ -197,7 +187,7 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents))>div{display:flex;jus
 <svg class="doodle plane" viewBox="0 0 150 90" aria-hidden="true"><path d="M6 80C34 84 62 74 60 54 58 38 38 42 42 57 47 74 82 62 98 44" stroke-dasharray="5 7"/><path d="m103 38 40-30-14 47-11-13zM118 42l25-34M118 42l-2 13 7-7"/></svg>
 <svg class="doodle cat" viewBox="0 0 100 92" aria-hidden="true"><path class="tail" d="M70 86C92 88 97 70 87 62 81 57 77 64 83 68"/><path d="M27 34 25 12l14 10c6-2 12-2 18 0L71 12l-2 23c5 17-8 27-21 27S22 51 27 34M33 58C24 68 22 78 24 87h48c2-10 0-20-9-29M40 87V77M55 87V77"/><path d="M44 46c1 4 4 4 5 0 1 4 4 4 5 0M20 41l-13-3M20 47 8 49M76 41l13-3M76 47l12 2"/><path class="eyes" d="M38 37v3M59 37v3" stroke-width="4"/></svg></div>
 <div class="tray"><i style="left:12%;width:58px;background:#f7f4ea"></i><i style="left:calc(12% + 72px);width:34px;background:#ffd86b"></i><i style="right:14%;width:92px;height:20px;border-radius:3px;background:linear-gradient(#3c4a63 55%,#d9d2c0 55%)"></i></div></section>
-<section id="desk"><div id="plane"><div class="wood"></div><div class="lip"></div><div id="books" role="group" aria-label="책 고르기"></div></div><div id="spreads"></div></section></div></main>
+<section id="desk"><div id="plane"><div class="wood"></div><div id="books" role="group" aria-label="책 고르기"></div></div><div id="spreads"></div></section></div></main>
 <dialog id="contents" aria-label="전체 목차"><div class="top"><b>목차</b><button id="tocx" aria-label="목차 닫기">✕</button></div><div id="list"></div></dialog>
 <dialog id="dlg"><b id="dt"></b><p id="dm"></p><input id="dn" aria-label="이름" hidden><div><button id="no"></button><button id="ok"></button></div></dialog>
 <dialog id="eqd" aria-label="수식 편집기"><b>수식 편집기</b> <button id="eqpen">✍ 손으로 쓰기</button><div id="eqf"></div><div id="eqkb"></div><div id="eqp"></div>
@@ -335,25 +325,20 @@ const rename=i=>async()=>{const t=await askName('카테고리 이름',nav.math[i
 const addCat=async()=>{const t=await askName('새 카테고리 이름');if(t)run(async()=>{await changeNav(m=>m.push({title:t,children:[]}));say('추가했어요.')})};
 /* 책 펴기: 블로그 홈(index.html)과 같은 움직임 */
 let now=-1,moves=[],slots=[],books=[],spreads=[];const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-/* 책상 기울기 T(도): 판이 길수록 눕혀서 앞쪽 책이 화면을 넘지 않게 함. EYE와 UP은 CSS의 perspective와 같은 값 */
-const D=$('desk'),EYE=1400,UP=-180;let T=0;
-const plane=()=>{const W=D.clientWidth;return new DOMMatrix().translateSelf(W/2,0).rotateAxisAngleSelf(1,0,0,T).translateSelf(-W/2,0)};
-function project(x,y,z=0){const p=plane().transformPoint(new DOMPoint(x,y,z)),ex=D.clientWidth/2,k=EYE/(EYE-p.z);return[ex+(p.x-ex)*k,UP+(p.y-UP)*k]}
-function size(){const B=$('books'),P=$('plane');P.style.height=D.style.height=B.style.marginTop='';
- const near=innerWidth>600?.27:.18;B.style.maxWidth=Math.min(1212,D.clientWidth*(1-near))+'px'; /* 앞쪽은 1/(1-near)배까지 커 보이므로 그만큼 좁게 놓아 양끝이 잘리지 않게 함 */
- /* 판 길이 L: 책이 다 놓이고, 편 책이 들어가고, 화면 아래까지 빈틈이 없을 만큼. clientHeight는 휴대폰 주소창이 접혀도 그대로라 스크롤할 때 책상이 흔들리지 않음 */
- const h=B.offsetHeight,wide=innerWidth>600,open=wide?390:(D.clientWidth-20)/2*4.15/3+36,foot=0,edge=-30,want=Math.max(open,document.documentElement.clientHeight-D.getBoundingClientRect().top-scrollY-foot);
- let L=h;const tilt=()=>{T=Math.min(48,Math.asin(Math.min(1,near*EYE/L))*180/Math.PI);return project(0,L,edge)[1]};let H=tilt();while(H<want&&L<4000){L+=6;H=tilt();if(H>want)H=want}
- P.style.height=L+'px';B.style.marginTop=(L-h)*.45+'px';D.style.setProperty('--t',T+'deg');D.style.height=Math.floor(H)+'px'}
-/* 편 책은 화면을 똑바로 봄. 돌려주는 값은 '책상 위 책 표지에 딱 겹치는 자리' */
-function place(n){const b=slots[n],s=spreads[n],W=D.clientWidth,H=D.clientHeight,phone=innerWidth<=600,w=Math.min(270,Math.floor((W-(phone?20:32))/2)),h=w*4.15/3,bw=b.offsetWidth,bh=b.offsetHeight,bx=$('books').offsetLeft+b.offsetLeft,by=$('books').offsetTop+b.offsetTop,d=parseFloat(getComputedStyle(b).getPropertyValue('--d'));
+const D=$('desk');
+/* 책상 높이: 책이 다 놓이고, 편 책이 들어가고, 화면 아래까지 빈틈이 없을 만큼. clientHeight는 휴대폰 주소창이 접혀도 그대로라 스크롤할 때 책상이 흔들리지 않음 */
+function size(){const B=$('books');D.style.height=B.style.marginTop='';
+ const h=B.offsetHeight,open=innerWidth>600?390:(D.clientWidth-20)/2*4.15/3+36,foot=0,H=Math.floor(Math.max(h,open,document.documentElement.clientHeight-D.getBoundingClientRect().top-scrollY-foot));
+ D.style.height=H+'px';B.style.marginTop=(H-h)*.15+'px'}
+/* 편 책의 자리를 정함. 돌려주는 값은 '책상 위 책 표지에 딱 겹치는 자리' */
+function place(n){const b=slots[n],s=spreads[n],W=D.clientWidth,H=D.clientHeight,phone=innerWidth<=600,w=Math.min(270,Math.floor((W-(phone?20:32))/2)),h=w*4.15/3,bw=b.offsetWidth,bh=b.offsetHeight,cx=$('books').offsetLeft+b.offsetLeft+bw/2,cy=$('books').offsetTop+b.offsetTop+bh/2;
  s.style.setProperty('--w',w+'px');
  /* 왼쪽에 있는 책은 왼쪽으로, 오른쪽에 있는 책은 오른쪽으로 펴서 옆 책을 덜 가림 */
- const[cx,cy]=project(bx+bw/2,by+bh/2,d),x=Math.max(phone?10:16,Math.min(W-w*2-(phone?10:16),cx<W/2?cx+bw/2-w*2:cx-bw/2)),y=Math.max(12,Math.min(H-h-24,cy-h/2));
+ const x=Math.max(phone?10:16,Math.min(W-w*2-(phone?10:16),cx<W/2?cx+bw/2-w*2:cx-bw/2)),y=Math.max(12,Math.min(H-h-24,cy-h/2));
  s.style.left=x+'px';s.style.top=y+'px';
- return new DOMMatrix().translateSelf(-x,-y).multiplySelf(plane()).translateSelf(bx+bw/2,by+bh/2).rotateSelf(parseFloat(b.style.getPropertyValue('--r'))).translateSelf(-bw/2,-bh/2,d+1).scaleSelf(bw/w,bh/h,1).translateSelf(-w,0).toString()}
+ return`translate(${cx-x}px,${cy-y}px) rotate(${b.style.getPropertyValue('--r')}) scale(${bw/w}) translate(${-w*1.5}px,${-h/2}px)`}
 function flip(n,back){const s=spreads[n],from=place(n),o={duration:back?460:760,easing:'cubic-bezier(.3,.1,.25,1)',direction:back?'reverse':'normal',fill:'both'};
- moves=[s.animate([{transform:from},{transform:new DOMMatrix().translateSelf(0,0,.01).toString()}],o),s.querySelector('.l').animate([{transform:'rotateY(179.9deg)'},{transform:'none'}],o)];return moves[0]}
+ moves=[s.animate([{transform:from},{transform:'translate(0px,0px) rotate(0deg) scale(1) translate(0px,0px)'}],o),s.querySelector('.l').animate([{transform:'rotateY(179.9deg)'},{transform:'none'}],o)];return moves[0]}
 function still0(){moves.forEach(m=>{m.onfinish=null;m.cancel()});moves=[]}
 function rest(n){spreads[n].hidden=true;slots[n].classList.remove('out')}
 function shut(){if(now<0)return;const n=now,inside=spreads[n].contains(document.activeElement);still0();now=-1;books[n].setAttribute('aria-expanded',false);
@@ -375,7 +360,7 @@ function render(){const was=now,go=fn=>()=>{$('contents').close();fn()};still0()
   c.children.forEach((p,j)=>{if(p.url&&(!latest||p.url.slice(0,11)>=latest.p.url.slice(0,11)))latest={p,go:post(p,j)}});
   /* 책 */
   const b=btn('',c.title,e=>{now===i?shut():unfold(i,e.detail===0)});b.className='book';b.setAttribute('aria-expanded',false);b.append(art(c.title,i),el('span','',c.title));books.push(b);
-  const slot=el('div','slot',el('i','sd'),el('div','bk',el('i','sp'),el('i','pr'),el('i','pf'),b));slot.style.setProperty('--c',color);slot.style.setProperty('--r',TILTS[i%6]+'deg');slot.onclick=e=>{e.stopPropagation();if(e.target.closest('i'))b.onclick(e)};slots.push(slot);$('books').append(slot);
+  const slot=el('div','slot',b);slot.style.setProperty('--c',color);slot.style.setProperty('--r',TILTS[i%6]+'deg');slots.push(slot);$('books').append(slot);
   const fr=btn('+ 새 글 쓰기',c.title+'에 새 글 쓰기',fresh);fr.className='new';
   const cover=el('div','cover book',art(c.title,i),el('span','',c.title));cover.setAttribute('aria-hidden',true);
   const s=el('div','spread',el('div','half l',el('div','leaf',art(c.title,i),el('h2','',c.title),el('p','',`글 ${c.children.length}편`),el('div','acts',btn('이름 바꾸기','카테고리 이름 바꾸기',rename(i)),btn('삭제','카테고리 삭제',()=>delCat(i)))),cover),
