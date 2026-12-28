@@ -32,15 +32,15 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:3px solid #fff
 .eq>div.on{background:#dfeaf5;color:var(--fg)}
 .eq h2{margin:0 0 4px;font:italic 700 18px "Times New Roman",serif}
 .m{display:inline-grid;gap:1px 10px;padding:2px 9px;border:solid currentColor;border-width:0 2px;border-radius:7px;font-size:15px;text-align:right}
-.v1{color:var(--c2);font-weight:700}.v2{color:var(--ok);font-weight:700}.v3{color:#c0271a;font-weight:700}
-.len{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.len div{padding:8px 12px;border-radius:12px;background:var(--soft);text-align:center}.len b{font-size:20px}
+.v1{color:var(--c2);font-weight:700}.v2{color:var(--ok);font-weight:700}.v3{color:#c0271a;font-weight:700}.vx{color:var(--pu);font-weight:700}.vy{color:var(--fg);font-weight:700}
+.len{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:12px}.len div{padding:8px 12px;border-radius:12px;background:var(--soft);text-align:center}.len b{font-size:20px}
 .eq .op{padding:0;color:var(--fg);font-size:20px}
-.br{display:none}
+.br{display:none}.br.all{display:block;flex-basis:100%}
 @media(max-width:480px){.br{display:block;flex-basis:100%}.eq{gap:6px 4px}.eq>div{padding:4px 5px 8px}.m{gap:1px 6px;padding:2px 5px;font-size:13px}.seg button{font-size:15px}}
 </style>
 </head>
 <body>
-<div class="seg" role="group" aria-label="보는 것"><button data-m="0">3×2 SVD</button><button data-m="1">최소제곱해<br>(a) 3×2</button><button data-m="2">최소제곱해<br>(c) rank &lt; n</button></div>
+<div class="seg" role="group" aria-label="보는 것"><button data-m="0">(a) 3×2 SVD와<br>최소제곱해</button><button data-m="1">(c) rank &lt; n의<br>최소제곱해</button></div>
 <div class="view"><canvas id="c" role="img"></canvas></div>
 <p id="info" aria-live="polite"></p>
 <div class="play"><button class="btn" id="play">▶ 재생</button><input id="s" type="range" min="0" max="3" step="0.001" value="0" aria-label="진행도"></div>
@@ -50,19 +50,19 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:3px solid #fff
 <script>
 const $=id=>document.getElementById(id),c=$('c'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let m=0,s=0,az=-.65,el=.5,raf=0,last=null;const end=()=>m?1:3;
-const rz=t=>([x,y,z])=>[x*Math.cos(t)-y*Math.sin(t),x*Math.sin(t)+y*Math.cos(t),z];
-const ry=t=>([x,y,z])=>[x*Math.cos(t)+z*Math.sin(t),y,-x*Math.sin(t)+z*Math.cos(t)];
-const rx=t=>([x,y,z])=>[x,y*Math.cos(t)-z*Math.sin(t),y*Math.sin(t)+z*Math.cos(t)];
-// 3×2 SVD. s: 0~1 Vᵗ, 1~2 Σ, 2~3 U
-function svd(p){const a=Math.min(s,1),b=Math.max(0,Math.min(s-1,1)),u=Math.max(0,s-2);
- let q=rz(-Math.PI/4*a)(p);q=[q[0]*(1+b),q[1],q[2]];return rx(.7*u)(ry(-.6*u)(q))}
-// (a) A=[1 0;0 1;1 1]: 평면이 3차원으로 기울어짐, (c) A=diag(1,1,0): z방향이 사라짐
-const f=p=>m===0?svd(p):m===1?[p[0],p[1],s*(p[0]+p[1])]:[p[0],p[1],p[2]*(1-s)];
-const h=Math.SQRT1_2,V1=[h,h,0],V2=[-h,h,0],C1='#c8560f',C2='#23805a',BLUE='#2f6cad',RED='#c0271a',HALO='#f3f5f8';
-const Y=[,[1,1,0],[1,1,1]],X=[,[1/3,1/3,0],[1,1,0]],AX=[,[1/3,1/3,2/3],[1,1,0]];
+// 회전행렬 R을 t(0~1)만큼만 적용
+const part=(R,t)=>{const a=Math.acos((R[0][0]+R[1][1]+R[2][2]-1)/2),d=2*Math.sin(a),x=(R[2][1]-R[1][2])/d,y=(R[0][2]-R[2][0])/d,z=(R[1][0]-R[0][1])/d,C=Math.cos(a*t),S=Math.sin(a*t),k=1-C;
+ return[[C+x*x*k,x*y*k-z*S,x*z*k+y*S],[y*x*k+z*S,C+y*y*k,y*z*k-x*S],[z*x*k-y*S,z*y*k+x*S,C+z*z*k]]};
+const h=Math.SQRT1_2,q=1/Math.sqrt(6),r=1/Math.sqrt(3),U=[[q,-h,-r],[q,h,-r],[2*q,0,r]]; // 열이 u₁, u₂, u₃
+// (a) A=[1 0;0 1;1 1]=UΣVᵗ, σ=√3, 1. s: 0~1 Vᵗ, 1~2 Σ, 2~3 U
+function svd([x,y,z]){const a=-Math.PI/4*Math.min(s,1),b=Math.max(0,Math.min(s-1,1)),R=part(U,Math.max(0,s-2)),p=[(x*Math.cos(a)-y*Math.sin(a))*(1+(Math.sqrt(3)-1)*b),x*Math.sin(a)+y*Math.cos(a),z];return R.map(w=>w[0]*p[0]+w[1]*p[1]+w[2]*p[2])}
+// (c) A=diag(1,1,0): z방향이 사라짐
+const f=p=>m===0?svd(p):[p[0],p[1],p[2]*(1-s)];
+const V1=[h,h,0],V2=[-h,h,0],C1='#c8560f',C2='#23805a',BLUE='#2f6cad',RED='#c0271a',PX='#8238b3',PY='#1d232c',HALO='#f3f5f8';
+const Y=[[1,1,0],[1,1,1]],X=[[1/3,1/3,0],[1,1,0]],AX=[[1/3,1/3,2/3],[1,1,0]];
 const flat=[],cube=[];for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){flat.push([i/4,j/4,0]);for(let k=-4;k<=4;k++)if(i<4||j<4)cube.push([i/4,j/4,k/4])}
 function draw(){
- const d=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight,g=c.getContext('2d'),k=Math.min(W/4.9,H/[3.9,4.7,4.2][m]);if(!W)return;
+ const d=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight,g=c.getContext('2d'),k=Math.min(W/4.9,H/[4.7,4.2][m]);if(!W)return;
  c.width=Math.round(W*d);c.height=Math.round(H*d);g.setTransform(d,0,0,d,0,0);g.lineCap=g.lineJoin='round';
  const pr=([x,y,z])=>{const X=x*Math.cos(az)-y*Math.sin(az),Y=x*Math.sin(az)+y*Math.cos(az);return[W/2+X*k,H/2-(z*Math.cos(el)+Y*Math.sin(el))*k]};
  const deep=([x,y,z])=>(x*Math.sin(az)+y*Math.cos(az))*Math.cos(el)-z*Math.sin(el);
@@ -70,8 +70,8 @@ function draw(){
  const dot=(p,r,col,rim)=>{g.beginPath();g.arc(...pr(p),r,0,7);g.fillStyle=col;g.fill();if(rim){g.strokeStyle=rim;g.lineWidth=rim==='#fff'?2:.8;g.stroke()}};
  const text=(t,p,col,dx,dy)=>{const[x,y]=pr(p);g.font='italic 700 19px "Times New Roman",serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=5;g.strokeStyle=HALO;g.strokeText(t,x+dx,y+dy);g.fillStyle=col;g.fillText(t,x+dx,y+dy)};
  for(let i=-4;i<=4;i++){line([i/2,-2,0],[i/2,2,0],'#dfe4eb',1);line([-2,i/2,0],[2,i/2,0],'#dfe4eb',1)}
- [0,1,2].forEach(i=>{const e=[0,0,0];e[i]=[i==2?1.6:2.75,i==2?1.9:2.3,i==2?1.8:2.3][m];line(e.map(v=>-v),e,'#a3adba',1.5);text('xyz'[i],e,'#5a6472',i==2?12:0,i==2?0:-10)});
- if(m<2){ // 점이 놓인 평면
+ [0,1,2].forEach(i=>{const e=[0,0,0];e[i]=[i==2?1.9:2.5,i==2?1.8:2.3][m];line(e.map(v=>-v),e,'#a3adba',1.5);text('xyz'[i],e,'#5a6472',i==2?12:0,i==2?0:-10)});
+ if(m===0){ // 점이 놓인 평면
   path([[1,1,0],[-1,1,0],[-1,-1,0],[1,-1,0]].map(f));g.closePath();g.fillStyle='rgba(47,108,173,.08)';g.fill();
   for(let i=-4;i<=4;i++){line(f([i/4,-1,0]),f([i/4,1,0]),'rgba(90,100,114,.28)',1);line(f([-1,i/4,0]),f([1,i/4,0]),'rgba(90,100,114,.28)',1)}
   flat.map(f).forEach(p=>dot(p,2.4,'#5b9bd5'))}
@@ -83,28 +83,28 @@ function draw(){
    g.beginPath();g.moveTo(...A);g.lineTo(B[0]-8*Math.cos(t),B[1]-8*Math.sin(t));g.stroke();
    g.beginPath();[0,2.55,-2.55].forEach(o=>g.lineTo(B[0]+(o?13:0)*Math.cos(t+o),B[1]+(o?13:0)*Math.sin(t+o)));g.closePath();g.fill();
    text(name,e,col,20*Math.cos(t),20*Math.sin(t))})}
- else{const y=Y[m],x=f(X[m]);
-  if(m===2){line(f([1,1,-1.5]),f([1,1,1.5]),C2,3);for(let i=-6;i<=6;i++)dot(f([1,1,i/4]),4,C2)}
-  if(m===2||s===1)line(y,AX[m],RED,3);
-  if(m===1&&s===1){const q=y.map((v,i)=>(v-AX[1][i])/1.1547*.16),w=[1,1,2].map(v=>v/Math.sqrt(6)*.16),o=AX[1];path([o.map((v,i)=>v+q[i]),o.map((v,i)=>v+q[i]+w[i]),o.map((v,i)=>v+w[i])]);g.strokeStyle=RED;g.lineWidth=1.5;g.stroke()}
-  dot(x,7,C2,'#fff');dot(y,7,C1,'#fff');text('y',y,C1,16,-10);text(s===1?'Ax̂':'x̂',x,C2,m===1?-20:20,m===1?-8:14)}
+ // 최소제곱해 x̂은 점과 함께 움직여 Ax̂이 된다. y는 출력 공간의 점이라 (a)에서는 U 단계부터 나타난다
+ const y=Y[m],x=f(X[m]),fin=s>=end();
+ if(m===1){line(f([1,1,-1.5]),f([1,1,1.5]),PX,3);for(let i=-6;i<=6;i++)dot(f([1,1,i/4]),4,PX)}
+ if(m===1||fin)line(y,AX[m],RED,3);
+ if(m===0&&fin){const q=y.map((v,i)=>(v-AX[0][i])/1.1547*.16),w=[1,1,2].map(v=>v/Math.sqrt(6)*.16),o=AX[0];path([o.map((v,i)=>v+q[i]),o.map((v,i)=>v+q[i]+w[i]),o.map((v,i)=>v+w[i])]);g.strokeStyle=RED;g.lineWidth=1.5;g.stroke()}
+ dot(x,7,PX,'#fff');text(fin?'Ax̂':'x̂',x,PX,m?20:fin?6:-20,m?14:fin?25:-12);
+ g.globalAlpha=m?1:Math.max(0,Math.min(1,s-2));if(g.globalAlpha){dot(y,7,PY,'#fff');text('y',y,PY,16,-10)}g.globalAlpha=1;
  const n=s===0?0:m?(s<1?1:2):Math.min(3,Math.ceil(s-1e-9)),I=[
-  [['시작','평면 위의 원과 서로 수직인 v₁, v₂'],['Vᵗ : 평면 안에서 45° 돌린다','v₁은 x축, v₂는 y축 위로 온다'],['Σ : 3차원에 놓고 축 방향으로 늘린다','x방향 2배, y방향 1배. 원이 타원이 된다'],['U : 3차원에서 돌려 세운다','모양은 그대로, 평면만 기울어진다']],
-  [['입력은 평면의 점이다','초록 점이 최소제곱해 x̂ = (1/3, 1/3)'],['A가 평면을 3차원으로 세운다','y는 이 평면 위에 없다'],['Ax̂은 y에서 평면에 내린 수선의 발이다','빨간 선이 가장 짧은 오차']],
-  [['초록 점은 모두 최소제곱해다','(1, 1, t) 꼴. 가장 짧은 해는 x̂ = (1, 1, 0)'],['A가 z방향을 납작하게 누른다','σ₃ = 0인 방향이 사라진다'],['초록 점이 모두 (1, 1, 0)에 모인다','어느 해를 골라도 오차가 같다']]][m][n];
+  [['입력은 평면의 점이다','보라 점이 최소제곱해 x̂ = (1/3, 1/3)'],['Vᵗ : 평면 안에서 45° 돌린다','v₁은 x축, v₂는 y축 위로 온다. x̂도 같이 돈다'],['Σ : 3차원에 놓고 축 방향으로 늘린다','x방향 √3배, y방향 1배. 원이 타원이 된다'],s<3?['U : 3차원에서 돌려 세운다','모양은 그대로, 평면만 기울어진다. y는 이 평면 위에 없다']:['Ax̂은 y에서 평면에 내린 수선의 발이다','빨간 선이 가장 짧은 오차']],
+  [['보라 점은 모두 최소제곱해다','(1, 1, t) 꼴. 가장 짧은 해는 x̂ = (1, 1, 0)'],['A가 z방향을 납작하게 누른다','σ₃ = 0인 방향이 사라진다'],['보라 점이 모두 (1, 1, 0)에 모인다','어느 해를 골라도 오차가 같다']]][m][n];
  $('info').innerHTML=`<b>${I[0]}</b>${I[1]}`;c.setAttribute('aria-label',I.join('. '));
  $('s').value=s;$('s').style.setProperty('--p',s/end()*100+'%');
  document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===n));
  document.querySelectorAll('#eq [data-n]').forEach(e=>e.classList.toggle('on',+e.dataset.n===n));
  const L=v=>Math.hypot(...v).toFixed(2);
- $('len').innerHTML=m?`<div>특이값 <b>${m===1?'√3, 1':'1, 1, 0'}</b></div><div class="v3">오차 <b>${L(Y[m].map((v,i)=>v-AX[m][i]))}</b></div>`:`<div class="v1">주황 길이 <b>${L(f(V1))}</b></div><div class="v2">초록 길이 <b>${L(f(V2))}</b></div>`}
-// 행렬 숫자는 그림과 같은 변환에서 바로 계산
-const U=[[1,0,0],[0,1,0],[0,0,1]].map(e=>rx(.7)(ry(-.6)(e))),z=v=>(Math.abs(v)<.005?0:v).toFixed(2).replace('-','−');
-const Vt=[[h,h],[-h,h]],S=[[2,0],[0,1],[0,0]],Um=[0,1,2].map(r=>U.map(col=>col[r]));
-const mul=(A,B)=>A.map(r=>B[0].map((_,j)=>r.reduce((t,v,i)=>t+v*B[i][j],0)));
+ const er=`<div class="v3">오차 <b>${L(Y[m].map((v,i)=>v-AX[m][i]))}</b></div>`;
+ $('len').innerHTML=(m?'<div>특이값 <b>1, 1, 0</b></div>':`<div class="v1">주황 길이 <b>${L(f(V1))}</b></div><div class="v2">초록 길이 <b>${L(f(V2))}</b></div>`)+er}
+const z=v=>(Math.abs(v)<.005?0:v).toFixed(2).replace('-','−'),Vt=[[h,h],[-h,h]],S=[[Math.sqrt(3),0],[0,1],[0,0]];
 const mat=(M,cls=()=>'')=>`<div class="m" style="grid-template-columns:repeat(${M[0].length},auto)">${M.map((r,i)=>r.map((v,j)=>`<span class="${cls(i,j)}">${typeof v==='string'||Number.isInteger(v)?v:z(v)}</span>`).join('')).join('')}</div>`;
-const EQ=[`<div><h2>A</h2>${mat(mul(Um,mul(S,Vt)))}</div><div class="op">=</div><i class="br"></i><div data-n="3"><h2>U</h2>${mat(Um,(i,j)=>['v1','v2',''][j])}</div><div data-n="2"><h2>Σ</h2>${mat(S,(i,j)=>i==j?'v'+(i+1):'')}</div><div data-n="1"><h2>Vᵗ</h2>${mat(Vt,i=>'v'+(i+1))}</div>`,
- ...[[[[1,0],[0,1],[1,1]],[[1],[1],[0]],[['1/3'],['1/3']],[['1/3'],['1/3'],['2/3']]],[[[1,0,0],[0,1,0],[0,0,0]],[[1],[1],[1]],[[1],[1],[0]],[[1],[1],[0]]]].map(([A,y,x,b])=>`<div><h2>A</h2>${mat(A)}</div><div><h2 class="v1">y</h2>${mat(y)}</div><div><h2 class="v2">x̂ = A⁺y</h2>${mat(x)}</div><div><h2 class="v2">Ax̂</h2>${mat(b)}</div>`)];
+const ls=(y,x,b)=>`<div><h2 class="vy">y</h2>${mat(y)}</div><div><h2 class="vx">x̂ = A⁺y</h2>${mat(x)}</div><div><h2 class="vx">Ax̂</h2>${mat(b)}</div>`;
+const EQ=[`<div><h2>A</h2>${mat([[1,0],[0,1],[1,1]])}</div><div class="op">=</div><i class="br"></i><div data-n="3"><h2>U</h2>${mat(U,(i,j)=>['v1','v2',''][j])}</div><div data-n="2"><h2>Σ</h2>${mat(S,(i,j)=>i==j?'v'+(i+1):'')}</div><div data-n="1"><h2>Vᵗ</h2>${mat(Vt,i=>'v'+(i+1))}</div><i class="br all"></i>`+ls([[1],[1],[0]],[['1/3'],['1/3']],[['1/3'],['1/3'],['2/3']]),
+ `<div><h2>A</h2>${mat([[1,0,0],[0,1,0],[0,0,0]])}</div>`+ls([[1],[1],[1]],[[1],[1],[0]],[[1],[1],[0]])];
 function stop(){cancelAnimationFrame(raf);raf=0;$('play').textContent='▶ 재생'}
 function go(to){stop();if(still){s=to;return draw()}const from=s,ms=Math.abs(to-from)*(m?3000:1800);let t0;if(!ms)return draw();$('play').textContent='❚❚ 멈춤';
  raf=requestAnimationFrame(function step(t){t0??=t;const r=Math.min(1,(t-t0)/ms);s=r<1?from+(to-from)*r:to;draw();if(r<1)raf=requestAnimationFrame(step);else stop()})}
