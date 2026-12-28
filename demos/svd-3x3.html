@@ -152,8 +152,9 @@ function draw(){
   const pts=P.map(p=>{const q=fixed?p:mv(M,p);return{q,z0:p[2]}});
   let zmin=1e9,zmax=-1e9;pts.forEach(o=>{zmin=Math.min(zmin,o.q[2]);zmax=Math.max(zmax,o.q[2])});
   // 축
-  const L=2.6;
-  ['#7d8794','#7d8794','#7d8794'].forEach((c,i)=>{const e=[0,0,0];e[i]=L;const n=[0,0,0];n[i]=-L;line(n,e,c+'99',1.5*dpr)});
+  // 혼합: x,y,z축도 v₁,v₂,v₃에 붙어 같이 돌고, U 단계에서 제자리로 돌아온다
+  const L=2.6,X=mode==='X'?tr(rotRef(tr(V),tt<=2?cl(tt):3-tt)):[[1,0,0],[0,1,0],[0,0,1]],axis=(i,l)=>X.map(r=>r[i]*l);
+  ['#7d8794','#7d8794','#7d8794'].forEach((c,i)=>line(axis(i,-L),axis(i,L),c+'99',1.5*dpr));
   const items=pts.map(o=>({o,pr:proj(o.q)})).sort((a,b)=>a.pr[2]-b.pr[2]);
   for(const {o,pr} of items){
     const f=(o.z0+1)/2; // 점마다 색 고정(추적용)
@@ -178,12 +179,12 @@ function draw(){
   }else if(mx)for(let i=0;i<3;i++){ray(mx.F,i);const v=mv(M,[V[0][i],V[1][i],V[2][i]]);if(norm(v)>.02)arrow(v,cs[i],tt<=1?'v'+sub[i]:'σ'+sub[i]+(tt>=3?'u'+sub[i]:''))}
   ctx.textAlign='start';ctx.textBaseline='alphabetic';
   ctx.fillStyle='#5a6472';ctx.font=`italic 700 ${16*dpr}px "Times New Roman",serif`;
-  if(!camP)['x','y','z'].forEach((n,i)=>{const e=[0,0,0];e[i]=L;const p=proj(e);ctx.fillText(n,p[0]+4,p[1]-4)});
+  if(!camP)['x','y','z'].forEach((n,i)=>{const p=proj(axis(i,L));ctx.fillText(n,p[0]+4,p[1]-4)});
   const st=tt<=0?0:Math.min(3,Math.ceil(tt-1e-9)),fv=det(V)<0?' (뒤집기 포함)':'',fu=det(U)<0?' (뒤집기 포함)':'';
   const T=mode==='B'?[['점은 그대로, 기저벡터만 움직인다','재생하면 e₁, e₂, e₃가 옮겨 간다'],['Vᵀ만큼 기저벡터를 돌린다'+fv,'점은 움직이지 않는다'],['Σ만큼 더 늘린다','점은 움직이지 않는다'],['기저벡터가 A의 열벡터까지 왔다','새 기저로 읽은 점의 좌표가 A⁻¹x']]
    :camP?[['시작','점으로 채운 정육면체'],['Vᵀ : 돌린다'+fv,det(V)<0?'먼저 x, y, z축이 돌고, 그다음 점이 뒤집힌다':'정육면체는 멈춰 보이고 x, y, z축이 돈다'],['Σ : 축 방향으로 늘린다','돌아간 x, y, z축을 따라 σ₁, σ₂, σ₃배'],['U : 다시 돌린다'+fu,'카메라도 처음 자리로 돌아온다. A = UΣVᵀ 완성']]
    :mode==='P'?[['시작','점으로 채운 정육면체'],['Vᵀ : 돌린다'+fv,'점이 직접 움직인다'],['Σ : 축 방향으로 늘린다','x, y, z축으로 σ₁, σ₂, σ₃배'],['U : 다시 돌린다'+fu,'A = UΣVᵀ 완성']]
-   :[['시작','점으로 채운 정육면체'],['Vᵀ : 축을 v₁, v₂, v₃로 돌린다'+fv,'점은 그대로 두고 새 축으로 읽는다'],['Σ : v₁, v₂, v₃ 방향으로 늘린다','맞춰 놓은 축을 따라 σ₁, σ₂, σ₃배'],['U : v축을 u₁, u₂, u₃로 돌린다'+(det(U)*det(V)<0?' (뒤집기 포함)':''),'A = UΣVᵀ 완성']];
+   :[['시작','점으로 채운 정육면체'],['Vᵀ : 축을 v₁, v₂, v₃로 돌린다'+fv,'점은 그대로 있고 x, y, z축도 같이 돈다'],['Σ : v₁, v₂, v₃ 방향으로 늘린다','맞춰 놓은 축을 따라 σ₁, σ₂, σ₃배'],['U : v축을 u₁, u₂, u₃로 돌린다'+(det(U)*det(V)<0?' (뒤집기 포함)':''),'x, y, z축은 제자리로 돌아온다. A = UΣVᵀ 완성']];
   const html='<b>'+T[st][0]+'</b>'+T[st][1];if($('stg').innerHTML!==html)$('stg').innerHTML=html;cv.setAttribute('aria-label',T[st].join('. '));
   $('t').style.setProperty('--p',tt/3*100+'%');
   document.querySelectorAll('#stbtn button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===st));
