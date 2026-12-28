@@ -37,20 +37,20 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:3px solid #fff
 .eq .op{padding:0;color:var(--fg);font-size:20px}
 .br{display:none}
 @media(max-width:480px){.br{display:block;flex-basis:100%}.eq{gap:6px 4px}.eq>div{padding:4px 5px 8px}.m{gap:1px 6px;padding:2px 5px;font-size:13px}.seg button{font-size:15px}}
-.eq .sp{display:flex;align-items:flex-end;gap:4px;padding:4px 6px 6px;border:1px dashed var(--mu)}.eq .sp>i{align-self:center;font-style:normal;font-weight:700;color:var(--fg)}.eq .sp>div{padding:4px 6px 8px;border-radius:10px}.eq .sp>.on{background:#dfeaf5;color:var(--fg)}[data-lamp=night] .eq .sp>.on{background:#ccd3cb}
+
 .eq .now{padding:6px 4px 10px;border-radius:12px;text-align:center;background:var(--bg);box-shadow:inset 0 0 0 2px var(--ok);color:var(--fg)}.eq h2{height:26px;line-height:26px;white-space:nowrap}.eq .now h2{color:var(--ok)}.eq .now{width:84px;height:126px}.eq .res{display:flex;align-items:center;gap:10px;padding:0}#info b,#info{line-height:26px}
-@media(max-width:480px){#info{min-height:78px}.eq .now{width:74px;height:114px}.eq .res{gap:4px}.eq .sp{gap:2px;padding:2px 4px 4px}.eq .sp>div{padding:2px 3px 6px}}
+@media(max-width:480px){#info{min-height:78px}.eq .now{width:74px;height:114px}.eq .res{gap:4px}}
 </style>
 </head>
 <body>
 <div class="view"><canvas id="c" role="img"></canvas></div>
 <p id="info"></p>
-<div class="play"><button class="btn" id="play">▶ 재생</button><input id="s" type="range" min="0" max="4" step="0.001" value="0" aria-label="진행도"></div>
-<div class="seg" role="group" aria-label="단계" style="margin-bottom:14px"><button data-s="1">1. Uᵀ<br>돌림</button><button data-s="2">2. P<br>누름</button><button data-s="3">3. D⁻¹<br>신축</button><button data-s="4">4. V<br>돌림</button></div>
+<div class="play"><button class="btn" id="play">▶ 재생</button><input id="s" type="range" min="0" max="3" step="0.001" value="0" aria-label="진행도"></div>
+<div class="seg" role="group" aria-label="단계" style="margin-bottom:14px"><button data-s="1">1. Uᵀ<br>돌림</button><button data-s="2">2. Σ⁺<br>누름·신축</button><button data-s="3">3. V<br>돌림</button></div>
 <div class="eq" id="eq"></div>
 <script>
 const $=id=>document.getElementById(id),c=$('c'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let s=0,az=-.3,el=.6,on=false,seen=true,raf=0,prev=0,wait=0,goal=4,loop=true,last=null;
+let s=0,az=-.3,el=.6,on=false,seen=true,raf=0,prev=0,wait=0,goal=3,loop=true,last=null;
 const I3=[[1,0,0],[0,1,0],[0,0,1]],tr=a=>a[0].map((_,j)=>a.map(r=>r[j])),mul=(a,b)=>a.map(r=>b[0].map((_,j)=>r.reduce((t,v,i)=>t+v*b[i][j],0))),mv=(M,v)=>M.map(r=>r.reduce((t,x,i)=>t+x*v[i],0));
 // 회전행렬 R을 t(0~1)만큼만 적용
 function part(R,t){const a=Math.acos(Math.max(-1,Math.min(1,(R[0][0]+R[1][1]+R[2][2]-1)/2)));if(a<1e-9)return I3;const d=2*Math.sin(a),x=(R[2][1]-R[1][2])/d,y=(R[0][2]-R[2][0])/d,z=(R[1][0]-R[0][1])/d,C=Math.cos(a*t),S=Math.sin(a*t),k=1-C;
@@ -59,8 +59,8 @@ const h=Math.SQRT1_2,q=1/Math.sqrt(6),r=1/Math.sqrt(3),Q=[[q,-h,-r],[q,h,-r],[2*
 // A=[1 0;0 1;1 1]. G는 A가 옮겨 놓은 정사각형 격자의 두 변(열벡터), R과 N은 격자 범위와 칸 수
 const col=(M,i)=>M.map(r=>r[i]),K={U:Q,V:[[h,-h,0],[h,h,0],[0,0,1]],g:[Math.sqrt(3),1],y:[-1,0,1],G:[[1,0,1],[0,1,1]],R:1,N:3,name:['a₁','a₂','e₁','e₂']};
 const ease=x=>x*x*(3-2*x),pt=i=>ease(Math.max(0,Math.min(1,s-i)));
-// x,y,z축은 고정. 모든 단계가 이름 그대로 점을 옮긴다: Uᵀ, P, D⁻¹, V. 끝은 V Σ⁺ Uᵀ
-function now(){const D=[1+(1/K.g[0]-1)*pt(2),1+(1/K.g[1]-1)*pt(2),1-pt(1)];return mul(part(K.V,pt(3)),mul([[D[0],0,0],[0,D[1],0],[0,0,D[2]]],part(tr(K.U),pt(0))))}
+// x,y,z축은 고정. 모든 단계가 이름 그대로 점을 옮긴다: Uᵀ, Σ⁺, V. Σ⁺는 z를 버리면서 x, y를 1/σ배 한다. 끝은 V Σ⁺ Uᵀ
+function now(){const D=[1+(1/K.g[0]-1)*pt(1),1+(1/K.g[1]-1)*pt(1),1-pt(1)];return mul(part(K.V,pt(2)),mul([[D[0],0,0],[0,D[1],0],[0,0,D[2]]],part(tr(K.U),pt(0))))}
 const C1='#c8560f',C2='#23805a',C3='#8238b3',RED='#c0271a',DOT=[];for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)for(let k=-2;k<=2;k++)DOT.push([i/2,j/2,k/2]);
 function draw(){
  const d=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight,g=c.getContext('2d'),z=Math.min(W/4.5,H/4.4),M=now(),soft=getComputedStyle(document.documentElement).getPropertyValue('--soft');if(!W)return;
@@ -76,35 +76,34 @@ function draw(){
  area([[B,B],[-B,B],[-B,-B],[B,-B]],'rgba(47,108,173,.1)');area([[0,0],[1,0],[1,1],[0,1]],'rgba(47,108,173,.22)');
  for(let i=-K.N;i<=K.N;i++){const v=i*B/K.N,w=Math.abs(i)===K.N?1.5:1,f=Math.abs(i)===K.N?'rgba(47,108,173,.7)':'rgba(47,108,173,.4)';line(at(v,-B),at(v,B),f,w);line(at(-B,v),at(B,v),f,w)}
  const Y=mv(M,K.y),t=mv(tr(K.U),K.y),foot=mv(M,[0,1,2].map(i=>t[0]*K.U[i][0]+t[1]*K.U[i][1]));
- const o=pr([0,0,0]),n=Math.min(4,Math.ceil(s-1e-9));
+ const o=pr([0,0,0]),n=Math.min(3,Math.ceil(s-1e-9));
  // 격자의 두 변 a₁, a₂는 가늘게, 점과 함께 움직이는 u₁, u₂, u₃는 굵은 화살표로
- [[1,0],[0,1]].forEach((e,i)=>{const p=pr(at(...e)),T=Math.atan2(p[1]-o[1],p[0]-o[0]);line([0,0,0],at(...e),'#1f5288',2);text(K.name[s<4?i:i+2],p[0]+15*Math.cos(T),p[1]+13*Math.sin(T),'#1f5288',16)});
+ [[1,0],[0,1]].forEach((e,i)=>{const p=pr(at(...e)),T=Math.atan2(p[1]-o[1],p[0]-o[0]);line([0,0,0],at(...e),'#1f5288',2);text(K.name[s<3?i:i+2],p[0]+15*Math.cos(T),p[1]+13*Math.sin(T),'#1f5288',16)});
  const E=mul(M,K.U);[0,1,2].forEach(i=>{const p=pr(col(E,i)),L=Math.hypot(p[0]-o[0],p[1]-o[1]);if(L<4)return;const T=Math.atan2(p[1]-o[1],p[0]-o[0]),R=Math.min(13,L),u='₁₂₃'[i],c=[C1,C2,C3][i];
   g.strokeStyle=g.fillStyle=c;g.lineWidth=4.5;g.beginPath();g.moveTo(...o);g.lineTo(p[0]-.7*R*Math.cos(T),p[1]-.7*R*Math.sin(T));g.stroke();g.beginPath();[0,2.55,-2.55].forEach(a=>g.lineTo(p[0]+(a?R*Math.cos(T+a):0),p[1]+(a?R*Math.sin(T+a):0)));g.fill();
-  text(s<=2?'u'+u:s<4?'1/σ'+u:'v'+u+'/σ'+u,p[0]+22*Math.cos(T),p[1]+17*Math.sin(T),c,18)});
+  text(s<=1||i===2?'u'+u:s<3?'1/σ'+u:'v'+u+'/σ'+u,p[0]+22*Math.cos(T),p[1]+17*Math.sin(T),c,18)});
  if(s<2){line(Y,foot,RED,3);dot(foot,5,'#2f6cad')}
- dot(Y,7.5,s>=4?C2:'#1d232c');const p=pr(Y);text(s>=4?'x̂':'y',p[0]+17,p[1]-(s>=4?2:12),s>=4?C2:'#1d232c',21);
+ dot(Y,7.5,s>=3?C2:'#1d232c');const p=pr(Y);text(s>=3?'x̂':'y',p[0]+17,p[1]-(s>=3?2:12),s>=3?C2:'#1d232c',21);
  const T=[
   ['y에서 시작한다','파란 격자는 A가 정사각형 격자를 옮겨 놓은 것이다'],
   ['1. Uᵀ : 돌린다','u₁, u₂, u₃가 점과 함께 x, y, z축 위로 간다. 격자가 xy평면에 눕는다'],
-  ['2. P : z축 방향을 버린다',`u₃가 사라지고 y가 격자 위로 수직으로 떨어진다. 오차 ${Math.abs(t[2]).toFixed(2)}`],
-  ['3. D⁻¹ : x, y축 방향으로 신축한다','1/√3배, 1배. 마름모 격자가 정사각형이 된다'],
-  ['4. V : 다시 돌린다','축에 있던 벡터가 v₁, v₂ 방향으로 간다. x̂ = (−1/3, 2/3)']][n];
+  ['2. Σ⁺ : z축은 버리고 x, y축은 신축한다',`오차 ${Math.abs(t[2]).toFixed(2)}가 사라지고, 1/√3배, 1배가 되어 격자가 정사각형이 된다`],
+  ['3. V : 다시 돌린다','축에 있던 벡터가 v₁, v₂ 방향으로 간다. x̂ = (−1/3, 2/3)']][n];
  $('info').innerHTML=`<b>${T[0]}</b>${T[1]}`;c.setAttribute('aria-label',T.join('. '));
- $('s').value=s;$('s').style.setProperty('--p',s/4*100+'%');
+ $('s').value=s;$('s').style.setProperty('--p',s/3*100+'%');
  document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===n));
  document.querySelectorAll('#eq [data-n]').forEach(e=>e.classList.toggle('on',e.dataset.n.includes(n)&&n>0));
- $('nm').textContent=['y','Uᵀy','PUᵀy','Σ⁺Uᵀy','x̂'][n];$('nv').innerHTML=mat((s>=2?Y.slice(0,2):Y).map(v=>[v]))}
+ $('nm').textContent=['y','Uᵀy','Σ⁺Uᵀy','x̂'][n];$('nv').innerHTML=mat((s>=2?Y.slice(0,2):Y).map(v=>[v]))}
 const num=v=>(Math.abs(v)<.005?0:v).toFixed(2).replace('-','−'),mat=M=>`<div class="m" style="grid-template-columns:repeat(${M[0].length},auto)">${M.flat().map(v=>`<span>${Number.isInteger(v)?String(v).replace('-','−'):num(v)}</span>`).join('')}</div>`;
-// Σ⁺ = D⁻¹P : P가 셋째 성분을 버리고, D⁻¹이 1/σ배 한다
-$('eq').innerHTML=`<div data-n="4"><h2>V</h2>${mat([[h,-h],[h,h]])}</div><div class="sp"><i>Σ⁺ =</i><div data-n="3"><h2>D⁻¹</h2>${mat([[1/K.g[0],0],[0,1]])}</div><div data-n="2"><h2>P</h2>${mat([[1,0,0],[0,1,0]])}</div></div><i class="br"></i><div data-n="1"><h2>Uᵀ</h2>${mat(tr(K.U))}</div><div><h2>y</h2>${mat(K.y.map(v=>[v]))}</div><div class="res"><span class="op">→</span><div class="now"><h2 id="nm"></h2><div id="nv"></div></div></div>`;
+// Σ⁺ : 셋째 성분을 버리고 나머지를 1/σ배 한다
+$('eq').innerHTML=`<div data-n="3"><h2>V</h2>${mat([[h,-h],[h,h]])}</div><div data-n="2"><h2>Σ⁺</h2>${mat([[1/K.g[0],0,0],[0,1,0]])}</div><i class="br"></i><div data-n="1"><h2>Uᵀ</h2>${mat(tr(K.U))}</div><div><h2>y</h2>${mat(K.y.map(v=>[v]))}</div><div class="res"><span class="op">→</span><div class="now"><h2 id="nm"></h2><div id="nv"></div></div></div>`;
 // 자동 재생: 단계마다 쉬고, 끝나면 처음부터. 화면에 안 보이면 멈춤
 function tick(t){raf=0;if(!on||!seen)return;const dt=Math.min(60,t-(prev||t));prev=t;
- if(wait>0)wait-=dt;else if(s>=4){s=0;wait=1200}else{const n=Math.floor(s+1e-9)+1;s+=dt/1600;if(s>n-1e-6)s=n;if(s===n){wait=n===4?3200:900;if(!loop&&n>=goal){draw();return stop()}}}
+ if(wait>0)wait-=dt;else if(s>=3){s=0;wait=1200}else{const n=Math.floor(s+1e-9)+1;s+=dt/1600;if(s>n-1e-6)s=n;if(s===n){wait=n===3?3200:900;if(!loop&&n>=goal){draw();return stop()}}}
  draw();raf=requestAnimationFrame(tick)}
 function run(){if(on&&seen&&!raf){prev=0;raf=requestAnimationFrame(tick)}}
 function stop(){on=false;$('play').textContent='▶ 재생'}
-function start(l,g=4){loop=l;goal=g;on=true;$('play').textContent='❚❚ 멈춤';run()}
+function start(l,g=3){loop=l;goal=g;on=true;$('play').textContent='❚❚ 멈춤';run()}
 $('play').onclick=()=>{if(on)return stop();wait=0;start(true)};
 $('s').oninput=e=>{stop();s=+e.target.value;draw()};
 document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const n=+b.dataset.s;if(still){stop();s=n;return draw()}s=n-1;wait=0;draw();start(false,n)});
