@@ -57,7 +57,7 @@ function part(R,t){const a=Math.acos(Math.max(-1,Math.min(1,(R[0][0]+R[1][1]+R[2
  return[[C+x*x*k,x*y*k-z*S,x*z*k+y*S],[y*x*k+z*S,C+y*y*k,y*z*k-x*S],[z*x*k-y*S,z*y*k+x*S,C+z*z*k]]}
 const h=Math.SQRT1_2,q=1/Math.sqrt(6),r=1/Math.sqrt(3),Q=[[q,-h,-r],[q,h,-r],[2*q,0,r]]; // 열이 u₁, u₂, u₃
 // A=[1 0;0 1;1 1]. G는 A가 옮겨 놓은 정사각형 격자의 두 변(열벡터), R과 N은 격자 범위와 칸 수
-const col=(M,i)=>M.map(r=>r[i]),K={U:Q,V:[[h,-h,0],[h,h,0],[0,0,1]],g:[Math.sqrt(3),1],y:[1,1,0],G:[[1,0,1],[0,1,1]],R:1,N:3,name:['a₁','a₂','e₁','e₂']};
+const col=(M,i)=>M.map(r=>r[i]),K={U:Q,V:[[h,-h,0],[h,h,0],[0,0,1]],g:[Math.sqrt(3),1],y:[-1,0,1],G:[[1,0,1],[0,1,1]],R:1,N:3,name:['a₁','a₂','e₁','e₂']};
 const ease=x=>x*x*(3-2*x),pt=i=>ease(Math.max(0,Math.min(1,s-i)));
 // x,y,z축은 고정. 모든 단계가 이름 그대로 점을 옮긴다: Uᵀ, P, D⁻¹, V. 끝은 V Σ⁺ Uᵀ
 function now(){const D=[1+(1/K.g[0]-1)*pt(2),1+(1/K.g[1]-1)*pt(2),1-pt(1)];return mul(part(K.V,pt(3)),mul([[D[0],0,0],[0,D[1],0],[0,0,D[2]]],part(tr(K.U),pt(0))))}
@@ -83,13 +83,13 @@ function draw(){
   g.strokeStyle=g.fillStyle=c;g.lineWidth=4.5;g.beginPath();g.moveTo(...o);g.lineTo(p[0]-.7*R*Math.cos(T),p[1]-.7*R*Math.sin(T));g.stroke();g.beginPath();[0,2.55,-2.55].forEach(a=>g.lineTo(p[0]+(a?R*Math.cos(T+a):0),p[1]+(a?R*Math.sin(T+a):0)));g.fill();
   text(s<=2?'u'+u:s<4?'1/σ'+u:'v'+u+'/σ'+u,p[0]+22*Math.cos(T),p[1]+17*Math.sin(T),c,18)});
  if(s<2){line(Y,foot,RED,3);dot(foot,5,'#2f6cad')}
- dot(Y,7.5,s>=4?C2:'#1d232c');const p=pr(Y);text(s>=4?'x̂':'y',p[0]-17,p[1]-12,s>=4?C2:'#1d232c',21);
+ dot(Y,7.5,s>=4?C2:'#1d232c');const p=pr(Y);text(s>=4?'x̂':'y',p[0]+17,p[1]-(s>=4?2:12),s>=4?C2:'#1d232c',21);
  const T=[
   ['y에서 시작한다','파란 격자는 A가 정사각형 격자를 옮겨 놓은 것이다'],
   ['1. Uᵀ : 돌린다','u₁, u₂, u₃가 점과 함께 x, y, z축 위로 간다. 격자가 xy평면에 눕는다'],
   ['2. P : z축 방향을 버린다',`u₃가 사라지고 y가 격자 위로 수직으로 떨어진다. 오차 ${Math.abs(t[2]).toFixed(2)}`],
   ['3. D⁻¹ : x, y축 방향으로 신축한다','1/√3배, 1배. 마름모 격자가 정사각형이 된다'],
-  ['4. V : 다시 돌린다','축에 있던 벡터가 v₁, v₂ 방향으로 간다. x̂ = (1/3, 1/3)']][n];
+  ['4. V : 다시 돌린다','축에 있던 벡터가 v₁, v₂ 방향으로 간다. x̂ = (−1/3, 2/3)']][n];
  $('info').innerHTML=`<b>${T[0]}</b>${T[1]}`;c.setAttribute('aria-label',T.join('. '));
  $('s').value=s;$('s').style.setProperty('--p',s/4*100+'%');
  document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===n));
