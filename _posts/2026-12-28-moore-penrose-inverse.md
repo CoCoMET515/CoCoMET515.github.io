@@ -67,7 +67,7 @@ $$\Sigma^+=D^{-1}P$$
 
 <iframe src="/demos/matmul.html?sigma" title="세워서 보는 행렬곱" width="100%" height="620" style="border:0"></iframe>
 
-- **$$P$$ (누름)**: 먼저 적용된다. $$u_3$$ 방향의 오차를 버린다.
+- **$$P$$ (누름)**: $$u_3$$ 버림
 - **$$D^{-1}$$ (신축)**: 남은 두 숫자를 $$\sigma_1=\sqrt3,\ \sigma_2=1$$로 나눈다.
 
 ## 해가 여러 개일 때
