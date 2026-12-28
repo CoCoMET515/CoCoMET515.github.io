@@ -106,14 +106,17 @@ function dets(){
   };
   $('dets').innerHTML=h+one('Vᵀ',Vt)+one('U',U);
 }
+// 마지막 단계는 둘로 나눈다: 앞 절반은 x,y,z축이 제자리로(back), 뒤 절반은 U(uT). 축이 돌지 않았으면 나누지 않는다
+const split=()=>(mode==='X'||(mode==='P'&&camOn))&&V.flat().some((x,k)=>Math.abs(x-(k%4?0:1))>1e-6);
+const back=()=>split()?cl((tt-2)*2):cl(tt-2),uT=()=>split()?cl((tt-2.5)*2):cl(tt-2);
 // 혼합 모드: v축을 따라 늘린 뒤(VΣVᵀ), v축을 u축으로 돌림(UVᵀ). 좌표를 v축으로 읽으면 각각 ΣVᵀ, UΣVᵀ
 function mixed(){
-  const Vt=tr(V),b=cl(tt-1),D=[0,1,2].map(i=>[0,1,2].map(j=>i===j?1+(S[i][i]-1)*b:0)),R=rotRef(mul(U,Vt),cl(tt-2)),F=mul(R,V);
+  const Vt=tr(V),b=cl(tt-1),D=[0,1,2].map(i=>[0,1,2].map(j=>i===j?1+(S[i][i]-1)*b:0)),R=rotRef(mul(U,Vt),uT()),F=mul(R,V);
   return{F,M:mul(F,mul(D,Vt))};
 }
 function cur(){
   const Vt=tr(V);
-  const a=cl(tt),b=cl(tt-1),c=cl(tt-2);
+  const a=cl(tt),b=cl(tt-1),c=uT();
   const Sd=[0,1,2].map(i=>1+(S[i][i]-1)*b);
   return mul(rotRef(U,c),mul([[Sd[0],0,0],[0,Sd[1],0],[0,0,Sd[2]]],rotRef(Vt,a)));
 }
@@ -121,12 +124,12 @@ function cur(){
 const P=[];const N=7;
 for(let i=0;i<N;i++)for(let j=0;j<N;j++)for(let k=0;k<N;k++)P.push([i/(N-1)*2-1,j/(N-1)*2-1,k/(N-1)*2-1]);
 // 점 이동에서 카메라가 Vᵀ의 회전을 따라 돈다(요·피치·롤 모두). 그러면 정육면체는 멈춰 보이고 x,y,z축이 돈다.
-// U 단계에서는 카메라가 처음 자리로 돌아온다. 뒤집기는 회전이 아니라서 따라가지 않는다.
+// Σ 다음에 카메라가 먼저 처음 자리로 돌아오고, 그다음 U로 점을 돌린다. 뒤집기는 회전이 아니라서 따라가지 않는다.
 let camOn=true,K=null;
 function camera(){
-  if(!camOn||mode!=='P'||tt<=0||tt>=3)return null;
+  if(!camOn||mode!=='P'||tt<=0||back()>=1)return null;
   const Vt=tr(V),flip=det(Vt)<0,R=flip?mul([[1,0,0],[0,-1,0],[0,0,1]],Vt):Vt,a=cl(tt);
-  return tr(rotT(R,tt<=2?(flip?Math.min(a*2,1):a):3-tt));
+  return tr(rotT(R,tt<=2?(flip?Math.min(a*2,1):a):1-back()));
 }
 function proj(p){
   if(K)p=mv(K,p);
@@ -152,8 +155,8 @@ function draw(){
   const pts=P.map(p=>{const q=fixed?p:mv(M,p);return{q,z0:p[2]}});
   let zmin=1e9,zmax=-1e9;pts.forEach(o=>{zmin=Math.min(zmin,o.q[2]);zmax=Math.max(zmax,o.q[2])});
   // 축
-  // 혼합: x,y,z축도 v₁,v₂,v₃에 붙어 같이 돌고, U 단계에서 제자리로 돌아온다
-  const L=2.6,X=mode==='X'?tr(rotRef(tr(V),tt<=2?cl(tt):3-tt)):[[1,0,0],[0,1,0],[0,0,1]],axis=(i,l)=>X.map(r=>r[i]*l);
+  // 혼합: x,y,z축도 v₁,v₂,v₃에 붙어 같이 돌고, U 앞에서 제자리로 돌아온다
+  const L=2.6,X=mode==='X'?tr(rotRef(tr(V),tt<=2?cl(tt):1-back())):[[1,0,0],[0,1,0],[0,0,1]],axis=(i,l)=>X.map(r=>r[i]*l);
   ['#7d8794','#7d8794','#7d8794'].forEach((c,i)=>line(axis(i,-L),axis(i,L),c+'99',1.5*dpr));
   const items=pts.map(o=>({o,pr:proj(o.q)})).sort((a,b)=>a.pr[2]-b.pr[2]);
   for(const {o,pr} of items){
@@ -182,13 +185,14 @@ function draw(){
   if(!camP)['x','y','z'].forEach((n,i)=>{const p=proj(axis(i,L));ctx.fillText(n,p[0]+4,p[1]-4)});
   const st=tt<=0?0:Math.min(3,Math.ceil(tt-1e-9)),fv=det(V)<0?' (뒤집기 포함)':'',fu=det(U)<0?' (뒤집기 포함)':'';
   const T=mode==='B'?[['점은 그대로, 기저벡터만 움직인다','재생하면 e₁, e₂, e₃가 옮겨 간다'],['Vᵀ만큼 기저벡터를 돌린다'+fv,'점은 움직이지 않는다'],['Σ만큼 더 늘린다','점은 움직이지 않는다'],['기저벡터가 A의 열벡터까지 왔다','새 기저로 읽은 점의 좌표가 A⁻¹x']]
-   :camP?[['시작','점으로 채운 정육면체'],['Vᵀ : 돌린다'+fv,det(V)<0?'먼저 x, y, z축이 돌고, 그다음 점이 뒤집힌다':'정육면체는 멈춰 보이고 x, y, z축이 돈다'],['Σ : 축 방향으로 늘린다','돌아간 x, y, z축을 따라 σ₁, σ₂, σ₃배'],['U : 다시 돌린다'+fu,'카메라도 처음 자리로 돌아온다. A = UΣVᵀ 완성']]
+   :camP?[['시작','점으로 채운 정육면체'],['Vᵀ : 돌린다'+fv,det(V)<0?'먼저 x, y, z축이 돌고, 그다음 점이 뒤집힌다':'정육면체는 멈춰 보이고 x, y, z축이 돈다'],['Σ : 축 방향으로 늘린다','돌아간 x, y, z축을 따라 σ₁, σ₂, σ₃배'],['U : 다시 돌린다'+fu,'축은 그대로, 점만 돈다. A = UΣVᵀ']]
    :mode==='P'?[['시작','점으로 채운 정육면체'],['Vᵀ : 돌린다'+fv,'점이 직접 움직인다'],['Σ : 축 방향으로 늘린다','x, y, z축으로 σ₁, σ₂, σ₃배'],['U : 다시 돌린다'+fu,'A = UΣVᵀ 완성']]
-   :[['시작','점으로 채운 정육면체'],['Vᵀ : 축을 v₁, v₂, v₃로 돌린다'+fv,'점은 그대로 있고 x, y, z축도 같이 돈다'],['Σ : v₁, v₂, v₃ 방향으로 늘린다','맞춰 놓은 축을 따라 σ₁, σ₂, σ₃배'],['U : v축을 u₁, u₂, u₃로 돌린다'+(det(U)*det(V)<0?' (뒤집기 포함)':''),'x, y, z축은 제자리로 돌아온다. A = UΣVᵀ 완성']];
+   :[['시작','점으로 채운 정육면체'],['Vᵀ : 축을 v₁, v₂, v₃로 돌린다'+fv,'점은 그대로 있고 x, y, z축도 같이 돈다'],['Σ : v₁, v₂, v₃ 방향으로 늘린다','맞춰 놓은 축을 따라 σ₁, σ₂, σ₃배'],['U : v축을 u₁, u₂, u₃로 돌린다'+(det(U)*det(V)<0?' (뒤집기 포함)':''),'A = UΣVᵀ 완성']];
+  const ret=split()&&tt>2&&tt<=2.5;if(ret)T[3]=['x, y, z축을 제자리로 돌린다',mode==='X'?'점은 그대로 있다':'카메라가 처음 자리로 돌아온다'];
   const html='<b>'+T[st][0]+'</b>'+T[st][1];if($('stg').innerHTML!==html)$('stg').innerHTML=html;cv.setAttribute('aria-label',T[st].join('. '));
   $('t').style.setProperty('--p',tt/3*100+'%');
   document.querySelectorAll('#stbtn button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===st));
-  document.querySelectorAll('[data-n]').forEach(b=>b.classList.toggle('on',+b.dataset.n===st));
+  document.querySelectorAll('[data-n]').forEach(b=>b.classList.toggle('on',!ret&&+b.dataset.n===st));
 }
 // ---- 표
 function fill(id,m,edit){
@@ -236,7 +240,7 @@ $('mP').onclick=()=>setMode('P');$('mB').onclick=()=>setMode('B');$('mX').onclic
 $('rz').onclick=()=>{yaw=-.8;pitch=.5;zoom=1;draw()};
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let last=0;
 function play(to=3){goal=to;if(tt>=goal)tt=0;if(still){tt=goal;$('t').value=tt;return draw()}playing=true;$('play').textContent='❚❚ 멈춤';last=performance.now();requestAnimationFrame(tick)}
-function tick(n){if(!playing)return;tt+=Math.max(0,n-last)/1900;last=n;if(tt>=goal){tt=goal;stop()}$('t').value=tt;draw();if(playing)requestAnimationFrame(tick)}
+function tick(n){if(!playing)return;tt+=Math.max(0,n-last)/(tt>=2&&split()?3800:1900);last=n;if(tt>=goal){tt=goal;stop()}$('t').value=tt;draw();if(playing)requestAnimationFrame(tick)}
 $('play').onclick=()=>playing?stop():play();
 $('zi').onclick=()=>{zoom=Math.min(6,zoom*1.25);draw()};$('zo').onclick=()=>{zoom=Math.max(.3,zoom/1.25);draw()};
 // 드래그 회전, 휠/핀치 확대
