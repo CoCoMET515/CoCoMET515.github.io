@@ -23,7 +23,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 input[type=range]::-moz-range-thumb{width:18px;height:18px;border:3px solid #fff;border-radius:50%;background:var(--a);box-shadow:0 1px 4px rgba(20,30,45,.4)}
 @media(max-width:480px){body{padding:10px}}
 .view{position:relative;margin:8px 0}#c{touch-action:none;height:clamp(300px,54vw,430px);border-radius:12px;background:var(--soft)}
-.cam{position:absolute;left:8px;top:8px;padding:4px 12px;font-size:15px}.cam[aria-pressed=true]{border-color:var(--c1);color:var(--c1);font-weight:700}
 .zoom{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}.zoom .btn{min-width:44px;padding:4px 10px}
 #stg{min-height:3.2em;margin:4px 0 10px;text-align:center}#stg b{display:block;font-size:18px}
 .play{display:flex;align-items:center;gap:14px;margin:6px 0 10px}.play .btn{flex:none;min-width:92px}
@@ -38,7 +37,7 @@ details{margin-top:12px;font-size:15px}summary{min-height:32px;font-weight:700;c
 @media(max-width:480px){.seg button{font-size:15px}.eq{gap:4px 0}.eq .mat{gap:1px 5px;padding:2px 5px;font-size:13px}.eq>div{padding:4px 4px 8px}.eq .op{flex-basis:100%;padding:0}#A{grid-template-columns:repeat(3,1fr)}#A input{width:100%}.in>#A{flex-basis:100%}#keys{max-width:none;justify-content:center;text-align:center}}
 </style></head><body>
 <div class="seg" role="group" aria-label="보는 방법"><button id="mX" aria-pressed="true">SVD 혼합</button><button id="mP" aria-pressed="false">점 이동</button><button id="mB" aria-pressed="false">기저벡터 이동</button></div>
-<div class="view"><canvas id="c" role="img"></canvas><button class="btn cam" id="cam" aria-pressed="true" hidden>카메라 같이 돌기</button><div class="zoom"><button class="btn" id="zo" aria-label="작게 보기">−</button><button class="btn" id="zi" aria-label="크게 보기">+</button><button class="btn" id="rz">처음 시점</button></div></div>
+<div class="view"><canvas id="c" role="img"></canvas><div class="zoom"><button class="btn" id="zo" aria-label="작게 보기">−</button><button class="btn" id="zi" aria-label="크게 보기">+</button><button class="btn" id="rz">처음 시점</button></div></div>
 <p id="stg" aria-live="polite"></p>
 <div class="play"><button class="btn" id="play">▶ 재생</button><input type="range" id="t" min="0" max="3" step="0.005" value="3" aria-label="진행도"></div>
 <div class="seg" id="stbtn" role="group" aria-label="단계"><button data-s="0">I</button><button data-s="1">Vᵀ</button><button data-s="2">ΣVᵀ</button><button data-s="3">UΣVᵀ = A</button></div>
@@ -106,35 +105,16 @@ function dets(){
   };
   $('dets').innerHTML=h+one('Vᵀ',Vt)+one('U',U);
 }
-// 마지막 단계는 둘로 나눈다: 앞 절반은 x,y,z축이 제자리로(back), 뒤 절반은 U(uT). 축이 돌지 않았으면 나누지 않는다
-const split=()=>(mode==='X'||(mode==='P'&&camOn))&&V.flat().some((x,k)=>Math.abs(x-(k%4?0:1))>1e-6);
-const back=()=>split()?cl((tt-2)*2):cl(tt-2),uT=()=>split()?cl((tt-2.5)*2):cl(tt-2);
-// 혼합 모드의 x,y,z축: Vᵀ 단계에서 v₁,v₂,v₃로 갔다가 U 앞에서 제자리로 돌아온다
-const axesX=()=>tr(rotRef(tr(V),tt<=2?cl(tt):1-back()));
-// 혼합 모드: v축을 따라 늘린 뒤(VΣVᵀ), 점과 v축이 x,y,z축에 붙어 같이 제자리로 돌아오고(ΣVᵀ), 그다음 U로 돌린다(UΣVᵀ)
-function mixed(){
-  const Vt=tr(V),b=cl(tt-1),D=[0,1,2].map(i=>[0,1,2].map(j=>i===j?1+(S[i][i]-1)*b:0)),F=mul(rotRef(U,uT()),axesX());
-  return{F,M:mul(F,mul(D,Vt))};
-}
 function cur(){
   const Vt=tr(V);
-  const a=cl(tt),b=cl(tt-1),c=uT();
+  const a=cl(tt),b=cl(tt-1),c=cl(tt-2);
   const Sd=[0,1,2].map(i=>1+(S[i][i]-1)*b);
   return mul(rotRef(U,c),mul([[Sd[0],0,0],[0,Sd[1],0],[0,0,Sd[2]]],rotRef(Vt,a)));
 }
 // ---- 점
 const P=[];const N=7;
 for(let i=0;i<N;i++)for(let j=0;j<N;j++)for(let k=0;k<N;k++)P.push([i/(N-1)*2-1,j/(N-1)*2-1,k/(N-1)*2-1]);
-// 점 이동에서 카메라가 Vᵀ의 회전을 따라 돈다(요·피치·롤 모두). 그러면 정육면체는 멈춰 보이고 x,y,z축이 돈다.
-// Σ 다음에 카메라가 먼저 처음 자리로 돌아오고, 그다음 U로 점을 돌린다. 뒤집기는 회전이 아니라서 따라가지 않는다.
-let camOn=true,K=null;
-function camera(){
-  if(!camOn||mode!=='P'||tt<=0||back()>=1)return null;
-  const Vt=tr(V),flip=det(Vt)<0,R=flip?mul([[1,0,0],[0,-1,0],[0,0,1]],Vt):Vt,a=cl(tt);
-  return tr(rotT(R,tt<=2?(flip?Math.min(a*2,1):a):1-back()));
-}
 function proj(p){
-  if(K)p=mv(K,p);
   const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
   const x1=cy*p[0]-sy*p[1],y1=sy*p[0]+cy*p[1],z1=p[2];
   const sx=x1,sy2=z1*cp+y1*sp,d=z1*sp-y1*cp;
@@ -151,49 +131,39 @@ function draw(){
   const dpr=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
   if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
   ctx.clearRect(0,0,cv.width,cv.height);
-  K=camera();
-  const mx=mode==='X'&&tt>1?mixed():null,M=mx?mx.M:cur();
-  const fixed=mode==='B'||(mode==='X'&&tt<=1); // 혼합: Vᵀ 단계=점 고정+기저벡터 이동, 이후=점 변형
+  const M=cur();
+  const fixed=mode==='B';
   const pts=P.map(p=>{const q=fixed?p:mv(M,p);return{q,z0:p[2]}});
   let zmin=1e9,zmax=-1e9;pts.forEach(o=>{zmin=Math.min(zmin,o.q[2]);zmax=Math.max(zmax,o.q[2])});
   // 축
-    const L=2.6,X=mode==='X'?axesX():[[1,0,0],[0,1,0],[0,0,1]],axis=(i,l)=>X.map(r=>r[i]*l);
+    const L=2.6,axis=(i,l)=>[0,1,2].map(k=>k===i?l:0);
   ['#7d8794','#7d8794','#7d8794'].forEach((c,i)=>line(axis(i,-L),axis(i,L),c+'99',1.5*dpr));
   const items=pts.map(o=>({o,pr:proj(o.q)})).sort((a,b)=>a.pr[2]-b.pr[2]);
   for(const {o,pr} of items){
     const f=(o.z0+1)/2; // 점마다 색 고정(추적용)
     ctx.fillStyle=ocean(cl(f));ctx.beginPath();ctx.arc(pr[0],pr[1],3.4*dpr*Math.sqrt(zoom),0,7);ctx.fill();ctx.strokeStyle='rgba(30,90,160,.55)';ctx.lineWidth=.8*dpr;ctx.stroke();
   }
-  const camP=mode==='P'&&camOn;
   const cs=['#c8560f','#23805a','#8238b3'],sub='₁₂₃';
   const arrow=(v,col,name)=>{const o=proj([0,0,0]),p=proj(v),t=Math.atan2(p[1]-o[1],p[0]-o[0]),len=Math.hypot(p[0]-o[0],p[1]-o[1]),k=Math.min(13*dpr,len);
     ctx.lineCap='round';line([0,0,0],mv([[1,0,0],[0,1,0],[0,0,1]],v.map(x=>x*Math.max(0,1-.7*k/(len||1)))),col,4.5*dpr);ctx.fillStyle=col;ctx.beginPath();for(const s of[0,2.55,-2.55])ctx.lineTo(p[0]+(s?k*Math.cos(t+s):0),p[1]+(s?k*Math.sin(t+s):0));ctx.fill();
     ctx.font=`italic 700 ${18*dpr}px "Times New Roman",serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=5*dpr;ctx.strokeStyle='#f3f5f8';const x=p[0]+18*dpr*Math.cos(t),y=p[1]+18*dpr*Math.sin(t);ctx.strokeText(name,x,y);ctx.fillStyle=col;ctx.fillText(name,x,y)};
-  const ray=(F,i)=>line([-L*F[0][i],-L*F[1][i],-L*F[2][i]],[L*F[0][i],L*F[1][i],L*F[2][i]],cs[i]+'70',2*dpr);
   if(fixed){
-    // 혼합 모드의 Vᵀ 단계: 점을 둔 채 축을 v₁,v₂,v₃로 옮기면 새 축에서 읽은 좌표가 Vᵀx
-    const F=mode==='X'?tr(M):M,cor=[];for(const a of[-1,1])for(const b of[-1,1])for(const c of[-1,1])cor.push([a,b,c]);
+    const F=M,cor=[];for(const a of[-1,1])for(const b of[-1,1])for(const c of[-1,1])cor.push([a,b,c]);
     for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){const d=cor[i].filter((x,k)=>x!==cor[j][k]).length;if(d===1)line(mv(F,cor[i]),mv(F,cor[j]),'rgba(90,100,114,.45)',1.2*dpr)}
-    if(mode==='X'&&tt>0)for(let i=0;i<3;i++)ray(F,i);
-    for(let i=0;i<3;i++)arrow([F[0][i],F[1][i],F[2][i]],cs[i],(mode==='B'?(tt>=3?'a':tt<=0?'e':'b'):tt<=0?'e':'v')+sub[i]);
-  }else if(camP){
-    // 늘어난 정육면체의 모서리와 x,y,z축 화살표
-    for(let i=0;i<8;i++)for(const b of[1,2,4])if(!(i&b)){const v=n=>mv(M,[n&1?1:-1,n&2?1:-1,n&4?1:-1]);line(v(i),v(i|b),'rgba(90,100,114,.45)',1.2*dpr)}
-    for(let i=0;i<3;i++){const e=[0,0,0];e[i]=1.7;arrow(e,cs[i],'xyz'[i])}
-  }else if(mx)for(let i=0;i<3;i++){ray(mx.F,i);const v=mv(M,[V[0][i],V[1][i],V[2][i]]);if(norm(v)>.02)arrow(v,cs[i],tt<=1?'v'+sub[i]:'σ'+sub[i]+(tt>=3?'u'+sub[i]:''))}
+    for(let i=0;i<3;i++)arrow([F[0][i],F[1][i],F[2][i]],cs[i],(tt>=3?'a':tt<=0?'e':'b')+sub[i]);
+  // 혼합: 축은 고정. v₁,v₂,v₃가 점과 함께 돌아 x,y,z축 위로 가고, 늘어난 뒤 u₁,u₂,u₃ 방향으로 간다
+  }else if(mode==='X')for(let i=0;i<3;i++){const v=mv(M,[V[0][i],V[1][i],V[2][i]]);if(norm(v)>.02)arrow(v,cs[i],tt<=1?'v'+sub[i]:'σ'+sub[i]+(tt>=3?'u'+sub[i]:''))}
   ctx.textAlign='start';ctx.textBaseline='alphabetic';
   ctx.fillStyle='#5a6472';ctx.font=`italic 700 ${16*dpr}px "Times New Roman",serif`;
-  if(!camP)['x','y','z'].forEach((n,i)=>{const p=proj(axis(i,L));ctx.fillText(n,p[0]+4,p[1]-4)});
+  ['x','y','z'].forEach((n,i)=>{const p=proj(axis(i,L));ctx.fillText(n,p[0]+4,p[1]-4)});
   const st=tt<=0?0:Math.min(3,Math.ceil(tt-1e-9)),fv=det(V)<0?' (뒤집기 포함)':'',fu=det(U)<0?' (뒤집기 포함)':'';
   const T=mode==='B'?[['점은 그대로, 기저벡터만 움직인다','재생하면 e₁, e₂, e₃가 옮겨 간다'],['Vᵀ만큼 기저벡터를 돌린다'+fv,'점은 움직이지 않는다'],['Σ만큼 더 늘린다','점은 움직이지 않는다'],['기저벡터가 A의 열벡터까지 왔다','새 기저로 읽은 점의 좌표가 A⁻¹x']]
-   :camP?[['시작','점으로 채운 정육면체'],['Vᵀ : 돌린다'+fv,det(V)<0?'먼저 x, y, z축이 돌고, 그다음 점이 뒤집힌다':'정육면체는 멈춰 보이고 x, y, z축이 돈다'],['Σ : 축 방향으로 늘린다','돌아간 x, y, z축을 따라 σ₁, σ₂, σ₃배'],['U : 다시 돌린다'+fu,'축은 그대로, 점만 돈다. A = UΣVᵀ']]
    :mode==='P'?[['시작','점으로 채운 정육면체'],['Vᵀ : 돌린다'+fv,'점이 직접 움직인다'],['Σ : 축 방향으로 늘린다','x, y, z축으로 σ₁, σ₂, σ₃배'],['U : 다시 돌린다'+fu,'A = UΣVᵀ 완성']]
-   :[['시작','점으로 채운 정육면체'],['Vᵀ : 축을 v₁, v₂, v₃로 돌린다'+fv,'점은 그대로 있고 x, y, z축도 같이 돈다'],['Σ : v₁, v₂, v₃ 방향으로 늘린다','맞춰 놓은 축을 따라 σ₁, σ₂, σ₃배'],['U : 다시 돌린다'+fu,'x, y, z축은 그대로, 점만 돈다. A = UΣVᵀ 완성']];
-  const ret=split()&&tt>2&&tt<=2.5;if(ret)T[3]=['x, y, z축을 제자리로 돌린다',mode==='X'?'점도 축에 붙어 같이 돈다. 여기까지가 ΣVᵀ':'카메라가 처음 자리로 돌아온다'];
+   :[['시작','점으로 채운 정육면체'],['Vᵀ : 돌린다'+fv,'v₁, v₂, v₃가 점과 함께 x, y, z축 위로 간다'],['Σ : 축 방향으로 늘린다','x, y, z축으로 σ₁, σ₂, σ₃배'],['U : 다시 돌린다'+fu,'축에 있던 벡터가 u₁, u₂, u₃ 방향으로 간다. A = UΣVᵀ 완성']];
   const html='<b>'+T[st][0]+'</b>'+T[st][1];if($('stg').innerHTML!==html)$('stg').innerHTML=html;cv.setAttribute('aria-label',T[st].join('. '));
   $('t').style.setProperty('--p',tt/3*100+'%');
   document.querySelectorAll('#stbtn button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===st));
-  document.querySelectorAll('[data-n]').forEach(b=>b.classList.toggle('on',!ret&&+b.dataset.n===st));
+  document.querySelectorAll('[data-n]').forEach(b=>b.classList.toggle('on',+b.dataset.n===st));
 }
 // ---- 표
 function fill(id,m,edit){
@@ -235,13 +205,12 @@ document.querySelectorAll('#keys button').forEach(b=>{b.onmousedown=e=>e.prevent
 let goal=3;const stop=()=>{playing=false;$('play').textContent='▶ 재생'};
 $('t').oninput=e=>{tt=parseFloat(e.target.value);stop();draw()};
 document.querySelectorAll('#stbtn button').forEach(b=>b.onclick=()=>{const n=+b.dataset.s;tt=Math.max(0,n-1);if(n)play(n);else{stop();$('t').value=0;draw()}});
-function setMode(m){mode=m;for(const k of ['P','B','X'])$('m'+k).setAttribute('aria-pressed',k===m);$('cam').hidden=m!=='P';draw()}
-$('cam').onclick=()=>{camOn=!camOn;$('cam').setAttribute('aria-pressed',camOn);draw()};
+function setMode(m){mode=m;for(const k of ['P','B','X'])$('m'+k).setAttribute('aria-pressed',k===m);draw()}
 $('mP').onclick=()=>setMode('P');$('mB').onclick=()=>setMode('B');$('mX').onclick=()=>setMode('X');
 $('rz').onclick=()=>{yaw=-.8;pitch=.5;zoom=1;draw()};
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let last=0;
 function play(to=3){goal=to;if(tt>=goal)tt=0;if(still){tt=goal;$('t').value=tt;return draw()}playing=true;$('play').textContent='❚❚ 멈춤';last=performance.now();requestAnimationFrame(tick)}
-function tick(n){if(!playing)return;tt+=Math.max(0,n-last)/(tt>=2&&split()?3800:1900);last=n;if(tt>=goal){tt=goal;stop()}$('t').value=tt;draw();if(playing)requestAnimationFrame(tick)}
+function tick(n){if(!playing)return;tt+=Math.max(0,n-last)/1900;last=n;if(tt>=goal){tt=goal;stop()}$('t').value=tt;draw();if(playing)requestAnimationFrame(tick)}
 $('play').onclick=()=>playing?stop():play();
 $('zi').onclick=()=>{zoom=Math.min(6,zoom*1.25);draw()};$('zo').onclick=()=>{zoom=Math.max(.3,zoom/1.25);draw()};
 // 드래그 회전, 휠/핀치 확대
