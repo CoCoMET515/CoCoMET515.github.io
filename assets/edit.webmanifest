@@ -4,7 +4,7 @@
   "short_name": "EDITOR",
   "lang": "ko",
   "start_url": "/edit.html",
-  "scope": "/edit",
+  "scope": "/",
   "display": "standalone",
   "theme_color": "#4a2917",
   "background_color": "#ffffff",

@@ -173,7 +173,7 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents))>div{display:flex;jus
 </style></head><body>
 <header><div><button id="toc" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>목차</span></button>
 <div class="brand"><button id="home" title="처음 화면으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.7,22.3c5.7-5.7,11.3-5.7,17,0c3.3-3.3,3.5-5.3,0.8-6c2.7,0.7,3.5-1.1,2.3-5.6s-3.3-5.2-6.3-2.1c3-3,2.3-5.2-2.1-6.3S7,1.8,7.7,4.6C7,1.8,5,2.1,1.7,5.3C7.3,11,7.3,16.7,1.7,22.3"/></svg>블로그 편집</button></div>
-<a href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg><span>블로그</span></a>
+<a id="toblog" href="/" title="블로그 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg><span>블로그</span></a>
 <button id="lamp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21h10M11 21v-6L6 9l5-5"/><path class="glow" d="m10 3 9 6-7 4z"/></svg><span class="night">밤</span><span class="day">낮</span></button>
 <div id="skins" role="group" aria-label="나무 색"></div>
 <button id="out" aria-label="로그아웃" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M9 12h11M16 8l4 4-4 4"/></svg><span>로그아웃</span></button></div></header>
@@ -572,13 +572,23 @@ async function check(){if(document.visibilityState==='hidden')return;
  try{const r=await fetch(location.pathname,{cache:'no-cache'});if(!r.ok)return;
   newest=pageOf(new DOMParser().parseFromString(await r.text(),'text/html'));$('fresh').hidden=newest===MINE||newest===skipped}catch(e){}}
 $('freshno').onclick=()=>{skipped=newest;$('fresh').hidden=true};
-$('freshgo').onclick=()=>{if(busy)return say('지금 하는 작업이 끝나면 다시 눌러 주세요.');
- keep();if(cur&&dirty&&!$('ed').hidden&&snap()!==last)return say('쓰던 글을 임시 저장하지 못했어요. 글을 먼저 저장해 주세요.');
- location.reload()};
+/* 이 화면을 떠나도 되는지: 쓰던 글을 임시 저장했으면 true */
+function safe(){if(busy)return say('지금 하는 작업이 끝나면 다시 눌러 주세요.'),false;
+ keep();if(cur&&dirty&&!$('ed').hidden&&snap()!==last)return say('쓰던 글을 임시 저장하지 못했어요. 글을 먼저 저장해 주세요.'),false;
+ return true}
+$('freshgo').onclick=()=>{if(safe())location.reload()};
+/* 블로그 ↔ 편집 전환: 게시된 글을 고치던 중이면 블로그의 그 글로 감. 블로그의 '편집' 버튼은 이 주소#글주소로 돌아와 그 글을 엶.
+   이 주소가 블로그 코드에 드러나지 않게, 버튼의 내용은 로그인할 때 이 브라우저에만 저장하고(blog-more) 로그아웃하면 지움 */
+const MORE=JSON.stringify({href:location.pathname,text:'편집',icon:'M12 5H5v14h14v-7M9.5 14.5l.8-3.3 8-8a1.4 1.4 0 0 1 2 0l.5.5a1.4 1.4 0 0 1 0 2l-8 8z'});
+$('toblog').onclick=e=>{if(!safe())return e.preventDefault();$('toblog').href=cur&&cur.path&&!$('ed').hidden&&cur.url||'/'};
+function arrive(){let u='';try{u=decodeURIComponent(location.hash.slice(1))}catch(e){}
+ if(!u)return resume();history.replaceState(null,'',location.pathname);
+ for(let i=0;i<nav.math.length;i++){const j=(nav.math[i].children||[]).findIndex(c=>c.url===u);if(j>=0)return open({i,j,url:u,title:nav.math[i].children[j].title})}
+ resume()}
 document.addEventListener('visibilitychange',check);addEventListener('pageshow',check);setInterval(check,300000);
-function start(){run(async()=>{nav=(await loadNav()).d;render();try{localStorage.setItem('gh',token)}catch(e){}
- $('token').value='';$('login').hidden=true;$('app').hidden=$('out').hidden=$('toc').hidden=false;relay();say('');setTimeout(resume,0)})}
+function start(){run(async()=>{nav=(await loadNav()).d;render();try{localStorage.setItem('gh',token)}catch(e){}store('blog-more',MORE);
+ $('token').value='';$('login').hidden=true;$('app').hidden=$('out').hidden=$('toc').hidden=false;relay();say('');setTimeout(arrive,0)})}
 $('in').onclick=()=>{token=$('token').value.trim();start()};
-$('out').onclick=()=>{keep();try{localStorage.removeItem('gh');localStorage.removeItem('gem')}catch(e){}dirty=false;location.reload()};
+$('out').onclick=()=>{keep();try{localStorage.removeItem('gh');localStorage.removeItem('gem');localStorage.removeItem('blog-more')}catch(e){}dirty=false;location.reload()};
 if(token)start();
 </script></body></html>
