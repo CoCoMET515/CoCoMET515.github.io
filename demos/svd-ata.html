@@ -44,10 +44,10 @@ canvas{height:clamp(250px,42vw,330px);touch-action:none}
 <p id="info"></p>
 <div class="play"><button class="btn" id="play">▶ 재생</button><input id="s" type="range" min="0" max="6" step="0.001" value="0" aria-label="진행도"></div>
 <div class="seg" role="group" aria-label="단계"><button data-s="1">1. Vᵀ<br>v→축</button><button data-s="2">2. Σ<br>신축</button><button data-s="3">3. U<br>축→u</button><button data-s="4">4. Uᵀ<br>u→축</button><button data-s="5">5. Σ|Σ⁺<br>신축</button><button data-s="6">6. V<br>축→v</button></div>
-<p class="hint" style="margin-top:10px">숫자의 세로줄 하나가 화살표 하나의 방향이다. 그림은 끌어서 돌릴 수 있다.</p>
+<p class="hint" style="margin-top:10px">숫자의 세로줄 하나가 화살표 하나다. 그림은 끌어서 돌릴 수 있다.</p>
 <script>
 const $=id=>document.getElementById(id),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let s=0,az=-.8,el=.5,on=false,seen=true,raf=0,prev=0,wait=0,goal=6,loop=true,last=null;
+let s=0,az=-1.25,el=.5,on=false,seen=true,raf=0,prev=0,wait=0,goal=6,loop=true,last=null;
 const mul=(a,b)=>a.map(r=>[0,1,2].map(j=>r[0]*b[0][j]+r[1]*b[1][j]+r[2]*b[2][j])),mv=(m,v)=>m.map(r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]);
 // 축 [x,y,z]를 따라 t만큼 회전
 const rot=([x,y,z],t)=>{const n=Math.hypot(x,y,z),c=Math.cos(t),d=Math.sin(t),k=1-c;x/=n;y/=n;z/=n;return[[c+x*x*k,x*y*k-z*d,x*z*k+y*d],[y*x*k+z*d,c+y*y*k,y*z*k-x*d],[z*x*k-y*d,z*y*k+x*d,c+z*z*k]]};
@@ -57,34 +57,30 @@ const V=rot(...VA),U=rot(...UA),tr=a=>[0,1,2].map(i=>a.map(r=>r[i]));
 function part(R,t){const a=Math.acos(Math.max(-1,Math.min(1,(R[0][0]+R[1][1]+R[2][2]-1)/2))),d=2*Math.sin(a);return rot([(R[2][1]-R[1][2])/d,(R[0][2]-R[2][0])/d,(R[1][0]-R[0][1])/d],a*t)}
 const ease=x=>x*x*(3-2*x);
 const pt=i=>ease(Math.max(0,Math.min(1,s-i)));
-// x,y,z축은 고정. 모든 단계가 이름 그대로 점을 옮긴다: Vᵀ, Σ, U, Uᵀ, Σ(또는 Σ⁺), V. 화살표 F는 점과 함께 도는 v₁,v₂,v₃의 방향이라 V→I→U→I→V로 바뀐다
+// x,y,z축은 고정. 모든 단계가 이름 그대로 점을 옮긴다: Vᵀ, Σ, U, Uᵀ, Σ(또는 Σ⁺), V
 function at(k){const D=SG.map(x=>(1+(x-1)*pt(1))*(1+((k?1/x:x)-1)*pt(4))),R=part(tr(V),pt(0)),T=mul(part(V,pt(5)),part(U,pt(2)-pt(3)));
- return{D,F:mul(T,mul(R,V)),M:mul(T,mul([[D[0],0,0],[0,D[1],0],[0,0,D[2]]],R))}}
+ return{D,M:mul(T,mul([[D[0],0,0],[0,D[1],0],[0,0,D[2]]],R))}}
 const NAME=[['V','Σ','Uᵀ','U','Σ','Vᵀ'],['V','Σ⁺','Uᵀ','U','Σ','Vᵀ']],CS=['#c8560f','#23805a','#8238b3'],B=.7;
 const P=[];for(let i=0;i<5;i++)for(let j=0;j<5;j++)for(let k=0;k<5;k++)P.push([i,j,k].map(v=>(v/2-1)*B));
 const EDGE=[];for(let a=0;a<8;a++)for(const b of[1,2,4])if(!(a&b))EDGE.push([a,a|b].map(n=>[1,2,4].map(q=>n&q?B:-B)));
 function paint(k){
- const c=$('c'+k),g=c.getContext('2d'),d=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight,z=Math.min(W/4.9,H/4.4),{D,F,M}=at(k);if(!W)return;
+ const c=$('c'+k),g=c.getContext('2d'),d=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight,z=Math.min(W/4.9,H/4.4),{D,M}=at(k);if(!W)return;
  const w=Math.round(W*d),h=Math.round(H*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);g.lineCap=g.lineJoin='round';
  const pr=([x,y,t])=>{const X=x*Math.cos(az)-y*Math.sin(az),Y=x*Math.sin(az)+y*Math.cos(az);return[W/2+X*z,H/2-(t*Math.cos(el)+Y*Math.sin(el))*z,t*Math.sin(el)-Y*Math.cos(el)]};
  const line=(a,b,col,w,dash=[])=>{const p=pr(a),q=pr(b);g.setLineDash(dash);g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke();g.setLineDash([])};
  const text=(t,x,y,col,f)=>{g.font=`italic 700 ${f}px "Times New Roman",serif`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=5;g.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--soft');g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y)};
  [0,1,2].forEach(i=>{const e=[0,0,0];e[i]=2;line(e.map(v=>-v),e,'#a3adba',1.4);const p=pr(e);text('xyz'[i],p[0]+9,p[1]-5,'#5a6472',15)});
- [0,1,2].forEach(i=>{const v=V.map(r=>r[i]*2.4);line(v.map(x=>-x),v,CS[i]+'66',1.6,[5,5])}); // v축
- EDGE.forEach(([a,b])=>line(a,b,'rgba(90,100,114,.5)',1.1,[3,4])); // 처음 정육면체
+ const ghost=pt(5);if(ghost)EDGE.forEach(([a,b])=>line(a,b,`rgba(90,100,114,${.6*ghost})`,1.2,[3,4])); // 마지막에만 처음 정육면체를 겹쳐 비교
  EDGE.forEach(([a,b])=>line(mv(M,a),mv(M,b),'#2f6cad',1.6));
  P.map(p=>[pr(mv(M,p)),p[2]]).sort((a,b)=>a[0][2]-b[0][2]).forEach(([p,t])=>{g.beginPath();g.arc(p[0],p[1],2.7,0,7);g.fillStyle=`hsl(210,70%,${58+t/B*26}%)`;g.fill();g.strokeStyle='rgba(30,90,160,.5)';g.lineWidth=.8;g.stroke()});
- const rings=[],o=pr([0,0,0]),w1=s>2&&s<=3?'u':'v';[0,1,2].forEach(i=>{const f=F.map(r=>r[i]),n='₁₂₃'[i];
-  // 배율: 처음 길이 1이던 곳이 지금 어디까지 갔는지. 늘 화살표 방향
-  const e=mv(M,V.map(r=>r[i])),z1=pr(e);if(s>1){line([0,0,0],e,CS[i],2);rings.push([z1,CS[i]])}
-  const p=pr(f),t=Math.atan2(p[1]-o[1],p[0]-o[0]),L=Math.hypot(p[0]-o[0],p[1]-o[1]),r=Math.min(14,L);
+ // 화살표는 v₁,v₂,v₃가 점과 함께 옮겨 간 곳(M의 v). 돌기만 하지 않고 σ배로 늘어난다
+ const E=mul(M,V),o=pr([0,0,0]),name=n=>s<=1?'v'+n:s===3?'σ'+n+'u'+n:s<=4||(k&&s<5)?'σ'+n:k?'v'+n:s<6?'σ'+n+'²':'σ'+n+'²v'+n;[0,1,2].forEach(i=>{const p=pr(E.map(r=>r[i])),t=Math.atan2(p[1]-o[1],p[0]-o[0]),L=Math.hypot(p[0]-o[0],p[1]-o[1]),r=Math.min(14,L);
   g.strokeStyle=g.fillStyle=CS[i];g.lineWidth=5;if(L>r){g.beginPath();g.moveTo(o[0],o[1]);g.lineTo(p[0]-.7*r*Math.cos(t),p[1]-.7*r*Math.sin(t));g.stroke()}
-  g.beginPath();[0,2.55,-2.55].forEach(q=>g.lineTo(p[0]+(q?r*Math.cos(t+q):0),p[1]+(q?r*Math.sin(t+q):0)));g.fill();text(w1+n,p[0]+16*Math.cos(t)-10*Math.sin(t),p[1]+15*Math.sin(t)+10*Math.cos(t),CS[i],20)});
- rings.forEach(([p,c])=>{g.beginPath();g.arc(p[0],p[1],6,0,7);g.fillStyle='#fff';g.fill();g.strokeStyle=c;g.lineWidth=3;g.stroke()});
- const N=v=>(Math.abs(v)<.005?0:v).toFixed(2).replace('-','−'),w2=s>2&&s<=3?'u':'v';$('m'+k).innerHTML=F.map(r=>r.map((v,i)=>`<span class="v${i+1}">${N(v)}</span>`).join('')).join('');
- $('b'+k).textContent='지금 화살표 방향'+(s<=0||s>=6?' = V':s===3?' = U':(s>=1&&s<=2)||(s>=4&&s<=5)?' = I':'');
- $('k'+k).innerHTML=D.map((v,i)=>`<span class="v${i+1}">${w2+'₁₂₃'[i]} ${N(v)}배</span>`).join('')}
-const INFO=[['시작','서로 수직인 v₁, v₂, v₃와 정육면체'],['1. Vᵀ : 돌린다','v₁, v₂, v₃가 점과 함께 x, y, z축 위로 간다'],['2. Σ : x, y, z축 방향으로 신축한다','1.5배, 1.2배, 0.6배'],['3. U : 다시 돌린다','축에 있던 벡터가 u₁, u₂, u₃ 방향으로 간다. 여기까지가 A다'],['4. Uᵀ : 돌린 것을 되돌린다','UᵀU = I라서 3번이 지워진다'],['5. 여기서 갈라진다','AᵀA는 σ배 한 번 더, A⁺A는 1/σ배로 되돌린다'],['6. V : 1번을 되돌린다','v₁, v₂, v₃가 처음 방향으로 온다. AᵀA는 v 방향 σ²배, A⁺A는 I']];
+  g.beginPath();[0,2.55,-2.55].forEach(q=>g.lineTo(p[0]+(q?r*Math.cos(t+q):0),p[1]+(q?r*Math.sin(t+q):0)));g.fill();text(name('₁₂₃'[i]),Math.max(24,Math.min(W-24,p[0]+20*Math.cos(t))),p[1]+18*Math.sin(t),CS[i],20)});
+ const N=v=>(Math.abs(v)<.005?0:v).toFixed(2).replace('-','−');$('m'+k).innerHTML=E.map(r=>r.map((v,i)=>`<span class="v${i+1}">${N(v)}</span>`).join('')).join('');
+ $('b'+k).textContent='지금 화살표'+({0:' = V',1:' = I',2:' = Σ',3:' = UΣ',4:' = Σ',5:k?' = I':' = Σ²',6:k?' = V':' = VΣ²'}[s]||'');
+ $('k'+k).innerHTML='길이 '+D.map((v,i)=>`<span class="v${i+1}">${N(v)}</span>`).join('')}
+const INFO=[['시작','서로 수직인 v₁, v₂, v₃와 정육면체'],['1. Vᵀ : 돌린다','v₁, v₂, v₃가 점과 함께 x, y, z축 위로 간다'],['2. Σ : x, y, z축 방향으로 신축한다','화살표 길이가 σ₁ = 1.5, σ₂ = 1.2, σ₃ = 0.6이 된다'],['3. U : 다시 돌린다','σ₁, σ₂, σ₃가 u₁, u₂, u₃ 방향으로 간다. 여기까지가 A다'],['4. Uᵀ : 돌린 것을 되돌린다','UᵀU = I라서 3번이 지워진다'],['5. 여기서 갈라진다','AᵀA는 σ배 한 번 더, A⁺A는 1/σ배로 되돌린다'],['6. V : 1번을 되돌린다','v₁, v₂, v₃가 처음 방향으로 온다. AᵀA는 v 방향 σ²배, A⁺A는 I']];
 let shown=-1;
 function draw(){paint(0);paint(1);const n=Math.min(6,Math.ceil(s-1e-9));$('s').value=s;$('s').style.setProperty('--p',s/6*100+'%');if(n===shown)return;shown=n;
  $('info').innerHTML=`<b>${INFO[n][0]}</b>${INFO[n][1]}`;
