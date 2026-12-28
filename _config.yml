@@ -211,12 +211,16 @@ defaults:
       license: true
       aside:
         toc: true
-      show_edit_on_github: false
+      show_edit_on_github: true
       show_subscribe: true
       pageview: true
   # keep the editor out of sitemap.xml
   - scope:
       path: edit.html
+    values:
+      sitemap: false
+  - scope:
+      path: admin.html
     values:
       sitemap: false
 
