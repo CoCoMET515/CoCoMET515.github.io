@@ -1,9 +1,8 @@
 /* 책상의 밤 불빛과 3D 보기. 블로그 홈(index.html)과 편집 화면(edit.html)이 함께 씀. 고치면 두 곳의 ?v= 숫자를 올릴 것 */
-/* 밤: 스탠드 빛이 책상 가운데에서 넓게 번지고, 칠판 아래쪽과 책상 앞면에도 조금 닿음. 휴대폰에서 빛이 좁은 타원으로 잘리지 않게 가장 작은 너비를 정해 둠 */
-[data-lamp=night] .wood{background:linear-gradient(rgba(10,4,0,.5),transparent 60px),radial-gradient(max(60vw,360px) 85% at 50% 40%,rgba(255,226,178,.16),rgba(255,220,170,.06) 45%,transparent),radial-gradient(max(80vw,400px) 125% at 50% 40%,rgba(22,11,4,.3),rgba(20,10,4,.44) 30%,rgba(18,9,3,.67) 62%,rgba(15,7,3,.83)),var(--desk) var(--wood) 50% 0/900px auto;background-blend-mode:normal,normal,normal,multiply}
-[data-lamp=night] #board{background:radial-gradient(max(60vw,340px) 75% at 50% 108%,rgba(255,228,184,.11),transparent),radial-gradient(60% 90% at 70% 40%,rgba(255,255,255,.07),transparent),linear-gradient(170deg,var(--board),var(--board2))}
-[data-page=home][data-lamp=night] .footer{border-color:rgba(255,226,178,.3);background:radial-gradient(max(60vw,360px) 90% at 50% 0,rgba(255,220,170,.07),transparent),linear-gradient(rgba(18,8,2,.7),rgba(13,5,1,.87)),var(--desk) var(--wood) 50% 0/900px auto;background-blend-mode:normal,normal,multiply}
-[data-lamp=night] .slot .book{filter:brightness(.86) sepia(.06)}
+/* 밤: 책상 가운데만 비추는 노란 스탠드 빛. 3D에서는 나무판이 화면보다 넓고(130%) 앞쪽이 커 보여서, 평면에서는 빛의 너비를 38% 대신 54%로 두어야 같은 넓이로 보임 */
+[data-lamp=night] .wood{background:radial-gradient(var(--beam,54%) 78% at 50% 44%,rgba(255,196,96,.4),rgba(120,60,12,.25) 45%,rgba(14,6,2,.8) 100%),var(--desk) var(--wood) 50% 0/900px auto;background-blend-mode:normal,multiply}
+[data-page=home][data-lamp=night] .footer{border-color:rgba(255,220,160,.25);background:linear-gradient(rgba(18,7,1,.78),rgba(12,4,0,.88)),var(--desk) var(--wood) 50% 0/900px auto;background-blend-mode:normal,multiply}
+[data-lamp=night] .slot .book{filter:brightness(.86) sepia(.12)}
 /* 3D 켜고 끄기: 칠판에 분필로 그린 네모 */
 #board #depth{display:inline-flex;align-items:center;gap:9px;min-height:44px;margin:6px 0 0;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:17px;text-decoration:none;cursor:pointer}
 #depth svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#depth .on{stroke:#ffd86b;stroke-width:3}
@@ -14,7 +13,7 @@
 /* 3D: 칠판 아래에서 앞으로 뻗어 나온 판(#plane)을 원근으로 봄. 기울기 --t는 desk.js가 정하고, 1400px과 -180px은 desk.js의 EYE, UP과 같은 값 */
 [data-depth=deep] :is(#desk,#spreads){perspective:1400px;perspective-origin:50% -180px}
 [data-depth=deep] #plane{transform:rotateX(var(--t,0deg));transform-origin:50% 0;transform-style:preserve-3d}
-[data-depth=deep] .wood{left:-15%;width:130%}
+[data-depth=deep] .wood{--beam:38%;left:-15%;width:130%}
 [data-depth=deep] :is(#books,.bk){transform-style:preserve-3d}
 [data-depth=deep] .slot{--d:14px;transform:translateZ(1px) rotate(var(--r));transform-style:preserve-3d}
 [data-depth=deep] #addcat{transform:translateZ(1px)}
@@ -27,6 +26,6 @@
 [data-depth=deep] .bk .sp{top:0;left:0;width:var(--d);height:100%;transform:rotateY(-90deg);transform-origin:0 0;background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),var(--c)}
 @media(hover:hover){[data-depth=deep] .slot:hover .bk{transform:translateZ(34px) rotateX(-9deg)}[data-depth=deep] .slot:hover .sd{opacity:.55;box-shadow:16px 14px 26px 12px rgba(35,14,0,.5)}}
 [data-depth=deep] .bk:has(:focus-visible){transform:translateZ(34px)}
-[data-depth=deep][data-lamp=night] .bk i{filter:brightness(.74) sepia(.1)}
+[data-depth=deep][data-lamp=night] .bk i{filter:brightness(.86) sepia(.12)}[data-depth=deep][data-lamp=night] .bk .pf{filter:brightness(.72) sepia(.25)}
 @media(max-width:600px){[data-depth=deep] .slot{--d:12px}}
 @media(prefers-reduced-motion:reduce){[data-depth] :is(.bk,.sd){transition:none}}
