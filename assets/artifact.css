@@ -18,13 +18,14 @@
 .artifact__stage iframe{display:block;width:calc(100% / var(--z,1));height:calc(100% / var(--z,1));max-width:none;transform:scale(var(--z,1));transform-origin:0 0}
 :is(.article__content,.blk) .artifact .artifact__code{position:absolute;top:0;right:0;bottom:0;left:0;margin:0;padding:14px;overflow:auto;background:#1e1e1e;color:#e6e6e6;font:13px/1.6 Consolas,Menlo,monospace;white-space:pre;tab-size:2}
 :is(.article__content,.blk) .artifact .artifact__code[hidden]{display:none}
-/* 밤: 종이와 같은 색 */
+/* 밤: 백열등에 비친 종이와 회색 종이(색 계산은 _includes/head/custom.html) */
 .artifact{background:var(--paper)}
 [data-lamp=night] .artifact{border-color:var(--rule)}
-[data-lamp=night] .artifact__bar{border-color:var(--rule);background:#e6dfd0}
-[data-lamp=night] .artifact__bar button,[data-lamp=night] .artifact__tabs,[data-lamp=night] .artifact__zoom{background:#d9d0be}
+[data-lamp=night] .artifact__bar{border-color:var(--rule);background:#dacaa9}
+[data-lamp=night] .artifact__bar button,[data-lamp=night] .artifact__tabs,[data-lamp=night] .artifact__zoom{background:#cabd9f}
 [data-lamp=night] .artifact__tabs button{background:none}[data-lamp=night] .artifact__tabs button[aria-pressed=true]{background:var(--paper)}
-[data-lamp=night] .artifact__bar button:hover{background:#cdc3af}
+[data-lamp=night] .artifact__bar button:hover{background:#bcb096}
+[data-lamp=night] :is(.article__content,.blk) .artifact .artifact__code{background:#1c1a15;color:#e4d0a9}
 [data-lamp=night] .artifact:not([data-synced]) iframe{mix-blend-mode:multiply}
 .artifact--full{position:fixed;top:0;right:0;bottom:0;left:0;z-index:99999;margin:0;border:0;border-radius:0}
 .artifact:fullscreen{margin:0;border:0;border-radius:0}
