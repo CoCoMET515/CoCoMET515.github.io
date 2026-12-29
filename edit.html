@@ -242,7 +242,7 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents))>div{display:flex;jus
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.2.4/purify.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="/assets/chalk.js?v=1"></script>
-<script src="/assets/artifact.js?v=1"></script>
+<script src="/assets/artifact.js?v=2"></script>
 <script>
 const pageOf=d=>[...d.querySelectorAll('style')].map(x=>x.textContent).join('')+d.body.innerHTML.trim(),MINE=pageOf(document); /* 화면이 바뀌기 전의 이 페이지. 새 버전 확인에 씀 */
 const REPO='CoCoMET515/CoCoMET515.github.io',BRANCH='master',NAV='_data/navigation.yml';
@@ -607,13 +607,15 @@ $('pengo').onclick=async()=>{if(!gem)return penKey(true);if(!strokes.length)retu
  $('pengo').disabled=false};
 function insertBlock(text,after){const n=blocks.indexOf(after),at=n<0?blocks.length:n+1,b={s:text};
  $('view').children[at].before(shown(b));blocks.splice(at,0,b);sync();return b}
+/* 높이와 밤 색을 맞추는 코드를 넣음 */
+function withFrame(t){if(t.includes('/assets/demo-frame.js'))return t;const i=t.toLowerCase().lastIndexOf('</body>'),n=i<0?t.length:i;return t.slice(0,n)+'<script src="/assets/demo-frame.js"><\/script>\n'+t.slice(n)}
 function addArtifacts(files,after){if(busy)return say('앞 작업이 끝난 뒤 다시 끌어다 놓으세요.');
  run(async()=>{const post=cur;
  if(files.some(f=>!/\.html?$/i.test(f.name)))return say('.html 파일만 넣을 수 있어요. 아티팩트를 HTML로 내려받아 주세요.');
  if(files.some(f=>f.size>5e6))return say('파일이 너무 커요. 5MB 이하만 넣을 수 있어요.');
  for(const f of files){say(`'${f.name}' 올리는 중…`,true);
   const name=f.name.replace(/\.html?$/i,''),slug=name.replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40).toLowerCase()||'artifact';
-  const path=`demos/${slug}-${Date.now().toString(36)}.html`;await write(path,await f.text());
+  const path=`demos/${slug}-${Date.now().toString(36)}.html`;await write(path,withFrame(await f.text()));
   if(cur!==post||$('ed').hidden)throw Error('글이 닫혀서 본문에는 넣지 못했어요. 글을 열고 다시 끌어다 놓으세요.');
   fresh.set('/'+path,Date.now());
   const html=`<iframe src="/${path}" title="${name.replace(/["<>&$`]/g,'')}" sandbox="allow-scripts allow-forms allow-modals allow-popups" width="100%" height="650" style="border:0"></iframe>`;

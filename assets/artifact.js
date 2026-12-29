@@ -64,7 +64,7 @@ function makeArtifact(frame) {
   }).catch(function () { pre.textContent = '코드를 불러오지 못했어요.'; });
   makeArtifact.all.push({ box: box, frame: frame, label: label, sync: sync,
     escape: function () { if (box.classList.contains('artifact--full')) cover(false); },
-    size: function (h) { var first = !tall; tall = Math.min(h, 20000); fit(); if (first) box.setAttribute('data-synced', ''); sync(); } });
+    size: function (h, night) { tall = Math.min(h, 20000); fit(); if (night) box.setAttribute('data-synced', ''); sync(); } });
   return box;
 }
 makeArtifact.all = [];
@@ -73,7 +73,7 @@ makeArtifact.all = [];
   function each(fn) { makeArtifact.all = makeArtifact.all.filter(function (a) { return a.box.isConnected; }); makeArtifact.all.forEach(fn); }
   addEventListener('message', function (e) {
     var d = e.data; if (!d || d.type !== 'demo-size' || !(d.height > 0)) return;
-    each(function (a) { if (a.frame.contentWindow === e.source) a.size(d.height); });
+    each(function (a) { if (a.frame.contentWindow === e.source) a.size(d.height, d.night !== false); });
   });
   new MutationObserver(function () { each(function (a) { a.sync(); }); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lamp'] });
   document.addEventListener('fullscreenchange', function () { each(function (a) { a.label(); }); });

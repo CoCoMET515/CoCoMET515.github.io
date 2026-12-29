@@ -1,17 +1,35 @@
 /* 시뮬레이터(demos/*.html) 안에서 도는 코드. 글 속에 들어 있을 때만 일함.
-   바깥 틀(assets/artifact.js)에 내용 길이를 알리고, 낮·밤과 종이색을 받아 맞춤 */
+   바깥 틀(assets/artifact.js)에 내용 길이를 알리고, 낮·밤과 종이색을 받아 맞춤.
+   편집 화면(edit.html)에서 올리는 파일에는 이 코드가 저절로 들어감.
+   밤 색은 html에 data-fit이 있는 것(색 이름이 아래와 같은 것)만 안에서 바꾸고, 나머지는 바깥 틀이 종이색을 덧입힘 */
 (function () {
   if (parent === self) return;
-  var root = document.documentElement, s = document.createElement('style');
+  var root = document.documentElement, night = root.hasAttribute('data-fit'), s = document.createElement('style');
   s.textContent = '[data-lamp=night]{--bg:#f3e6cb;--fg:#2a1d14;--mu:#5c4937;--rule:#d5c29e;--soft:#ecdcbb;--c1:#285d96;--c2:#a0430a;--pu:#6d2e97;--ok:#1b6547}' +
     '[data-lamp=night] :is(canvas,svg){mix-blend-mode:multiply}[data-lamp=night] .view #c{background:#faf5ea}[data-lamp=night] .seg button:not([aria-pressed=true]):hover,[data-lamp=night] .btn:not(.play):hover{background:#e0cea9}[data-lamp=night] .eq>div.on{background:#ccd3cb}';
-  document.head.append(s);
+  if (night) document.head.append(s);
   addEventListener('message', function (e) {
     var d = e.data; if (e.source !== parent || !d || d.type !== 'demo-lamp') return;
     root.setAttribute('data-lamp', d.lamp === 'night' ? 'night' : 'day');
-    root.style.setProperty('--bg', String(d.paper)); /* 바탕은 늘 글 종이와 같은 색 */
+    if (night) root.style.setProperty('--bg', String(d.paper)); /* 바탕은 늘 글 종이와 같은 색 */
   });
-  function tell() { parent.postMessage({ type: 'demo-size', height: document.body.getBoundingClientRect().height }, '*'); }
-  addEventListener('load', tell);
+  function tall() {
+    var b = document.body, bottom = b.getBoundingClientRect().bottom + scrollY + (parseFloat(getComputedStyle(b).marginBottom) || 0), page = root.getBoundingClientRect().height;
+    if (Math.abs(page - innerHeight) > 1) bottom = Math.max(bottom, page);
+    if (root.scrollHeight > innerHeight + 1) bottom = Math.max(bottom, root.scrollHeight);
+    return bottom;
+  }
+  /* 화면 높이(100vh)를 따라 커지는 시뮬레이터는 틀을 키우면 끝없이 자람. 그런 것은 처음 높이로 되돌리고 그만둠.
+     화면에 고정된 그림뿐이라 내용 길이가 거의 없는 것도 처음 높이를 씀 */
+  var base = innerHeight, last = null, chase = 0, stop = false;
+  function tell() {
+    if (stop) return;
+    var h = tall(), v = innerHeight, w = innerWidth;
+    if (last && last.w === w && v > last.v + 1) chase = h - last.h > (v - last.v) * .95 ? chase + 1 : 0;
+    last = { h: h, v: v, w: w };
+    if (chase > 1) { stop = true; h = base; }
+    parent.postMessage({ type: 'demo-size', height: h < 200 ? base : h, night: night }, '*');
+  }
+  addEventListener('load', tell); addEventListener('resize', tell);
   new ResizeObserver(tell).observe(document.body);
 })();
