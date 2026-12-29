@@ -5,10 +5,10 @@ const root=document.documentElement,EYE=1400,UP=-180,deep=()=>root.dataset.depth
 let saved;try{saved=localStorage.getItem('blog-depth')}catch(e){}
 root.dataset.depth=saved==='deep'?'deep':'flat';
 
-/* 밤 불빛. 갓 없는 둥근 전구가 책상 가운데에서 높이 h에 있음. 사방으로 고르게 비추므로 빛의 양은, 바로 아래를 1로 보고
+/* 밤 불빛. 갓 없는 둥근 전구가 책상 가운데에서 칠판 쪽으로 10cm 간 곳, 높이 h(30cm)에 있음. 사방으로 고르게 비추므로 빛의 양은, 바로 아래를 1로 보고
    E = h²·cosβ/d² (d: 전구까지 거리, β: 면에 닿는 각). 책상에서는 1/(1+(r/h)²)^1.5가 됨. 화면 값은 빛의 양의 1/2.2제곱.
-   PEAK: 전구 밝기(3.5W LED가 25cm 위에 있을 때. 전력에 비례, 높이의 제곱에 반비례), ROOM: 방 안의 은은한 빛, BULB: 5400K 빛의 색(플랑크 공식에서 나온 그대로) */
-const PEAK=1.043,ROOM=.065,BULB=[1,.949,.87],AIR=[.75,.95,1],tone=v=>Math.min(1,v)**(1/2.2);
+   PEAK: 전구 밝기(5W LED가 30cm 위에 있을 때. 전력에 비례, 높이의 제곱에 반비례), ROOM: 방 안의 은은한 빛, BULB: 5400K 빛의 색(플랑크 공식에서 나온 그대로) */
+const PEAK=1.035,ROOM=.065,BULB=[1,.949,.87],AIR=[.75,.95,1],tone=v=>Math.min(1,v)**(1/2.2);
 const tint=E=>BULB.map((c,i)=>Math.round(255*tone(PEAK*E*c**2.2+ROOM*AIR[i]))),lit=E=>tone(PEAK*E+ROOM),onDesk=r=>1/(1+r*r)**1.5;
 root.style.setProperty('--pool',[0,.2,.4,.6,.8,1,1.25,1.5,1.8,2.2,2.7,3.3,4].map(r=>`rgb(${tint(onDesk(r))}) ${r*25}%`).join());
 
@@ -33,7 +33,7 @@ window.deskLayout=(D,P,B)=>{
    P.style.height=L+'px';B.style.marginTop=(L-h)*.45+'px';D.style.setProperty('--t',T+'deg');D.style.height=Math.floor(H)+'px'},
   /* 전구 자리와, 책·칠판·분필 받침에 닿는 빛을 정함 */
   light(){
-   const W=D.clientWidth,h=Math.min(267,Math.max(133,W*.15+75)),X=W/2,Y=P.clientHeight*.44;if(!W)return;
+   const W=D.clientWidth,h=Math.min(320,Math.max(160,W*.18+90)),X=W/2,Y=P.clientHeight*.44-h*.333;if(!W)return;
    root.style.setProperty('--h',h+'px');
    for(const b of B.querySelectorAll('.slot')){
     const x=B.offsetLeft+b.offsetLeft,y=B.offsetTop+b.offsetTop,dx=x+b.offsetWidth/2-X,dy=y+b.offsetHeight/2-Y,far=v=>Math.max(-20,Math.min(20,v/h*30)).toFixed(1)+'px';
