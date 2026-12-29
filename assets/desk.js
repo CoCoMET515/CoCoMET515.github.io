@@ -33,7 +33,7 @@ window.deskLayout=(D,P,B)=>{
    P.style.height=L+'px';B.style.marginTop=(L-h)*.45+'px';D.style.setProperty('--t',T+'deg');D.style.height=Math.floor(H)+'px'},
   /* 전구 자리와, 책·칠판·분필 받침에 닿는 빛을 정함 */
   light(){
-   const W=D.clientWidth,h=Math.min(480,Math.max(240,W*.27+135)),X=W/2,Y=P.clientHeight*.44;if(!W)return;
+   const W=D.clientWidth,h=Math.min(320,Math.max(160,W*.18+90)),X=W/2,Y=P.clientHeight*.44;if(!W)return;
    root.style.setProperty('--h',h+'px');
    for(const b of B.querySelectorAll('.slot')){
     const x=B.offsetLeft+b.offsetLeft,y=B.offsetTop+b.offsetTop,dx=x+b.offsetWidth/2-X,dy=y+b.offsetHeight/2-Y,far=v=>Math.max(-20,Math.min(20,v/h*30)).toFixed(1)+'px';
