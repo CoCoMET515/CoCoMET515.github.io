@@ -13,7 +13,8 @@ window.deskLayout=(D,P,B)=>{
  return{
   /* 책상 높이: 책이 다 놓이고, 편 책이 들어가고, 화면 아래까지 빈틈이 없을 만큼. foot은 바닥글 높이.
      clientHeight는 휴대폰 주소창이 접혀도 그대로라 스크롤할 때 책상이 흔들리지 않음 */
-  size(foot){
+  size(foot){this.fit(foot);this.light()},
+  fit(foot){
    P.style.height=D.style.height=B.style.marginTop=B.style.maxWidth='';
    const on=deep(),near=innerWidth>600?.27:.18;
    if(on)B.style.maxWidth=Math.min(1212,D.clientWidth*(1-near))+'px'; /* 앞쪽은 1/(1-near)배까지 커 보이므로 그만큼 좁게 놓음 */
@@ -22,6 +23,12 @@ window.deskLayout=(D,P,B)=>{
    let L=h;const tilt=()=>{T=Math.min(48,Math.asin(Math.min(1,near*EYE/L))*180/Math.PI);return project(0,L)[1]};
    let H=tilt();while(H<want&&L<4000){L+=6;H=tilt();if(H>want)H=want}
    P.style.height=L+'px';B.style.marginTop=(L-h)*.45+'px';D.style.setProperty('--t',T+'deg');D.style.height=Math.floor(H)+'px'},
+  /* 밤 불빛(desk.css): 책마다 스탠드(판의 가운데, 위에서 44%)까지의 자리와 밝기, 스탠드 반대쪽으로 지는 그림자를 정함 */
+  light(){
+   const h=Math.min(270,Math.max(122,innerWidth*.16+60)),X=D.clientWidth/2,Y=P.clientHeight*.44;
+   for(const b of B.querySelectorAll('.slot')){
+    const x=B.offsetLeft+b.offsetLeft,y=B.offsetTop+b.offsetTop,w=b.offsetWidth,k=b.offsetHeight,dx=x+w/2-X,dy=y+k/2-Y,r=(dx*dx+dy*dy)/h/h,far=v=>Math.max(-20,Math.min(20,v/h*24)).toFixed(1)+'px';
+    for(const[n,v]of[['--lx',X-x+'px'],['--ly',Y-y+'px'],['--sx',far(dx)],['--sy',far(dy+h*.2)],['--lit',(1/(1+r)**(2/2.2)).toFixed(2)]])b.style.setProperty(n,v)}},
   /* 편 책(s)의 자리를 정함. max는 한쪽 페이지의 가장 큰 너비. 돌려주는 값은 [책상 위 책(b) 표지에 딱 겹치는 모양, 다 펴진 모양] */
   place(b,s,max){
    const W=D.clientWidth,H=D.clientHeight,phone=innerWidth<=600,m=phone?10:16,w=Math.min(max,Math.floor((W-m*2)/2)),h=w*4.15/3,bw=b.offsetWidth,bh=b.offsetHeight,r=b.style.getPropertyValue('--r'),
