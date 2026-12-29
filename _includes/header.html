@@ -6,7 +6,7 @@
   <header class="header" {%- if include.background -%} style="background: {{ include.background }};" {%- endif -%}>
 {%- endif -%}
     <div class="main">
-      <button type="button" id="contents-open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>목차</span></button>
+      <button type="button" id="contents-open" aria-haspopup="dialog" aria-label="목차" title="목차"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <div class="header__title">
         <div class="header__brand">
           {%- include svg/logo.svg -%}
@@ -42,8 +42,8 @@
       </nav>
       {%- endif -%}
       <div class="tools">
-        <button type="button" class="js-search-toggle" aria-label="글 찾기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg><span>찾기</span></button>
-        <button type="button" id="lamp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21h10M11 21v-6L6 9l5-5"/><path class="glow" d="m10 3 9 6-7 4z"/></svg><span class="night">밤</span><span class="day">낮</span></button>
+        <button type="button" class="js-search-toggle" aria-label="글 찾기" title="글 찾기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg></button>
+        <button type="button" id="lamp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21h10M11 21v-6L6 9l5-5"/><path class="glow" d="m10 3 9 6-7 4z"/></svg></button>
         <div class="woods" role="group" aria-label="나무 색"><button type="button" value="oak" aria-label="오크"><i style="background:#dba468"></i></button><button type="button" value="walnut" aria-label="월넛"><i style="background:#8d5733"></i></button><button type="button" value="ebony" aria-label="흑단"><i style="background:#45332b"></i></button></div>
       </div>
     </div>

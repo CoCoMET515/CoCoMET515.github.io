@@ -42,19 +42,18 @@
 .tools button:focus-visible{outline:3px solid #ffcf6b}
 .tools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 [data-lamp=night] .tools .glow{fill:#ffd676;stroke:#ffd676}
-.tools .day,[data-lamp=night] .tools .night{display:none}[data-lamp=night] .tools .day{display:inline}
 .woods{display:flex}.tools .woods button{min-width:34px;padding:0}
 .woods i{box-sizing:border-box;width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,240,215,.55)}
 .woods [aria-pressed=true] i{box-shadow:0 0 0 2px var(--bar),0 0 0 4px #ffd37a}
 #contents-open{display:inline-flex;flex:none;align-items:center;justify-content:center;gap:8px;height:44px;margin:0 16px 0 -10px;padding:0 12px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;font-size:16px;font-weight:700;white-space:nowrap;cursor:pointer}
 #contents-open:hover{background:rgba(255,235,205,.15)}#contents-open:focus-visible{outline:3px solid #ffcf6b}#contents-open[hidden]{display:none}
 #contents-open svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-@media(max-width:600px){#contents-open{margin:0 2px 0 -10px;padding:0 9px}#contents-open span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(max-width:600px){#contents-open{margin:0 2px 0 -10px;padding:0 9px}}
 .footer{box-shadow:0 -4px 12px var(--sh)}
 :root .footer a{color:var(--cream) !important}:root .footer a:hover{color:#ffd37a !important}
 .footer__nav{display:none;margin-bottom:10px;text-align:center}.footer__nav a{display:inline-block;padding:8px 14px}
 @media(max-width:700px){.navigation{display:none}.footer__nav{display:block}}
-@media(max-width:600px){.header .main,.has-aside .header .main{padding:0 6px 0 12px}.header__brand>svg{width:26px;height:26px;margin-right:7px}.header__brand>a{font-size:17px}.tools{margin:0}.tools button span{display:none !important}.tools button{padding:0 8px;min-width:40px}.tools .woods button{min-width:31px}}
+@media(max-width:600px){.header .main,.has-aside .header .main{padding:0 6px 0 12px}.header__brand>svg{width:26px;height:26px;margin-right:7px}.header__brand>a{font-size:17px}.tools{margin:0}.tools button{padding:0 8px;min-width:40px}.tools .woods button{min-width:31px}}
 /* 글·Archive·About: 책상 위 종이 */
 [data-page=post] .page__content>.main{max-width:1072px;padding:0 20px}
 [data-page=post] .col-main{box-sizing:border-box;margin:40px 0 64px;padding:32px clamp(18px,5vw,60px) 40px;background:var(--paper);box-shadow:0 1px 0 #d8c9ad,3px 4px 0 -1px #efe4cd,4px 5px 0 -1px #cdbd9f,8px 14px 26px var(--sh)}
@@ -89,7 +88,7 @@ document.addEventListener('DOMContentLoaded',function(){
   function save(k,v){try{localStorage.setItem(k,v)}catch(e){}}
   function mark(){
     var n=r.getAttribute('data-lamp')==='night';
-    if(lamp)lamp.setAttribute('aria-label',n?'낮으로 바꾸기':'밤으로 바꾸기');
+    if(lamp){lamp.title=n?'낮으로 바꾸기':'밤으로 바꾸기';lamp.setAttribute('aria-label',lamp.title)}
     woods.forEach(function(b){b.setAttribute('aria-pressed',b.value===r.getAttribute('data-skin'))});
   }
   if(lamp)lamp.onclick=function(){var v=r.getAttribute('data-lamp')==='night'?'day':'night';r.setAttribute('data-lamp',v);save('blog-lamp',v);mark()};
