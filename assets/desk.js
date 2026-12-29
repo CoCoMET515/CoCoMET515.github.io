@@ -5,13 +5,12 @@ const root=document.documentElement,EYE=1400,UP=-180,deep=()=>root.dataset.depth
 let saved;try{saved=localStorage.getItem('blog-depth')}catch(e){}
 root.dataset.depth=saved==='deep'?'deep':'flat';
 
-/* 밤 불빛. 아래를 보는 전구가 책상 가운데에서 높이 h에 있음. 빛의 양은 바로 아래를 1로 보고
-   E = h²·cosα·cosβ/d² (d: 전구까지 거리, α: 전구가 보는 방향과의 각, β: 면에 닿는 각). 책상에서는 1/(1+(r/h)²)²가 됨.
-   화면 값은 빛의 양의 1/2.2제곱. PEAK: 전구 밝기, ROOM: 방 안의 은은한 빛 */
-const PEAK=.46,ROOM=.065,BULB=[1,.92,.75],AIR=[.75,.95,1],tone=v=>Math.min(1,v)**(1/2.2);
-const tint=E=>BULB.map((c,i)=>Math.round(255*tone(PEAK*E*c**2.2+ROOM*AIR[i]))),lit=E=>tone(PEAK*E+ROOM),onDesk=r=>1/(1+r*r)**2;
-{const R=[0,.2,.4,.6,.8,1,1.25,1.5,1.8,2.2,2.7,3.3,4],list=f=>R.map(r=>f(onDesk(r))+' '+r*25+'%').join();
- root.style.setProperty('--pool',list(E=>`rgb(${tint(E)})`));root.style.setProperty('--dim',list(E=>`rgba(12,6,3,${(1-lit(E)).toFixed(3)})`))}
+/* 밤 불빛. 갓 없는 백열전구가 책상 가운데에서 높이 h에 있음. 사방으로 고르게 비추므로 빛의 양은, 바로 아래를 1로 보고
+   E = h²·cosβ/d² (d: 전구까지 거리, β: 면에 닿는 각). 책상에서는 1/(1+(r/h)²)^1.5가 됨. 화면 값은 빛의 양의 1/2.2제곱.
+   PEAK: 전구 밝기, ROOM: 방 안의 은은한 빛, BULB: 필라멘트 2700K의 빛을 눈이 3500K쯤에 적응해서 본 색 */
+const PEAK=.46,ROOM=.065,BULB=[1,.87,.65],AIR=[.75,.95,1],tone=v=>Math.min(1,v)**(1/2.2);
+const tint=E=>BULB.map((c,i)=>Math.round(255*tone(PEAK*E*c**2.2+ROOM*AIR[i]))),lit=E=>tone(PEAK*E+ROOM),onDesk=r=>1/(1+r*r)**1.5;
+root.style.setProperty('--pool',[0,.2,.4,.6,.8,1,1.25,1.5,1.8,2.2,2.7,3.3,4].map(r=>`rgb(${tint(onDesk(r))}) ${r*25}%`).join());
 
 /* D: 책상(#desk), P: 나무판(#plane), B: 책들(#books) */
 window.deskLayout=(D,P,B)=>{
@@ -42,7 +41,7 @@ window.deskLayout=(D,P,B)=>{
    /* 칠판은 화면과 나란한 면이고 책상은 거기서 T도 기울어 앞으로 나옴. 그래서 3D를 끄면(T=0) 칠판과 책상이 한 평면이 되어 같은 식이 됨.
       py, pz: 칠판 아래 끝을 0으로 본 전구 자리(아래쪽, 앞쪽이 +). (x, y): 칠판 위의 점 */
    const a=deep()?T*Math.PI/180:0,sin=Math.sin(a),cos=Math.cos(a),py=Y*cos-h*sin,pz=Y*sin+h*cos,H=board.clientHeight,
-    onBoard=(x,y)=>{const u=x-X,v=y-py;return h*h*Math.max(0,v*sin+pz*cos)*pz/(u*u+v*v+pz*pz)**2};
+    onBoard=(x,y)=>{const u=x-X,v=y-py;return h*h*pz/(u*u+v*v+pz*pz)**1.5};
    const w=glow.width=96,k=glow.height=Math.max(8,Math.min(160,Math.round(w*H/W))),g=glow.getContext('2d'),m=g.createImageData(w,k);
    for(let j=0,o=0;j<k;j++)for(let i=0;i<w;i++){m.data.set(tint(onBoard((i+.5)/w*W,((j+.5)/k-1)*H)),o);m.data[o+3]=255;o+=4}
    g.putImageData(m,0,0);
