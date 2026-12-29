@@ -1,9 +1,9 @@
 /* 책상의 밤 불빛과 3D 보기. 블로그 홈(index.html)과 편집 화면(edit.html)이 함께 씀. 고치면 두 곳의 ?v= 숫자를 올릴 것 */
 /* 밤: 책상 가운데 위에 켠 스탠드 하나만 비춤. 밝기 계산은 모두 desk.js가 함.
-   --h: 전구 높이, --pool: 나무와 책에 곱하는 빛(거리 0~4h), --lx/--ly: 책에서 본 전구 자리, --sx/--sy: 그림자 방향, --lit: 그 자리의 밝기 */
-[data-lamp=night] .wood{background:radial-gradient(circle calc(var(--h)*4) at 50% calc(44% - var(--h)*.333),var(--pool)),var(--desk) var(--wood) 50% 0/900px auto;background-blend-mode:multiply,multiply}
+   .lm: 나무와 책에 곱하는 빛 그림(desk.js가 그림), --sx/--sy: 그림자 방향, --lit: 그 자리의 밝기 */
+.lm{display:none}[data-lamp=night] .lm{display:block;position:absolute;top:0;left:0;width:100%;height:100%;border-radius:inherit;pointer-events:none;mix-blend-mode:multiply}
+[data-lamp=night] .wood{isolation:isolate;background:var(--desk) var(--wood) 50% 0/900px auto;background-blend-mode:multiply}
 [data-lamp=night] .slot .book{position:relative;isolation:isolate;box-shadow:4px 4px 0 #a5a295,5px 5px 0 #767063,5px 6px 5px rgba(8,3,0,.55),var(--sx,0) var(--sy,8px) 20px rgba(8,3,0,.8)}
-[data-lamp=night] .slot .book::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle calc(var(--h)*4) at var(--lx,50%) var(--ly,50%),var(--pool));mix-blend-mode:multiply}
 /* 칠판에 닿는 빛은 canvas(#glow)에 그려 칠판색에 곱하고, 분필 받침에는 --tray로 곱함 */
 #glow{display:none}
 [data-lamp=night] #board{position:relative;isolation:isolate;background:linear-gradient(170deg,#24483d,#1b382f)}
