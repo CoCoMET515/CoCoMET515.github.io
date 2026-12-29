@@ -1,0 +1,32 @@
+/* 책상의 밤 불빛과 3D 보기. 블로그 홈(index.html)과 편집 화면(edit.html)이 함께 씀. 고치면 두 곳의 ?v= 숫자를 올릴 것 */
+/* 밤: 스탠드 빛이 책상 가운데에서 넓게 번지고, 칠판 아래쪽과 책상 앞면에도 조금 닿음. 휴대폰에서 빛이 좁은 타원으로 잘리지 않게 가장 작은 너비를 정해 둠 */
+[data-lamp=night] .wood{background:linear-gradient(rgba(10,4,0,.5),transparent 60px),radial-gradient(max(60vw,360px) 85% at 50% 40%,rgba(255,226,178,.2),rgba(255,220,170,.09) 45%,transparent),radial-gradient(max(80vw,400px) 125% at 50% 40%,rgba(22,11,4,.16),rgba(20,10,4,.3) 30%,rgba(18,9,3,.56) 62%,rgba(15,7,3,.76)),var(--desk) var(--wood) 50% 0/900px auto;background-blend-mode:normal,normal,normal,multiply}
+[data-lamp=night] #board{background:radial-gradient(max(60vw,340px) 75% at 50% 108%,rgba(255,228,184,.15),transparent),radial-gradient(60% 90% at 70% 40%,rgba(255,255,255,.07),transparent),linear-gradient(170deg,var(--board),var(--board2))}
+[data-page=home][data-lamp=night] .footer{border-color:rgba(255,226,178,.3);background:radial-gradient(max(60vw,360px) 90% at 50% 0,rgba(255,220,170,.1),transparent),linear-gradient(rgba(18,8,2,.62),rgba(13,5,1,.84)),var(--desk) var(--wood) 50% 0/900px auto;background-blend-mode:normal,normal,multiply}
+[data-lamp=night] .slot .book{filter:brightness(.92) sepia(.06)}
+/* 3D 켜고 끄기: 칠판에 분필로 그린 네모 */
+#board #depth{display:inline-flex;align-items:center;gap:9px;min-height:44px;margin:6px 0 0;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:17px;text-decoration:none;cursor:pointer}
+#depth svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#depth .on{stroke:#ffd86b;stroke-width:3}
+#depth[aria-checked=false] .on{display:none}#board #depth:focus-visible{outline:3px solid #ffcf6b;outline-offset:3px}@media(hover:hover){#board #depth:hover{color:#ffe08a}}
+/* 책 상자: 표지(.book), 앞쪽 종이(.pf), 오른쪽 종이(.pr), 책등(.sp), 그림자(.sd). 3D를 끄면 표지만 보임 */
+.slot i{display:none}
+.bk{position:absolute;top:0;right:0;bottom:0;left:0}
+/* 3D: 칠판 아래에서 앞으로 뻗어 나온 판(#plane)을 원근으로 봄. 기울기 --t는 desk.js가 정하고, 1400px과 -180px은 desk.js의 EYE, UP과 같은 값 */
+[data-depth=deep] :is(#desk,#spreads){perspective:1400px;perspective-origin:50% -180px}
+[data-depth=deep] #plane{transform:rotateX(var(--t,0deg));transform-origin:50% 0;transform-style:preserve-3d}
+[data-depth=deep] .wood{left:-15%;width:130%}
+[data-depth=deep] :is(#books,.bk){transform-style:preserve-3d}
+[data-depth=deep] .slot{--d:14px;transform:translateZ(1px) rotate(var(--r));transform-style:preserve-3d}
+[data-depth=deep] #addcat{transform:translateZ(1px)}
+[data-depth=deep] .slot i{display:block;position:absolute}
+[data-depth=deep] .slot .sd{top:4px;right:2px;bottom:0;left:4px;border-radius:6px;background:rgba(35,14,0,.5);box-shadow:6px 4px 11px 3px rgba(35,14,0,.5);transition:.3s}
+[data-depth=deep] .bk{transition:transform .3s cubic-bezier(.2,.8,.3,1)}
+[data-depth=deep] .slot .bk .book{position:absolute;top:0;left:0;border-radius:2px 5px 5px 2px;box-shadow:none;transform:translateZ(var(--d));transition:none}
+[data-depth=deep] .bk .pf{left:0;top:100%;width:100%;height:var(--d);transform:rotateX(90deg);transform-origin:0 0;background:linear-gradient(90deg,var(--c) 5px,transparent 5px),linear-gradient(var(--c) 2px,transparent 2px calc(100% - 2px),var(--c) calc(100% - 2px)),repeating-linear-gradient(#f7eedb 0 2px,#dccfb2 2px 3px)}
+[data-depth=deep] .bk .pr{top:0;left:100%;width:var(--d);height:100%;transform:rotateY(-90deg);transform-origin:0 0;background:linear-gradient(90deg,var(--c) 2px,transparent 2px calc(100% - 2px),var(--c) calc(100% - 2px)),repeating-linear-gradient(90deg,#e9dec5 0 2px,#cbbd9c 2px 3px)}
+[data-depth=deep] .bk .sp{top:0;left:0;width:var(--d);height:100%;transform:rotateY(-90deg);transform-origin:0 0;background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),var(--c)}
+@media(hover:hover){[data-depth=deep] .slot:hover .bk{transform:translateZ(34px) rotateX(-9deg)}[data-depth=deep] .slot:hover .sd{opacity:.55;box-shadow:16px 14px 26px 12px rgba(35,14,0,.5)}}
+[data-depth=deep] .bk:has(:focus-visible){transform:translateZ(34px)}
+[data-depth=deep][data-lamp=night] .bk i{filter:brightness(.8) sepia(.1)}
+@media(max-width:600px){[data-depth=deep] .slot{--d:12px}}
+@media(prefers-reduced-motion:reduce){[data-depth] :is(.bk,.sd){transition:none}}
