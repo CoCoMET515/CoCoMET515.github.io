@@ -5,8 +5,8 @@
 (function () {
   if (parent === self) return;
   var root = document.documentElement, night = root.hasAttribute('data-fit'), s = document.createElement('style');
-  s.textContent = '[data-lamp=night]{--bg:#f3e6cb;--fg:#2a1d14;--mu:#5c4937;--rule:#d5c29e;--soft:#ecdcbb;--c1:#285d96;--c2:#a0430a;--pu:#6d2e97;--ok:#1b6547}' +
-    '[data-lamp=night] :is(canvas,svg){mix-blend-mode:multiply}[data-lamp=night] .view #c{background:#faf5ea}[data-lamp=night] .seg button:not([aria-pressed=true]):hover,[data-lamp=night] .btn:not(.play):hover{background:#e0cea9}[data-lamp=night] .eq>div.on{background:#ccd3cb}';
+  s.textContent = '[data-lamp=night]{--bg:#f1ece0;--fg:#2a1d14;--mu:#5c4937;--rule:#d2cabb;--soft:#e6dfd0;--c1:#285d96;--c2:#a0430a;--pu:#6d2e97;--ok:#1b6547}' +
+    '[data-lamp=night] :is(canvas,svg){mix-blend-mode:multiply}[data-lamp=night] .view #c{background:#f8f5ee}[data-lamp=night] .seg button:not([aria-pressed=true]):hover,[data-lamp=night] .btn:not(.play):hover{background:#d9d0be}[data-lamp=night] .eq>div.on{background:#ccd3cb}';
   if (night) document.head.append(s);
   addEventListener('message', function (e) {
     var d = e.data; if (e.source !== parent || !d || d.type !== 'demo-lamp') return;

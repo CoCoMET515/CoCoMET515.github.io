@@ -21,10 +21,10 @@
 /* 밤: 종이와 같은 색 */
 .artifact{background:var(--paper)}
 [data-lamp=night] .artifact{border-color:var(--rule)}
-[data-lamp=night] .artifact__bar{border-color:var(--rule);background:#ecdcbb}
-[data-lamp=night] .artifact__bar button,[data-lamp=night] .artifact__tabs,[data-lamp=night] .artifact__zoom{background:#e0cea9}
+[data-lamp=night] .artifact__bar{border-color:var(--rule);background:#e6dfd0}
+[data-lamp=night] .artifact__bar button,[data-lamp=night] .artifact__tabs,[data-lamp=night] .artifact__zoom{background:#d9d0be}
 [data-lamp=night] .artifact__tabs button{background:none}[data-lamp=night] .artifact__tabs button[aria-pressed=true]{background:var(--paper)}
-[data-lamp=night] .artifact__bar button:hover{background:#d5c197}
+[data-lamp=night] .artifact__bar button:hover{background:#cdc3af}
 [data-lamp=night] .artifact:not([data-synced]) iframe{mix-blend-mode:multiply}
 .artifact--full{position:fixed;top:0;right:0;bottom:0;left:0;z-index:99999;margin:0;border:0;border-radius:0}
 .artifact:fullscreen{margin:0;border:0;border-radius:0}

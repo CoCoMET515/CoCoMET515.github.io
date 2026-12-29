@@ -12,7 +12,7 @@
 :root{--desk:#dba468;--bar:#5d341e;--cream:#fff3df;--board:#24483d;--board2:#1b382f;--chalk:#f4f1e6;--paper:#fffdf8;--memo:#fff8ea;--ink:#2a1d14;--soft:#6b5747;--rule:#e2d5bf;--red:#a62c1f;--sh:rgba(35,14,0,.45);--wood:url("{{ '/assets/wood_v1.jpg' | relative_url }}")}
 [data-skin=walnut]{--desk:#a06a42;--bar:#422416}
 [data-skin=ebony]{--desk:#655046;--bar:#271b17}
-[data-lamp=night]{--board:#15302a;--board2:#0e211d;--paper:#f3e6cb;--memo:#efdfbf;--rule:#d5c29e;--soft:#604b39;--sh:rgba(0,0,0,.7)}
+[data-lamp=night]{--board:#15302a;--board2:#0e211d;--paper:#f1ece0;--memo:#ece5d5;--rule:#d2cabb;--soft:#5a4e43;--sh:rgba(0,0,0,.7)}
 .page__main{color:var(--ink)}
 .page__main-inner{background:var(--desk) var(--wood) 0 0/900px auto;background-blend-mode:multiply}
 /* 밤: 스탠드 불빛만 남김. background-attachment:fixed는 아이패드에서 첫 화면만 어두워지므로, 화면에 고정된 막(::before)으로 칠함 */
@@ -62,8 +62,8 @@
 /* 태그와 링크 색도 낮·밤을 바꿀 때 배경과 함께 바로 바뀜(테마 기본값은 0.2초 동안 천천히 변함) */
 .page__main :is(.button,a){-webkit-transition:none !important;transition:none !important}
 /* 밤: 태그, 코드 칸, 표 선도 종이색에 맞춤 */
-[data-lamp=night] .page__main .button--secondary:not(.focus){background:#e0cea9;color:var(--ink)}[data-lamp=night] .page__main .button--secondary:not(.focus):hover{background:#d5c197}
-[data-lamp=night] .article__content pre.highlight{background:#ecdcbb !important}[data-lamp=night] .article__content table :is(th,td){border-color:var(--rule)}
+[data-lamp=night] .page__main .button--secondary:not(.focus){background:#d9d0be;color:var(--ink)}[data-lamp=night] .page__main .button--secondary:not(.focus):hover{background:#cdc3af}
+[data-lamp=night] .article__content pre.highlight{background:#e6dfd0 !important}[data-lamp=night] .article__content table :is(th,td){border-color:var(--rule)}
 .article__content h1,.article__content h2,.article__content h3{scroll-margin-top:76px}
 .article__section-navigator{border-top:1px solid var(--rule)}
 .col-main .MJXc-display,.col-main .MathJax_Display{max-width:100%;overflow-x:auto;overflow-y:hidden}
