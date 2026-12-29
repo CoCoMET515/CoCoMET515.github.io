@@ -1,8 +1,3 @@
-/* 홈 칠판의 최근 글과 책 표지의 글씨체. 홈(index.html)과 편집 화면(edit.html)이 함께 씀. 고치면 두 곳의 ?v= 숫자를 올릴 것.
-   최근 글은 손글씨, 책 표지는 통통하고 둥근 베이글팻(굵기가 하나뿐이라 400). 펼친 책 안쪽과 글(포스팅)은 원래 글씨체 */
-/* 칠판의 최근 글 */
+/* 홈 칠판의 최근 글을 손글씨로. 홈(index.html)과 편집 화면(edit.html)이 함께 씀. 고치면 두 곳의 ?v= 숫자를 올릴 것 */
 #board p:not(#cap){font-family:"Nanum Pen Script",cursive;font-size:26px;line-height:1.2}
 #board p:not(#cap) :is(a,button){font-family:inherit;font-size:inherit;line-height:inherit;font-weight:400}
-/* 책 표지 */
-#books .book,.spread .cover.book{font-family:"Bagel Fat One",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:23px;font-weight:400;letter-spacing:.02em}
-@media(max-width:600px){#books .book,.spread .cover.book{font-size:clamp(17px,5.6vw,22px)}}
