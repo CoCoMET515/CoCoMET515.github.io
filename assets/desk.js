@@ -7,8 +7,8 @@ root.dataset.depth=saved==='deep'?'deep':'flat';
 
 /* 밤 불빛. 갓 없는 둥근 전구가 책상 가운데에서 높이 h에 있음. 사방으로 고르게 비추므로 빛의 양은, 바로 아래를 1로 보고
    E = h²·cosβ/d² (d: 전구까지 거리, β: 면에 닿는 각). 책상에서는 1/(1+(r/h)²)^1.5가 됨. 화면 값은 빛의 양의 1/2.2제곱.
-   PEAK: 전구 밝기, ROOM: 방 안의 은은한 빛, BULB: 4000K 빛을 눈이 적응해서 본 색 */
-const PEAK=1.035,ROOM=.065,BULB=[1,.933,.831],AIR=[.75,.95,1],tone=v=>Math.min(1,v)**(1/2.2);
+   PEAK: 전구 밝기, ROOM: 방 안의 은은한 빛, BULB: 5400K 빛의 색(플랑크 공식에서 나온 그대로) */
+const PEAK=1.035,ROOM=.065,BULB=[1,.949,.87],AIR=[.75,.95,1],tone=v=>Math.min(1,v)**(1/2.2);
 const tint=E=>BULB.map((c,i)=>Math.round(255*tone(PEAK*E*c**2.2+ROOM*AIR[i]))),lit=E=>tone(PEAK*E+ROOM),onDesk=r=>1/(1+r*r)**1.5;
 root.style.setProperty('--pool',[0,.2,.4,.6,.8,1,1.25,1.5,1.8,2.2,2.7,3.3,4].map(r=>`rgb(${tint(onDesk(r))}) ${r*25}%`).join());
 
