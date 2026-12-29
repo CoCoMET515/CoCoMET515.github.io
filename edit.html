@@ -27,7 +27,7 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--desk) var(--wood) 0 0/900px auto;background-blend-mode:multiply}
 /* 밤 글 화면의 전구 빛. 값은 블로그(_includes/head/custom.html)와 같음 */
-[data-lamp=night] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle calc(clamp(160px,18vw + 90px,320px)*4) at 50% 46vh,rgba(0,0,0,0) 0%,rgba(0,0,0,0) 15%,rgba(0,0,0,0) 17.5%,rgba(187,140,0,.030) 20%,rgba(187,119,0,.088) 22.5%,rgba(143,68,0,.143) 25%,rgba(97,46,0,.194) 27.5%,rgba(62,30,0,.263) 31.25%,rgba(44,22,0,.323) 35%,rgba(30,15,0,.390) 40%,rgba(22,11,0,.444) 45%,rgba(13,8,0,.508) 52.5%,rgba(7,5,0,.567) 62.5%,rgba(2,3,0,.614) 75%,rgba(0,2,1,.648) 87.5%,rgba(0,3,2,.675) 100%)}
+[data-lamp=night] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle calc(clamp(160px,18vw + 90px,320px)*4) at 50% 46vh,rgba(0,0,0,0) 0%,rgba(0,0,0,0) 20%,rgba(0,0,0,0) 22.5%,rgba(187,140,0,.060) 25%,rgba(183,86,0,.117) 27.5%,rgba(116,55,0,.169) 30%,rgba(72,35,0,.240) 33.75%,rgba(50,25,0,.301) 37.5%,rgba(34,17,0,.369) 42.5%,rgba(21,11,0,.449) 50%,rgba(12,7,0,.524) 60%,rgba(5,4,0,.585) 72.5%,rgba(1,2,0,.624) 85%,rgba(0,3,1,.660) 100%)}
 button{font:inherit;font-size:14px;color:inherit;cursor:pointer;min-height:38px;padding:5px 13px;border:1px solid var(--rule);border-radius:8px;background:var(--field)}
 button:disabled{opacity:.5;cursor:default}[hidden]{display:none!important}
 @media(hover:hover){button:hover{background:var(--rule)}}
