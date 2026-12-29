@@ -5,12 +5,21 @@ const root=document.documentElement,EYE=1400,UP=-180,deep=()=>root.dataset.depth
 let saved;try{saved=localStorage.getItem('blog-depth')}catch(e){}
 root.dataset.depth=saved==='deep'?'deep':'flat';
 
+/* 밤 불빛. 아래를 보는 전구가 책상 가운데에서 높이 h에 있음. 빛의 양은 바로 아래를 1로 보고
+   E = h²·cosα·cosβ/d² (d: 전구까지 거리, α: 전구가 보는 방향과의 각, β: 면에 닿는 각). 책상에서는 1/(1+(r/h)²)²가 됨.
+   화면 값은 빛의 양의 1/2.2제곱. PEAK: 전구 밝기, ROOM: 방 안의 은은한 빛 */
+const PEAK=.46,ROOM=.065,BULB=[1,.92,.75],AIR=[.75,.95,1],tone=v=>Math.min(1,v)**(1/2.2);
+const tint=E=>BULB.map((c,i)=>Math.round(255*tone(PEAK*E*c**2.2+ROOM*AIR[i]))),lit=E=>tone(PEAK*E+ROOM),onDesk=r=>1/(1+r*r)**2;
+{const R=[0,.2,.4,.6,.8,1,1.25,1.5,1.8,2.2,2.7,3.3,4],list=f=>R.map(r=>f(onDesk(r))+' '+r*25+'%').join();
+ root.style.setProperty('--pool',list(E=>`rgb(${tint(E)})`));root.style.setProperty('--dim',list(E=>`rgba(12,6,3,${(1-lit(E)).toFixed(3)})`))}
+
 /* D: 책상(#desk), P: 나무판(#plane), B: 책들(#books) */
 window.deskLayout=(D,P,B)=>{
+ const board=document.getElementById('board'),tray=board.querySelector('.tray'),glow=document.createElement('canvas');glow.id='glow';glow.setAttribute('aria-hidden',true);board.prepend(glow);
  let T=0; /* 책상 기울기(도). 판이 길수록 눕혀서 앞쪽 책이 화면을 넘지 않게 함 */
  const plane=()=>{const W=D.clientWidth;return new DOMMatrix().translateSelf(W/2,0).rotateAxisAngleSelf(1,0,0,T).translateSelf(-W/2,0)};
  const project=(x,y,z=0)=>{const p=plane().transformPoint(new DOMPoint(x,y,z)),ex=D.clientWidth/2,k=EYE/(EYE-p.z);return[ex+(p.x-ex)*k,UP+(p.y-UP)*k]};
- return{
+ const api={
   /* 책상 높이: 책이 다 놓이고, 편 책이 들어가고, 화면 아래까지 빈틈이 없을 만큼. foot은 바닥글 높이.
      clientHeight는 휴대폰 주소창이 접혀도 그대로라 스크롤할 때 책상이 흔들리지 않음 */
   size(foot){this.fit(foot);this.light()},
@@ -23,12 +32,22 @@ window.deskLayout=(D,P,B)=>{
    let L=h;const tilt=()=>{T=Math.min(48,Math.asin(Math.min(1,near*EYE/L))*180/Math.PI);return project(0,L)[1]};
    let H=tilt();while(H<want&&L<4000){L+=6;H=tilt();if(H>want)H=want}
    P.style.height=L+'px';B.style.marginTop=(L-h)*.45+'px';D.style.setProperty('--t',T+'deg');D.style.height=Math.floor(H)+'px'},
-  /* 밤 불빛(desk.css): 책마다 스탠드(판의 가운데, 위에서 44%)까지의 자리와 밝기, 스탠드 반대쪽으로 지는 그림자를 정함 */
+  /* 전구 자리와, 책·칠판·분필 받침에 닿는 빛을 정함 */
   light(){
-   const h=Math.min(270,Math.max(122,innerWidth*.16+60)),X=D.clientWidth/2,Y=P.clientHeight*.44;
+   const W=D.clientWidth,h=Math.min(480,Math.max(240,W*.27+135)),X=W/2,Y=P.clientHeight*.44;if(!W)return;
+   root.style.setProperty('--h',h+'px');
    for(const b of B.querySelectorAll('.slot')){
-    const x=B.offsetLeft+b.offsetLeft,y=B.offsetTop+b.offsetTop,w=b.offsetWidth,k=b.offsetHeight,dx=x+w/2-X,dy=y+k/2-Y,r=(dx*dx+dy*dy)/h/h,far=v=>Math.max(-20,Math.min(20,v/h*24)).toFixed(1)+'px';
-    for(const[n,v]of[['--lx',X-x+'px'],['--ly',Y-y+'px'],['--sx',far(dx)],['--sy',far(dy+h*.2)],['--lit',(1/(1+r)**(2/2.2)).toFixed(2)]])b.style.setProperty(n,v)}},
+    const x=B.offsetLeft+b.offsetLeft,y=B.offsetTop+b.offsetTop,dx=x+b.offsetWidth/2-X,dy=y+b.offsetHeight/2-Y,far=v=>Math.max(-20,Math.min(20,v/h*30)).toFixed(1)+'px';
+    for(const[n,v]of[['--lx',X-x+'px'],['--ly',Y-y+'px'],['--sx',far(dx)],['--sy',far(dy+h*.18)],['--lit',lit(onDesk(Math.hypot(dx,dy)/h)).toFixed(2)]])b.style.setProperty(n,v)}
+   /* 칠판은 화면과 나란한 면이고 책상은 거기서 T도 기울어 앞으로 나옴. 그래서 3D를 끄면(T=0) 칠판과 책상이 한 평면이 되어 같은 식이 됨.
+      py, pz: 칠판 아래 끝을 0으로 본 전구 자리(아래쪽, 앞쪽이 +). (x, y): 칠판 위의 점 */
+   const a=deep()?T*Math.PI/180:0,sin=Math.sin(a),cos=Math.cos(a),py=Y*cos-h*sin,pz=Y*sin+h*cos,H=board.clientHeight,
+    onBoard=(x,y)=>{const u=x-X,v=y-py;return h*h*Math.max(0,v*sin+pz*cos)*pz/(u*u+v*v+pz*pz)**2};
+   const w=glow.width=96,k=glow.height=Math.max(8,Math.min(160,Math.round(w*H/W))),g=glow.getContext('2d'),m=g.createImageData(w,k);
+   for(let j=0,o=0;j<k;j++)for(let i=0;i<w;i++){m.data.set(tint(onBoard((i+.5)/w*W,((j+.5)/k-1)*H)),o);m.data[o+3]=255;o+=4}
+   g.putImageData(m,0,0);
+   tray.style.setProperty('--tray',`linear-gradient(90deg,${Array.from({length:17},(_,i)=>`rgb(${tint(onBoard(i/16*W,-10))})`)})`);
+   for(const c of tray.children)c.style.setProperty('--lit',lit(onBoard(c.offsetLeft+c.offsetWidth/2,-14)).toFixed(2))},
   /* 편 책(s)의 자리를 정함. max는 한쪽 페이지의 가장 큰 너비. 돌려주는 값은 [책상 위 책(b) 표지에 딱 겹치는 모양, 다 펴진 모양] */
   place(b,s,max){
    const W=D.clientWidth,H=D.clientHeight,phone=innerWidth<=600,m=phone?10:16,w=Math.min(max,Math.floor((W-m*2)/2)),h=w*4.15/3,bw=b.offsetWidth,bh=b.offsetHeight,r=b.style.getPropertyValue('--r'),
@@ -39,7 +58,8 @@ window.deskLayout=(D,P,B)=>{
    s.style.left=x+'px';s.style.top=y+'px';
    if(!deep())return[`translate(${cx-x}px,${cy-y}px) rotate(${r}) scale(${bw/w}) translate(${-w*1.5}px,${-h/2}px)`,'translate(0px,0px) rotate(0deg) scale(1) translate(0px,0px)'];
    return[new DOMMatrix().translateSelf(-x,-y).multiplySelf(plane()).translateSelf(mx,my).rotateSelf(parseFloat(r)).translateSelf(-bw/2,-bh/2,d+1).scaleSelf(bw/w,bh/h,1).translateSelf(-w,0).toString(),new DOMMatrix().translateSelf(0,0,.01).toString()]}
- }};
+ };
+ new ResizeObserver(()=>api.light()).observe(board);return api};
 
 /* 3D 단추. change는 바뀌기 전(false)과 뒤(true)에 불림: 편 책을 덮고, 책상을 다시 맞춤 */
 window.depthSwitch=(b,change)=>{
