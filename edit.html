@@ -196,9 +196,30 @@ header :focus-visible,#desk :focus-visible,#board :focus-visible{outline:3px sol
 @media(max-width:1023px){[data-mode=view] #ed{padding:26px 10px 40px}[data-mode=view] #sheet{flex:0 1 780px;padding-top:18px}}
 @media(max-width:600px){[data-mode=view] #sheet{flex:1}[data-mode=view] .artifact{margin-inline:-12px}}
 @media(max-width:499px){[data-mode=view] #head{margin-top:32px}#head h1{margin-bottom:26px;font-size:32px}}
+/* 수식: 블로그(MathJax)와 글꼴은 같고, 분수 양옆 간격만 맞춤 */
+.katex .nulldelimiter{width:.22em!important}
+/* 차례 메모지에서 지금 읽는 곳 */
+#memo [aria-current]{color:var(--red);font-weight:700}
+[data-mode=view] #memo button{padding:8px 2px 9px;color:#222;font-weight:700}[data-mode=view] #memo .h3{padding-left:14px}[data-mode=view] #memo button:hover,[data-mode=view] #memo [aria-current]{color:#fc4d50}[data-lamp=night][data-mode=view] #memo :is([aria-current],button:hover){color:var(--red)}
+/* 돋보기: 블로그의 찾기 화면과 같은 모습 */
+#find{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;padding:0;border-radius:0;color:#fff;background:rgba(0,0,0,.85);overflow-y:auto}#find .in{max-width:854px;margin:auto;padding:24px 16px}
+#find h2{margin:0;font-size:40px;line-height:1.6}#find .line{display:flex;gap:8px;margin:16px 0 24px}
+#findq{flex:0 1 352px;min-width:0;height:37px;margin:0;padding:0 16px;border:2px solid #fff;border-radius:99px;color:#fff;background:none;font-size:16px;color-scheme:dark}
+#findx{min-height:37px;border:0;border-radius:99px;color:#222;background:#e6e6e6;font-size:16px;font-weight:700}
+#findr p{margin:16px 0 8px;color:#ccc;font-size:20px;font-weight:700}#findr button{display:block;min-height:40px;max-width:100%;padding:6px 16px;border:0;border-radius:0;color:#fff;background:none;font-size:15px;font-weight:700;text-align:left;overflow-wrap:anywhere}#findr button.on{color:#222;background:#e6e6e6}
+@media(max-width:499px){#find h2{display:none}#findq{flex:1}}
+/* 태그: 블로그의 Archive처럼 태그와 그 글 목록 */
+#head span{padding:0;background:none}#head span button,#tagl button{min-height:24px;padding:5px 8px;border:0;border-radius:96px;background:#f2f2f2;color:#333;font-size:13.6px;font-weight:700;line-height:1}
+#tagl button{min-height:32px;padding:5px 12px;font-size:15px}#tagl [aria-pressed=true]{background:var(--accent);color:#fff}#tagl sup{margin-left:3px;font-size:11px}
+[data-lamp=night] #head span button,[data-lamp=night] #tagl button:not([aria-pressed=true]){background:#e0cea9;color:var(--ink)}
+@media(hover:hover){#head span button:hover,#tagl button:not([aria-pressed=true]):hover{background:var(--rule)}}
+#tagd{width:min(620px,calc(100vw - 24px));max-height:80vh;padding:20px 24px 28px;background:var(--paper)}#tagd .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:22px}#tagx{width:44px;height:44px;border:0;background:none}
+#tagl{display:flex;flex-wrap:wrap;gap:6px}#tagr h2{margin:20px 0 4px;font-size:24px}#tagr button{display:flex;gap:16px;align-items:baseline;width:100%;min-height:44px;padding:8px 4px;border:0;border-radius:6px;background:none;font-size:16px;font-weight:700;text-align:left;overflow-wrap:anywhere}#tagr small{flex:none;width:3.6em;color:var(--soft);font-weight:400}
+@media(hover:hover){#tagr button:hover{background:var(--memo)}}
+@media(max-width:360px){header button{min-width:32px;padding:0 4px}#skins button{min-width:26px}}
 /* 창 */
 dialog{border:0;border-radius:10px;padding:20px;width:min(360px,85vw);color:var(--ink);background:var(--memo);box-shadow:0 10px 40px rgba(20,8,0,.5)}dialog::backdrop{background:rgba(25,10,2,.5)}
-dialog p{white-space:pre-line}:where(dialog:not(#contents))>div{display:flex;justify-content:flex-end;gap:8px}#dn{margin-top:14px}#ok,#eqok,#pengo{background:var(--accent)!important;border-color:var(--accent);color:#fff}
+dialog p{white-space:pre-line}:where(dialog:not(#contents,#find,#tagd))>div{display:flex;justify-content:flex-end;gap:8px}#dn{margin-top:14px}#ok,#eqok,#pengo{background:var(--accent)!important;border-color:var(--accent);color:#fff}
 @media(prefers-reduced-motion:reduce){.book,.doodle *,#contents{animation:none!important;transition:none}}
 #eqd{width:min(680px,94vw);box-sizing:border-box}#eqd math-field{display:block;font-size:24px;border:1px solid var(--rule);border-radius:6px;padding:8px;margin:10px 0}
 #eqp{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:4px}#eqp button{padding:4px 9px;min-width:40px;font-size:14px}
@@ -210,6 +231,7 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents))>div{display:flex;jus
 </style></head><body>
 <header><div><button id="toc" aria-haspopup="dialog" aria-label="목차" title="목차" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 <div class="brand"><button id="home" title="처음 화면으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.7,22.3c5.7-5.7,11.3-5.7,17,0c3.3-3.3,3.5-5.3,0.8-6c2.7,0.7,3.5-1.1,2.3-5.6s-3.3-5.2-6.3-2.1c3-3,2.3-5.2-2.1-6.3S7,1.8,7.7,4.6C7,1.8,5,2.1,1.7,5.3C7.3,11,7.3,16.7,1.7,22.3"/></svg>EDIT</button></div>
+<button id="seek" aria-label="글 찾기" title="글 찾기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg></button>
 <button id="mode" hidden><svg class="toview" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg><svg class="toedit" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></svg></button>
 <button id="lamp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21h10M11 21v-6L6 9l5-5"/><path class="glow" d="m10 3 9 6-7 4z"/></svg></button>
 <div id="skins" role="group" aria-label="나무 색"></div>
@@ -229,6 +251,8 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents))>div{display:flex;jus
 <div class="tray"><i style="left:12%;width:58px;background:#f7f4ea"></i><i style="left:calc(12% + 72px);width:34px;background:#ffd86b"></i><i style="right:14%;width:92px;height:20px;border-radius:3px;background:linear-gradient(#3c4a63 55%,#d9d2c0 55%)"></i></div></section>
 <section id="desk"><div id="plane"><div class="wood"></div><div id="books" role="group" aria-label="책 고르기"></div></div><div id="spreads"></div></section></div></main>
 <dialog id="contents" aria-label="전체 목차"><div class="top"><b>목차</b><button id="tocx" aria-label="목차 닫기">✕</button><input type="search" id="tocq" placeholder="책이나 글 제목 찾기" aria-label="책이나 글 제목 찾기" autocomplete="off"></div><div id="list"></div><p id="tocn" hidden>찾는 제목이 없어요.</p></dialog>
+<dialog id="find" aria-label="글 찾기"><div class="in"><h2>Search</h2><div class="line"><input type="search" id="findq" aria-label="글 제목" autocomplete="off"><button id="findx">Cancel</button></div><div id="findr"></div></div></dialog>
+<dialog id="tagd" aria-label="태그별 글"><div class="top"><b>태그</b><button id="tagx" aria-label="태그 닫기">✕</button></div><div id="tagl"></div><div id="tagr"></div></dialog>
 <dialog id="dlg"><b id="dt"></b><p id="dm"></p><input id="dn" aria-label="이름" hidden><div><button id="no"></button><button id="ok"></button></div></dialog>
 <dialog id="eqd" aria-label="수식 편집기"><b>수식 편집기</b> <button id="eqpen">✍ 손으로 쓰기</button><div id="eqf"></div><div id="eqkb"></div><div id="eqp"></div>
 <label>LaTeX 코드<textarea id="eqx" spellcheck="false"></textarea></label>
@@ -260,7 +284,7 @@ $('lamp').onclick=()=>{root.dataset.lamp=root.dataset.lamp==='night'?'day':'nigh
    보기 모드에서 연 글(cur.look)은 임시 저장을 확인하지 않았으므로, 편집으로 바꿀 때 다시 불러오며 확인함 */
 let view=false,raw=false;
 function head(){const h=$('head'),m=(cur.url||'').match(/^\/(\d{4})\/(\d\d)\/(\d\d)\//);h.firstChild.textContent=$('title').value;
- h.lastChild.replaceChildren(...$('tags').value.split(',').map(t=>t.trim()).filter(Boolean).map(t=>el('span','',t)),el('time','',m?new Date(Date.UTC(m[1],m[2]-1,m[3])).toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'}):''))}
+ h.lastChild.replaceChildren(...$('tags').value.split(',').map(t=>t.trim()).filter(Boolean).map(t=>el('span','',btn(t,t+' 태그의 글 보기',()=>showTag(t)))),el('time','',m?new Date(Date.UTC(m[1],m[2]-1,m[3])).toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'}):''))}
 function setMode(v){view=v;root.dataset.mode=v?'view':'edit';$('mode').title=v?'편집 모드로 바꾸기':'보기 모드로 바꾸기';$('mode').setAttribute('aria-label',$('mode').title);
  $('big').textContent=v?'SIMULATOR':'EDITOR';relay();if(v)sketch();
  if($('ed').hidden)return;
@@ -397,6 +421,28 @@ function flip(n,back){const s=spreads[n],from=place(n),o={duration:back?460:760,
  moves=[s.animate([{transform:from},{transform:'translate(0px,0px) rotate(0deg) scale(1) translate(0px,0px)'}],o),s.querySelector('.l').animate([{transform:'rotateY(179.9deg)'},{transform:'none'}],o)];return moves[0]}
 function still0(){moves.forEach(m=>{m.onfinish=null;m.cancel()});moves=[]}
 function rest(n){spreads[n].hidden=true;slots[n].classList.remove('out')}
+/* 돋보기와 태그: 목차에 있는 글에서 찾아 이 화면에서 바로 엶 */
+const posts=()=>nav.math.flatMap((c,i)=>c.children.map((p,j)=>({i,j,url:p.url,title:p.title})));
+const line=(p,d,...kids)=>{const b=btn('',p.title,()=>{if(busy)return say('지금 하는 작업이 끝나면 다시 눌러 주세요.');d.close();open(p)});b.append(...kids,p.title);return b};
+let pick=0;
+function choose(n){const l=[...$('findr').querySelectorAll('button')];if(!l.length)return;pick=(n+l.length)%l.length;l.forEach((b,i)=>b.classList.toggle('on',i===pick));l[pick].scrollIntoView({block:'nearest'})}
+function find(){const k=$('findq').value.trim().toLowerCase(),l=k?posts().filter(p=>p.title.toLowerCase().includes(k)):[];
+ $('findr').replaceChildren(...(k?[el('p','',l.length?'POSTS':'찾는 글이 없어요.')]:[]),...l.map((p,n)=>{const b=line(p,$('find'));b.onmouseenter=()=>choose(n);return b}));choose(0)}
+$('seek').onclick=()=>{$('findq').value='';find();$('find').showModal();$('findq').focus()};
+$('findq').oninput=find;$('findx').onclick=()=>$('find').close();$('find').onclick=e=>{if(!e.target.closest('.in'))$('find').close()};
+$('findq').onkeydown=e=>{if(e.isComposing)return;const d={ArrowDown:1,ArrowUp:-1}[e.key];if(d){e.preventDefault();choose(pick+d)}else if(e.key==='Enter'){e.preventDefault();$('findr').querySelector('.on')?.click()}};
+/* 글마다 붙은 태그는 게시된 Archive에서 한꺼번에 읽음. 여기서 열거나 저장한 글은 그 내용이 더 새로우므로 그것을 씀 */
+const tagNow=new Map();
+async function readTags(){const r=await fetch('/archive.html',{cache:'no-cache'});if(!r.ok)throw Error('태그 목록을 불러오지 못했어요.');
+ const m=new Map();for(const x of new DOMParser().parseFromString(await r.text(),'text/html').querySelectorAll('.item[data-tags]')){const u=x.querySelector('a')?.getAttribute('href');if(u)m.set(u,x.dataset.tags.split(',').filter(Boolean).map(t=>decodeURIComponent(t.replace(/\+/g,' ')).trim()))}
+ tagNow.forEach((t,u)=>m.set(u,t));return m}
+async function showTag(tag){let m;try{m=await readTags()}catch(e){return say(e.message)}
+ const all=posts().filter(p=>p.url).sort((a,b)=>a.url.slice(0,11)<b.url.slice(0,11)?1:-1),of=p=>m.get(p.url)||[],names=[...new Set(all.flatMap(of))].sort();
+ const fill=t=>{$('tagl').replaceChildren(...['',...names].map(n=>{const b=btn(n||'Show All',n||'모든 글',()=>fill(n));b.setAttribute('aria-pressed',n===t);b.append(el('sup','',''+all.filter(p=>!n||of(p).includes(n)).length));return b}));
+  const out=[];let year='';for(const p of all)if(!t||of(p).includes(t)){const [,y,mo,d]=p.url.split('/');if(y!==year)out.push(el('h2','',year=y));out.push(line(p,$('tagd'),el('small','',+mo+'. '+ +d+'.')))}
+  $('tagr').replaceChildren(...out)};
+ fill(names.includes(tag)?tag:'');if(!$('tagd').open)$('tagd').showModal()}
+$('tagx').onclick=()=>$('tagd').close();$('tagd').onclick=e=>{if(e.target===$('tagd'))$('tagd').close()};
 function shut(){if(now<0)return;const n=now,inside=spreads[n].contains(document.activeElement);still0();now=-1;books[n].setAttribute('aria-expanded',false);
  if(still())rest(n);else flip(n,true).onfinish=()=>{still0();rest(n)};if(inside)books[n].focus({preventScroll:true});sketch()}
 function lay(n){now=n;books[n].setAttribute('aria-expanded',true);slots[n].classList.add('out');spreads[n].hidden=false;if($('desk').offsetWidth)place(n)}
@@ -453,7 +499,7 @@ function seeLink(){$('see').style.visibility=cur.path?'':'hidden';$('see').href=
 function open(o){keep();cloudKeep();
  run(async()=>{const m=(o.url||'').match(/^\/(\d{4})\/(\d\d)\/(\d\d)\/(.+)\.html$/);
  const look=view&&!o.edit&&!o.resume;cur={...o,look:view,fm:{},path:null};ses={seen:[],time:0};let body='';
- if(m){cur.path=`_posts/${m[1]}-${m[2]}-${m[3]}-${m[4]}.md`;const f=await read(cur.path),s=split(f.text);Object.assign(cur,{sha:f.sha,fm:s.fm});body=s.body}
+ if(m){cur.path=`_posts/${m[1]}-${m[2]}-${m[3]}-${m[4]}.md`;const f=await read(cur.path),s=split(f.text);Object.assign(cur,{sha:f.sha,fm:s.fm});body=s.body;tagNow.set(o.url,[].concat(s.fm.tags||[]).map(t=>String(t).trim()))}
  $('title').value=cur.fm.title||o.title||'';$('tags').value=[].concat(cur.fm.tags||[]).join(', ');$('body').value=body;$('ed').hidden=false;$('del').hidden=cur.j===undefined;seeLink();$('auto').textContent='';dirty=false;
  ses.rec=stub(rec());let d=null;if(!look){try{d=JSON.parse(localStorage.getItem(key()))}catch(e){}
  try{const c=(await readDrafts()).all[key()];ses.base=tok(c);if(c&&(!d||c.time>(d.time||0)))d=c}catch(e){}}
@@ -467,7 +513,7 @@ $('save').onclick=()=>run(async()=>{const title=$('title').value.trim();if(!titl
  if(isNew){const d=new Date().toISOString().slice(0,10),slug='post-'+Date.now();path=`_posts/${d}-${slug}.md`;url=`/${d.replace(/-/g,'/')}/${slug}.html`}
  const fm={layout:'article',...cur.fm,title,tags:$('tags').value.split(',').map(t=>t.trim()).filter(Boolean),mathjax:true,aside:{toc:true},sidebar:{nav:'math'}};
  const r=await write(path,`---\n${dump(fm)}---\n\n${$('body').value}\n`,sha);
- Object.assign(cur,{path,url,sha:r.content.sha,fm});
+ Object.assign(cur,{path,url,sha:r.content.sha,fm});tagNow.set(url,fm.tags);
  await changeNav(m=>{const list=m[i].children=m[i].children||[];if(j===undefined){j=list.length;list.push({title,url})}else list[j]={title,url}});
  cur.j=j;$('del').hidden=false;seeLink();hold(sum(before),true,oldKey);drop(oldKey,true);dirty=snap()!==before;last='';if(dirty)keep();else $('auto').textContent='';say('저장했어요. 블로그에는 몇 분 뒤 반영돼요.')});
 $('del').onclick=async()=>{if(!await ask('확인',`'${$('title').value}'\n글을 정말 삭제하시겠습니까?\n삭제하면 블로그에서도 사라집니다.`))return;
@@ -499,7 +545,14 @@ function splitBlocks(text){const out=[];let cur=[],fence=false,math=false;
 function sync(){$('body').value=blocks.map(b=>b.s).filter(x=>x.trim()).join('\n\n');memo()}
 /* 차례 메모지: 누르면 그 제목으로 감 */
 function memo(){const list=[];(live?blocks.map(b=>b.s):splitBlocks($('body').value)).forEach((s,n)=>{if(/^\s*```/.test(s))return;for(const l of s.split('\n')){const m=l.match(/^(#{1,3})\s+(.+)/);if(m)list.push([n,m[1].length,m[2].replace(/[*`$]|\s#+$/g,'')])}});
- $('memo').hidden=!list.length;$('memo').replaceChildren(...list.map(([n,h,t])=>{const b=btn(t,t+'(으)로 가기',()=>{if(!live)tab(true);const x=$('view').children[n];if(x)scrollTo({top:x.getBoundingClientRect().top+scrollY-60-$('stick').offsetHeight-12,behavior:still()?'auto':'smooth'})});b.className='h'+h;return b}))}
+ const seen={};heads=list.map(([n])=>[n,seen[n]=(seen[n]??-1)+1]);
+ $('memo').hidden=!list.length;$('memo').replaceChildren(...list.map(([n,h,t],k)=>{const b=btn(t,t+'(으)로 가기',()=>{if(!live)tab(true);const x=headAt(k);if(!x)return;clearTimeout(going);going=setTimeout(()=>going=0,900);here(k);scrollTo({top:x.getBoundingClientRect().top+scrollY-gap(),behavior:still()?'auto':'smooth'})});b.className='h'+h;return b}));here()}
+/* 지금 읽는 제목을 차례에 표시. 누른 직후에는 다 갈 때까지 누른 제목을 그대로 둠 */
+let heads=[],going=0;const gap=()=>72+(view?0:$('stick').offsetHeight);
+function headAt(k){const d=$('view').children[heads[k][0]];return d&&(d.querySelectorAll('h1,h2,h3')[heads[k][1]]||d)}
+function here(k){if($('ed').hidden)return;if(k===undefined){if(going)return;k=0;if(live)heads.forEach((h,i)=>{const x=headAt(i);if(x&&x.getBoundingClientRect().top<=gap()+18)k=i});else k=-1}
+ [...$('memo').children].forEach((b,i)=>{if(i===k)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')})}
+addEventListener('scroll',()=>here(),{passive:true});
 function fit(t){const y=scrollY;t.style.height='auto';t.style.height=t.scrollHeight+4+'px';scrollTo(scrollX,y)}
 function shown(b){const d=document.createElement('div');d.className='blk';d.tabIndex=view?-1:0;d.append(...render1(b.s));
  d.onclick=()=>edit(b,d);d.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();edit(b,d)}};return d}
@@ -642,7 +695,7 @@ $('freshgo').onclick=()=>{if(busy)return say('지금 하는 작업이 끝나면 
  location.reload()};
 document.addEventListener('visibilitychange',check);addEventListener('pageshow',check);setInterval(check,300000);
 function start(){run(async()=>{nav=(await loadNav()).d;render();try{localStorage.setItem('gh',token)}catch(e){}
- $('token').value='';$('login').hidden=true;$('app').hidden=$('mode').hidden=$('out').hidden=$('toc').hidden=false;relay();say('');setTimeout(resume,0)})}
+ $('token').value='';$('login').hidden=true;$('app').hidden=$('mode').hidden=$('seek').hidden=$('out').hidden=$('toc').hidden=false;relay();say('');setTimeout(resume,0)})}
 $('in').onclick=()=>{token=$('token').value.trim();start()};
 $('out').onclick=()=>{keep();try{localStorage.removeItem('gh');localStorage.removeItem('gem')}catch(e){}dirty=false;location.reload()};
 setMode(false);
