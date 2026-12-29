@@ -122,5 +122,6 @@ c.onpointermove=e=>{if(!last)return;az+=(e.clientX-last[0])*.01;el=Math.max(-1.5
 c.onpointerup=c.onpointercancel=()=>last=null;
 new ResizeObserver(draw).observe(c);pick(0);
 </script>
+<script src="/assets/demo-frame.js"></script>
 </body>
 </html>

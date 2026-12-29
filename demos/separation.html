@@ -122,4 +122,5 @@ document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{stop();$('f').va
 $('play').onclick=()=>{if(raf)return stop();const s=$('s'),a=+s.value>=2?0:+s.value;if(matchMedia('(prefers-reduced-motion:reduce)').matches){s.value=2;return draw()}let t0;$('play').textContent='❚❚ 멈춤';
  raf=requestAnimationFrame(function go(t){t0??=t;s.value=Math.min(2,a+(t-t0)/2500);draw();if(+s.value<2)raf=requestAnimationFrame(go);else stop()})};
 let seen=0;new ResizeObserver(()=>{const w=$('grid').clientWidth;if(w!==seen){seen=w;draw()}}).observe($('grid'));draw();
-</script></body></html>
+</script><script src="/assets/demo-frame.js"></script>
+</body></html>

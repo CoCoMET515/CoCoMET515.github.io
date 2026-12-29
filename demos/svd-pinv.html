@@ -114,5 +114,6 @@ wait=1200;draw();if(!still)start(true);new ResizeObserver(draw).observe(c);
 new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-lamp']});
 new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting;run()}).observe(c);
 </script>
+<script src="/assets/demo-frame.js"></script>
 </body>
 </html>

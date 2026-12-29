@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';manifest-src 'self';script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com;style-src 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com;font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com;frame-src 'self';img-src 'self' https:;connect-src 'self' https://api.github.com https://generativelanguage.googleapis.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';manifest-src 'self';script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com;style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com;font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com;frame-src 'self';img-src 'self' https:;connect-src 'self' https://api.github.com https://generativelanguage.googleapis.com">
 <meta name="robots" content="noindex,nofollow">
 <title>EDIT</title>
 <script>
@@ -16,6 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="EDITOR">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap">
+<link rel="stylesheet" href="/assets/artifact.css?v=1">
 <style>
 /* 수학 서재 디자인: 색과 모양은 블로그(_includes/head/custom.html, index.html, _includes/contents.html)와 같은 값 */
 :root{--desk:#dba468;--bar:#5d341e;--cream:#fff3df;--board:#24483d;--board2:#1b382f;--chalk:#f4f1e6;--paper:#fffdf8;--memo:#fff8ea;--field:#fff;--ink:#2a1d14;--soft:#6b5747;--rule:#e2d5bf;--red:#a62c1f;--accent:#8a4b26;--code:#f6f0e6;--sh:rgba(35,14,0,.45);--wood:url("/assets/wood_v1.jpg")}
@@ -151,9 +152,8 @@ header :focus-visible,#desk :focus-visible,#board :focus-visible{outline:3px sol
 .blk ul,.blk ol{padding-left:1.4rem}.blk a{color:var(--red)}.blk blockquote{padding-left:1rem;border-left:4px solid var(--rule);color:var(--soft);font-size:.85rem}
 .blk code{padding:.25rem .5rem;border-radius:.4rem;background:var(--code);font:.85em Menlo,Monaco,Consolas,monospace}.blk pre{padding:1rem;overflow-x:auto;border-radius:.4rem;background:var(--code)}.blk pre code{padding:0}
 .blk table{border-collapse:collapse}.blk th,.blk td{padding:6px 12px;border:1px solid var(--rule)}
-.artifact{margin:1.5rem 0;border:1px solid var(--rule);border-radius:14px;overflow:hidden;background:var(--paper);box-shadow:0 3px 12px rgba(20,30,45,.13)}
-.artifact b{display:block;padding:10px 14px;border-bottom:1px solid var(--rule);background:var(--code)}
-.artifact iframe{display:block;width:100%;max-width:100%;pointer-events:none}[data-lamp=night] .artifact iframe{mix-blend-mode:multiply}
+/* 시뮬레이터 틀은 assets/artifact.css. 편집 모드에서는 누르면 문단이 열리도록 버튼과 안쪽을 막음 */
+[data-mode=edit] .artifact__bar>:not(b),[data-mode=edit] .artifact__code{display:none!important}[data-mode=edit] .artifact iframe{pointer-events:none}
 #view textarea{display:block;height:auto;min-height:0;margin:6px 0;overflow:hidden;resize:none;line-height:1.75;background:var(--memo);border-color:var(--accent)}#view textarea:focus{outline:2px solid var(--rule)}
 .add{margin-top:14px;padding:16px;border:1px dashed var(--soft);border-radius:8px;color:var(--soft);text-align:center;cursor:text}
 .wait{padding:24px;text-align:center;color:var(--soft);background:var(--memo);border-radius:6px}
@@ -190,7 +190,7 @@ header :focus-visible,#desk :focus-visible,#board :focus-visible{outline:3px sol
 [data-mode=view] .blk{margin:0;padding:0;overflow:visible;background:none;cursor:auto}[data-mode=view] .blk>*{margin:1rem 0}
 [data-mode=view] .blk :is(h1,h2,h3,h4){margin:1.5rem 0 1rem;color:#000;line-height:1.8}
 [data-mode=view] .blk .katex-display{overflow-x:auto;overflow-y:hidden}[data-mode=view] .blk table{display:block;overflow-x:auto}
-[data-mode=view] .artifact{margin:1.5rem 0}[data-mode=view] .artifact iframe{pointer-events:auto}
+[data-mode=view] .artifact{margin:1.5rem 0}
 @media(min-width:1024px){[data-mode=view] #memo{display:block}}
 @media(min-width:1200px){[data-mode=view] #ed:has(#memo:not([hidden])) #sheet{margin-left:252px}}
 @media(max-width:1023px){[data-mode=view] #ed{padding:26px 10px 40px}[data-mode=view] #sheet{flex:0 1 780px;padding-top:18px}}
@@ -242,6 +242,7 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents))>div{display:flex;jus
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.2.4/purify.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="/assets/chalk.js?v=1"></script>
+<script src="/assets/artifact.js?v=1"></script>
 <script>
 const pageOf=d=>[...d.querySelectorAll('style')].map(x=>x.textContent).join('')+d.body.innerHTML.trim(),MINE=pageOf(document); /* 화면이 바뀌기 전의 이 페이지. 새 버전 확인에 씀 */
 const REPO='CoCoMET515/CoCoMET515.github.io',BRANCH='master',NAV='_data/navigation.yml';
@@ -483,10 +484,10 @@ const math=[];
  const src=text.replace(/(```[\s\S]*?```|`[^`\n]*`)|\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g,(all,code,block,line,at)=>code?code:'@@M'+(math.push([block||line,!!block&&alone(text,at,at+all.length)])-1)+'@@');
  const html=marked.parse(src).replace(/@@M(\d+)@@/g,(a,n)=>katex.renderToString(math[n][0],{displayMode:math[n][1],throwOnError:false,macros:{'\\sb':'_'}}));
  const box=document.createElement('div');box.innerHTML=DOMPurify.sanitize(html,{ADD_TAGS:['iframe']});
- box.querySelectorAll('iframe').forEach(f=>{if(!/^\/demos\/[\w-]+\.html$/.test(f.getAttribute('src')||''))return f.remove();
+ box.querySelectorAll('iframe').forEach(f=>{if(!/^\/demos\/[\w-]+\.html(\?[\w=&-]*)?$/.test(f.getAttribute('src')||''))return f.remove();
   f.setAttribute('sandbox','allow-scripts allow-forms allow-modals allow-popups');
   if(Date.now()-(fresh.get(f.getAttribute('src'))||0)<180000){const w=document.createElement('div');w.className='wait';w.textContent=`📎 ${f.title||'아티팩트'} — 올렸어요. 화면은 몇 분 뒤부터 보여요.`;f.replaceWith(w)}
-  else{const w=el('div','artifact',el('b','',f.title||'시뮬레이터'));f.replaceWith(w);w.append(f)}});
+  else makeArtifact(f)});
  box.querySelectorAll('a').forEach(x=>{x.target='_blank';x.rel='noopener';x.onclick=e=>{if(!view||/^#|^$/.test(x.getAttribute('href')||''))e.preventDefault()}});
  return [...box.childNodes]}
 let blocks=[],active=null,live=true;const fresh=new Map();

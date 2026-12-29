@@ -150,5 +150,6 @@ function start(st){if(st&&st.v){st.v.forEach((v,i)=>$(K[i]).value=v);m=st.m}draw
 window.claude?.hot?.snapshot(()=>({m,v:K.map(k=>$(k).value)}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 </script>
+<script src="/assets/demo-frame.js"></script>
 </body>
 </html>
