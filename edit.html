@@ -46,6 +46,7 @@ header #home{gap:0;margin:0 -8px;padding:0 8px;font-size:inherit;font-weight:inh
 header :focus-visible,#desk :focus-visible,#board :focus-visible{outline:3px solid #ffcf6b;outline-offset:2px}
 [data-lamp=night] #lamp .glow{fill:#ffd676;stroke:#ffd676}
 #lamp .day,[data-lamp=night] #lamp .night{display:none}[data-lamp=night] #lamp .day{display:inline}
+#mode .toedit,[data-mode=view] #mode .toview{display:none}[data-mode=view] #mode .toedit{display:inline}
 #skins{display:flex}#skins button{min-width:34px;padding:0}
 #skins i{width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,240,215,.55)}
 #skins [aria-pressed=true] i{box-shadow:0 0 0 2px var(--bar),0 0 0 4px #ffd37a}
@@ -158,6 +159,15 @@ header :focus-visible,#desk :focus-visible,#board :focus-visible{outline:3px sol
 #ed.drop #sheet{outline:3px dashed #2f5d8a;outline-offset:-6px}
 @media(max-width:800px){#ed{padding:20px 10px 40px}#sheet{flex:1;padding:18px 16px 20px}#title{font-size:27px}#stick{margin:0 -16px 14px;padding:8px 12px}
  #tools{flex-wrap:nowrap;overflow-x:auto}#tools button{flex:none}#eq{order:-1}#stick button{padding-inline:10px}.tabs span{display:none}#auto{font-size:12px}.blk h1{font-size:2rem}.blk h2{font-size:1.5rem}.blk h3{font-size:1.35rem}}
+/* 보기 모드: 고치는 버튼과 입력 칸을 숨기고 글만 보여 줌 */
+#head{display:none}
+[data-mode=view] :is(#sheet>label,#tools,.tabs,#auto,#save,#del,.add,.acts,.r .new,#addcat,.cat-row button){display:none}
+[data-mode=view] #sheet{display:flex;flex-direction:column}[data-mode=view] #panes{min-width:0}
+[data-mode=view] #stick{order:-1;align-self:flex-end;position:static;margin:0;padding:0;border:0;background:none}[data-mode=view] #stick .bar{margin:0}
+[data-mode=view] #head{display:block;margin-bottom:20px;border-bottom:1px solid var(--rule)}
+#head h1{margin:0;font-size:38px;line-height:1.3;overflow-wrap:anywhere}#head p{margin:4px 0 12px;color:var(--soft)}
+@media(max-width:800px){#head h1{font-size:27px}}
+[data-mode=view] .blk{cursor:auto;background:none}[data-mode=view] .artifact iframe{pointer-events:auto}
 /* 창 */
 dialog{border:0;border-radius:10px;padding:20px;width:min(360px,85vw);color:var(--ink);background:var(--memo);box-shadow:0 10px 40px rgba(20,8,0,.5)}dialog::backdrop{background:rgba(25,10,2,.5)}
 dialog p{white-space:pre-line}:where(dialog:not(#contents))>div{display:flex;justify-content:flex-end;gap:8px}#dn{margin-top:14px}#ok,#eqok,#pengo{background:var(--accent)!important;border-color:var(--accent);color:#fff}
@@ -171,8 +181,8 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents))>div{display:flex;jus
 #penm{margin:0 0 8px;min-height:1.6em}#penk:not([hidden]){display:block!important;margin-bottom:10px}#pen>div{flex-wrap:wrap}
 </style></head><body>
 <header><div><button id="toc" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>목차</span></button>
-<div class="brand"><button id="home" title="처음 화면으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.7,22.3c5.7-5.7,11.3-5.7,17,0c3.3-3.3,3.5-5.3,0.8-6c2.7,0.7,3.5-1.1,2.3-5.6s-3.3-5.2-6.3-2.1c3-3,2.3-5.2-2.1-6.3S7,1.8,7.7,4.6C7,1.8,5,2.1,1.7,5.3C7.3,11,7.3,16.7,1.7,22.3"/></svg>블로그 편집</button></div>
-<a href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg><span>블로그</span></a>
+<div class="brand"><button id="home" title="처음 화면으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.7,22.3c5.7-5.7,11.3-5.7,17,0c3.3-3.3,3.5-5.3,0.8-6c2.7,0.7,3.5-1.1,2.3-5.6s-3.3-5.2-6.3-2.1c3-3,2.3-5.2-2.1-6.3S7,1.8,7.7,4.6C7,1.8,5,2.1,1.7,5.3C7.3,11,7.3,16.7,1.7,22.3"/></svg>EDIT</button></div>
+<button id="mode" hidden><svg class="toview" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg><span class="toview">보기</span><svg class="toedit" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></svg><span class="toedit">편집</span></button>
 <button id="lamp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21h10M11 21v-6L6 9l5-5"/><path class="glow" d="m10 3 9 6-7 4z"/></svg><span class="night">밤</span><span class="day">낮</span></button>
 <div id="skins" role="group" aria-label="나무 색"></div>
 <button id="out" aria-label="로그아웃" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M9 12h11M16 8l4 4-4 4"/></svg><span>로그아웃</span></button></div></header>
@@ -180,7 +190,7 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents))>div{display:flex;jus
 <div role="status"><div id="fresh" hidden><span>새 버전이 있어요</span><button id="freshno">나중에</button><button id="freshgo">업데이트</button></div></div>
 <section id="login"><label>GitHub 토큰<input id="token" type="password"></label><button id="in">로그인</button></section>
 <main id="app" hidden>
-<section id="ed" hidden><div id="sheet"><label>제목<input id="title"></label><label>태그 (쉼표로 구분)<input id="tags"></label>
+<section id="ed" hidden><div id="sheet"><div id="head"><h1></h1><p></p></div><label>제목<input id="title"></label><label>태그 (쉼표로 구분)<input id="tags"></label>
 <div id="stick"><div class="bar" id="tools"><button data-t="&#10;# 대제목&#10;"># 대제목</button><button data-t="&#10;## 중제목&#10;">## 중제목</button><button data-t="&#10;### 소제목&#10;">### 소제목</button><button data-t="**굵은 글씨**">굵게</button><button data-t="&#10;- 항목&#10;">목록</button><button id="eq">수식 편집기</button></div>
 <div class="bar"><div class="tabs"><button id="tabP">보면서<span> 쓰기</span></button><button id="tabE">원문<span> 보기</span></button></div><span id="auto" role="status"></span><button id="close">닫기</button><button id="save">저장</button></div></div>
 <div id="panes"><textarea id="body" aria-label="본문"></textarea><div id="view" hidden></div></div><div id="foot"><a id="see" target="_blank" rel="noopener">블로그에서 이 글 보기</a><button id="del">글 삭제</button></div></div><nav id="memo" aria-label="글 차례" hidden></nav></section>
@@ -215,6 +225,17 @@ for(const [s,name,color] of [['oak','오크','#dba468'],['walnut','월넛','#8d5
  b.onclick=()=>{root.dataset.skin=s;for(const x of $('skins').children)x.setAttribute('aria-pressed',x===b);store('blog-skin',s)};$('skins').append(b)}
 const lampName=()=>$('lamp').setAttribute('aria-label',root.dataset.lamp==='night'?'낮으로 바꾸기':'밤으로 바꾸기');lampName();
 $('lamp').onclick=()=>{root.dataset.lamp=root.dataset.lamp==='night'?'day':'night';store('blog-lamp',root.dataset.lamp);lampName()};
+/* 보기 모드(view)와 편집 모드. 열 때는 늘 편집 모드.
+   보기 모드에서 연 글(cur.look)은 임시 저장을 확인하지 않았으므로, 편집으로 바꿀 때 다시 불러오며 확인함 */
+let view=false,raw=false;
+function head(){const h=$('head');h.firstChild.textContent=$('title').value;h.lastChild.textContent=$('tags').value}
+function setMode(v){view=v;root.dataset.mode=v?'view':'edit';$('mode').setAttribute('aria-label',v?'편집 모드로 바꾸기':'보기 모드로 바꾸기');
+ if($('ed').hidden)return;
+ if(v){raw=!live;if(raw||active)tab(true);head()}else if(raw){raw=false;tab(false)}
+ $('view').querySelectorAll('.blk').forEach(d=>d.tabIndex=v?-1:0)}
+$('mode').onclick=()=>{if(busy)return say('지금 하는 작업이 끝나면 다시 눌러 주세요.');
+ if(view&&cur?.look&&!$('ed').hidden)return open({i:cur.i,j:cur.j,url:cur.url,title:cur.title,edit:true,y:scrollY});
+ if(!view){keep();cloudKeep()}setMode(!view)};
 let token='',nav=null,cur=null,dirty=false,busy=false;
 try{token=localStorage.getItem('gh')||''}catch(e){}
 function ask(title,msg,ok='확인',no='취소'){return new Promise(res=>{const d=$('dlg');$('dn').hidden=true;$('dt').textContent=title;$('dm').textContent=msg;$('ok').textContent=ok;$('no').textContent=no;
@@ -260,7 +281,7 @@ const TAB=Math.random().toString(36).slice(2),sum=t=>{let h=5381;for(let i=0;i<t
 const tabs=()=>{try{return JSON.parse(localStorage.getItem('tabs'))||{}}catch(e){return {}}},rec=()=>tabs()[key()],stub=x=>x?x.tab+':'+x.time:'';
 function hold(from,posted,k=key()){const m=tabs();for(const i in m)if(Date.now()-m[i].time>6048e5)delete m[i];m[k]={tab:TAB,time:Date.now(),from,posted};store('tabs',JSON.stringify(m));ses.held=k}
 function tabLost(){const x=rec();return !!x&&x.tab!==TAB&&stub(x)!==ses.rec}
-async function tabCheck(){if(!cur||busy||$('ed').hidden||document.querySelector('dialog[open]')||ses.tabWait>Date.now()||!tabLost())return;
+async function tabCheck(){if(!cur||cur.look||busy||$('ed').hidden||document.querySelector('dialog[open]')||ses.tabWait>Date.now()||!tabLost())return;
  const my=ses,x=rec(),fresh=()=>x.posted&&run(async()=>{nav=(await loadNav()).d;render()});
  if(!dirty||sum(snap())===x.from){leave();await fresh();return say(x.posted?'다른 탭에서 저장했거나 지운 글이라 여기서는 닫았어요.':'다른 탭에서 이어서 쓰고 있어서 여기서는 닫았어요.',true)}
  const a=await ask('다른 탭에서 쓰고 있는 글',(x.posted?'다른 탭에서 이 글을 저장했거나 지웠어요.':'다른 탭에서 이 글을 쓰고 있어요.')+'\n그런데 그쪽으로 넘어가지 않은 내용이 여기에 있어요.\n여기서 계속 쓰고 저장하면 그쪽 내용을 덮어쓸 수 있어요.','여기서 계속 쓰기','버리고 닫기');
@@ -272,7 +293,7 @@ async function tabCheck(){if(!cur||busy||$('ed').hidden||document.querySelector(
 addEventListener('storage',e=>{if(e.key==='tabs')tabCheck()});setInterval(tabCheck,1000);
 function leave(){$('ed').hidden=true;relay();scrollTo(0,0);dirty=false}
 let peeking=false;
-async function peek(){const idle=()=>cur&&!busy&&!$('ed').hidden&&document.visibilityState==='visible'&&!document.querySelector('dialog[open]');
+async function peek(){const idle=()=>cur&&!cur.look&&!busy&&!$('ed').hidden&&document.visibilityState==='visible'&&!document.querySelector('dialog[open]');
  if(peeking||!idle())return;peeking=true;
  try{const my=ses,k=key(),job=chain.then(readDrafts);chain=job.catch(()=>{});const {all,done}=await job,x=all[k];
   if(my!==ses||!idle())return;
@@ -388,16 +409,16 @@ function split(t){const m=t.replace(/\r/g,'').match(/^---\n([\s\S]*?)\n---\n?([\
 function seeLink(){$('see').style.visibility=cur.path?'':'hidden';$('see').href=cur.url||'/'}
 function open(o){keep();cloudKeep();
  run(async()=>{const m=(o.url||'').match(/^\/(\d{4})\/(\d\d)\/(\d\d)\/(.+)\.html$/);
- cur={...o,fm:{},path:null};ses={seen:[],time:0};let body='';
+ const look=view&&!o.edit&&!o.resume;cur={...o,look:view,fm:{},path:null};ses={seen:[],time:0};let body='';
  if(m){cur.path=`_posts/${m[1]}-${m[2]}-${m[3]}-${m[4]}.md`;const f=await read(cur.path),s=split(f.text);Object.assign(cur,{sha:f.sha,fm:s.fm});body=s.body}
  $('title').value=cur.fm.title||o.title||'';$('tags').value=[].concat(cur.fm.tags||[]).join(', ');$('body').value=body;$('ed').hidden=false;$('del').hidden=cur.j===undefined;seeLink();$('auto').textContent='';dirty=false;
- ses.rec=stub(rec());let d=null;try{d=JSON.parse(localStorage.getItem(key()))}catch(e){}
- try{const c=(await readDrafts()).all[key()];ses.base=tok(c);if(c&&(!d||c.time>(d.time||0)))d=c}catch(e){}
+ ses.rec=stub(rec());let d=null;if(!look){try{d=JSON.parse(localStorage.getItem(key()))}catch(e){}
+ try{const c=(await readDrafts()).all[key()];ses.base=tok(c);if(c&&(!d||c.time>(d.time||0)))d=c}catch(e){}}
  lastCloud='';
  if(d){const yes=o.resume?true:await ask('임시 저장된 글',(d.sha!==cur.sha?'임시 저장 뒤에 게시된 글이 바뀌었어요.\n':'')+'이어서 쓸까요?','불러오기','버리기');
   if(yes){try{const c=(await readDrafts()).all[key()];if(c){ses.base=tok(c);if(c.time>d.time)d=c}}catch(e){} /* 묻는 동안 더 쓴 내용까지 */
    $('title').value=d.title;$('tags').value=d.tags;$('body').value=d.body;dirty=true;ses.seen=[...(d.seen||[]),d.time].slice(-30);hold(sum(snap()));push(true)}else if(yes===false)drop(key())}
- last=snap();if(!dirty)ses.first=sum(last);tab(true);say(m?'글을 불러왔어요.':'새 글을 쓰세요.');scrollTo(0,0)})}
+ last=snap();if(!dirty)ses.first=sum(last);cur.look=look;raw=false;live=true;active=null;setMode(look);tab(true);say(m?'글을 불러왔어요.':'새 글을 쓰세요.');scrollTo(0,o.y||0)})}
 $('save').onclick=()=>run(async()=>{const title=$('title').value.trim();if(!title)return say('제목을 입력하세요.');
  let {path,url,sha,i,j}=cur;const before=snap(),oldKey=key();const isNew=!path;
  if(isNew){const d=new Date().toISOString().slice(0,10),slug='post-'+Date.now();path=`_posts/${d}-${slug}.md`;url=`/${d.replace(/-/g,'/')}/${slug}.html`}
@@ -424,7 +445,7 @@ const math=[];
   f.setAttribute('sandbox','allow-scripts allow-forms allow-modals allow-popups');
   if(Date.now()-(fresh.get(f.getAttribute('src'))||0)<180000){const w=document.createElement('div');w.className='wait';w.textContent=`📎 ${f.title||'아티팩트'} — 올렸어요. 화면은 몇 분 뒤부터 보여요.`;f.replaceWith(w)}
   else{const w=el('div','artifact',el('b','',f.title||'시뮬레이터'));f.replaceWith(w);w.append(f)}});
- box.querySelectorAll('a').forEach(x=>x.onclick=e=>e.preventDefault());
+ box.querySelectorAll('a').forEach(x=>{x.target='_blank';x.rel='noopener';x.onclick=e=>{if(!view||/^#|^$/.test(x.getAttribute('href')||''))e.preventDefault()}});
  return [...box.childNodes]}
 let blocks=[],active=null,live=true;const fresh=new Map();
 function splitBlocks(text){const out=[];let cur=[],fence=false,math=false;
@@ -437,9 +458,9 @@ function sync(){$('body').value=blocks.map(b=>b.s).filter(x=>x.trim()).join('\n\
 function memo(){const list=[];(live?blocks.map(b=>b.s):splitBlocks($('body').value)).forEach((s,n)=>{if(/^\s*```/.test(s))return;for(const l of s.split('\n')){const m=l.match(/^(#{1,3})\s+(.+)/);if(m)list.push([n,m[1].length,m[2].replace(/[*`$]|\s#+$/g,'')])}});
  $('memo').hidden=!list.length;$('memo').replaceChildren(...list.map(([n,h,t])=>{const b=btn(t,t+'(으)로 가기',()=>{if(!live)tab(true);const x=$('view').children[n];if(x)scrollTo({top:x.getBoundingClientRect().top+scrollY-60-$('stick').offsetHeight-12,behavior:still()?'auto':'smooth'})});b.className='h'+h;return b}))}
 function fit(t){const y=scrollY;t.style.height='auto';t.style.height=t.scrollHeight+4+'px';scrollTo(scrollX,y)}
-function shown(b){const d=document.createElement('div');d.className='blk';d.tabIndex=0;d.append(...render1(b.s));
+function shown(b){const d=document.createElement('div');d.className='blk';d.tabIndex=view?-1:0;d.append(...render1(b.s));
  d.onclick=()=>edit(b,d);d.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();edit(b,d)}};return d}
-function edit(b,d){const t=document.createElement('textarea');t.value=b.s;t.setAttribute('aria-label','문단 편집');d.replaceWith(t);active=t;
+function edit(b,d){if(view)return;const t=document.createElement('textarea');t.value=b.s;t.setAttribute('aria-label','문단 편집');d.replaceWith(t);active=t;
  t.oninput=()=>{b.s=t.value;sync();dirty=true;fit(t)};
  t.onblur=()=>{if(active===t)active=null;if(!t.isConnected)return;if(b.s.trim())t.replaceWith(shown(b));else{blocks=blocks.filter(x=>x!==b);t.remove()}};
  fit(t);t.focus({preventScroll:true})}
@@ -474,7 +495,7 @@ async function openEq(){let t=live?active:$('body'),n=-1,b=null,text='',a=0,z=0;
  const hit=mathAt(text,a,z);if(hit){a=hit.a;z=hit.b}
  eqAt={post:cur,n,b,text,a,z};
  try{await loadMath()}catch(e){return say(e.message)}
- if(cur!==eqAt.post||$('ed').hidden)return;
+ if(cur!==eqAt.post||$('ed').hidden||view)return;
  if(!mf){MathfieldElement.fontsDirectory='/assets/mathlive/fonts';MathfieldElement.soundsDirectory=null;mf=new MathfieldElement();mf.setAttribute('aria-label','수식 입력');$('eqf').append(mf);
   mathVirtualKeyboard.container=$('eqkb');mathVirtualKeyboard.addEventListener('geometrychange',()=>$('eqkb').style.height=mathVirtualKeyboard.boundingRect.height+'px');mf.menuItems=[];
   mf.addEventListener('input',()=>{$('eqx').value=tidy(mf.value);$('eqe').textContent=''});
@@ -558,11 +579,11 @@ function addArtifacts(files,after){if(busy)return say('앞 작업이 끝난 뒤 
   dirty=true}
  say('아티팩트를 넣었어요. 글을 저장하면 블로그에 반영돼요.')})}
 const hasFiles=e=>[...(e.dataTransfer?.types||[])].includes('Files');
-addEventListener('dragover',e=>{if(!hasFiles(e))return;e.preventDefault();const on=!$('ed').hidden&&$('ed').contains(e.target);
+addEventListener('dragover',e=>{if(!hasFiles(e))return;e.preventDefault();const on=!view&&!$('ed').hidden&&$('ed').contains(e.target);
  e.dataTransfer.dropEffect=on?'copy':'none';$('ed').classList.toggle('drop',on)});
 addEventListener('dragleave',e=>{if(!e.relatedTarget)$('ed').classList.remove('drop')});
 addEventListener('drop',e=>{if(!hasFiles(e))return;e.preventDefault();$('ed').classList.remove('drop');
- if($('ed').hidden||!$('ed').contains(e.target))return;
+ if(view||$('ed').hidden||!$('ed').contains(e.target))return;
  const n=[...$('view').children].findIndex(x=>x.contains(e.target));addArtifacts([...e.dataTransfer.files],blocks[n])});
 onbeforeunload=()=>keep();
 /* 새 버전 확인: 열 때, 앱에 돌아올 때, 켜 둔 동안 5분마다 사이트의 페이지와 비교. 인터넷이 없으면 조용히 넘어감 */
@@ -576,8 +597,9 @@ $('freshgo').onclick=()=>{if(busy)return say('지금 하는 작업이 끝나면 
  location.reload()};
 document.addEventListener('visibilitychange',check);addEventListener('pageshow',check);setInterval(check,300000);
 function start(){run(async()=>{nav=(await loadNav()).d;render();try{localStorage.setItem('gh',token)}catch(e){}
- $('token').value='';$('login').hidden=true;$('app').hidden=$('out').hidden=$('toc').hidden=false;relay();say('');setTimeout(resume,0)})}
+ $('token').value='';$('login').hidden=true;$('app').hidden=$('mode').hidden=$('out').hidden=$('toc').hidden=false;relay();say('');setTimeout(resume,0)})}
 $('in').onclick=()=>{token=$('token').value.trim();start()};
 $('out').onclick=()=>{keep();try{localStorage.removeItem('gh');localStorage.removeItem('gem')}catch(e){}dirty=false;location.reload()};
+setMode(false);
 if(token)start();
 </script></body></html>
