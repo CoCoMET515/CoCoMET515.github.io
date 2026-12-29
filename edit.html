@@ -500,7 +500,7 @@ $('save').onclick=()=>run(async()=>{const title=$('title').value.trim();if(!titl
  let {path,url,sha,i,j}=cur;const before=snap(),oldKey=key();const isNew=!path;
  if(isNew){const d=new Date().toISOString().slice(0,10),slug='post-'+Date.now();path=`_posts/${d}-${slug}.md`;url=`/${d.replace(/-/g,'/')}/${slug}.html`}
  const fm={layout:'article',...cur.fm,title,tags:$('tags').value.split(',').map(t=>t.trim()).filter(Boolean),mathjax:true,aside:{toc:true},sidebar:{nav:'math'}};
- const r=await write(path,`---\n${dump(fm)}---\n\n${$('body').value}\n`,sha);
+ const r=await write(path,`---\n${dump(fm)}---\n\n${$('body').value.replace(/\n+$/,'')}\n`,sha);
  Object.assign(cur,{path,url,sha:r.content.sha,fm});tagNow.set(url,fm.tags);
  await changeNav(m=>{const list=m[i].children=m[i].children||[];if(j===undefined){j=list.length;list.push({title,url})}else list[j]={title,url}});
  cur.j=j;$('del').hidden=false;seeLink();hold(sum(before),true,oldKey);drop(oldKey,true);dirty=snap()!==before;last='';if(dirty)keep();else $('auto').textContent='';say('저장했어요. 블로그에는 몇 분 뒤 반영돼요.')});
