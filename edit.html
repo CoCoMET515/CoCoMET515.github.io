@@ -165,7 +165,7 @@ header :focus-visible,#desk :focus-visible,#board :focus-visible{outline:3px sol
  #tools{flex-wrap:nowrap;overflow-x:auto}#tools button{flex:none}#eq{order:-1}#stick button{padding-inline:10px}.tabs span{display:none}#auto{font-size:12px}.blk h1{font-size:2rem}.blk h2{font-size:1.5rem}.blk h3{font-size:1.35rem}}
 /* 보기 모드: 고치는 버튼과 입력 칸을 숨기고 블로그와 같은 모습으로 보여 줌. 값은 블로그(index.html, _includes/head/custom.html, _sass)와 같음 */
 #head,#chalk{display:none}
-[data-mode=view] :is(#sheet>label,#tools,.tabs,#auto,#save,#del,.add,.acts,.r .new,#addcat,#list summary button){display:none}
+[data-mode=view] :is(#sheet>label,#stick,#del,.add,.acts,.r .new,#addcat,#list summary button){display:none}
 [data-mode=view] #list small{display:block}
 /* 칠판 */
 [data-mode=view] #chalk{display:block}
@@ -181,7 +181,6 @@ header :focus-visible,#desk :focus-visible,#board :focus-visible{outline:3px sol
 /* 글: 종이는 화면 가운데, 차례 메모지는 그 오른쪽 */
 [data-mode=view] #ed{gap:32px;padding:40px 20px 64px}
 [data-mode=view] #sheet{position:relative;flex:0 1 780px;padding:32px clamp(18px,5vw,60px) 40px}
-[data-mode=view] #stick{position:absolute;top:14px;right:14px;margin:0;padding:0;border:0;background:none}[data-mode=view] #stick .bar{margin:0}
 [data-mode=view] #head{display:block;margin:55px 0 16px}
 #head h1{margin:0 0 31px;color:#000;font-size:40px;line-height:1.25;overflow-wrap:anywhere}
 #head div{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:32px;font-size:13.6px}
@@ -189,7 +188,7 @@ header :focus-visible,#desk :focus-visible,#board :focus-visible{outline:3px sol
 [data-lamp=night] #head span{background:#e0cea9;color:var(--ink)}[data-lamp=night] #head time{color:var(--soft)}
 [data-mode=view] .blk{margin:0;padding:0;overflow:visible;background:none;cursor:auto}[data-mode=view] .blk>*{margin:1rem 0}
 [data-mode=view] .blk :is(h1,h2,h3,h4){margin:1.5rem 0 1rem;color:#000;line-height:1.8}
-[data-mode=view] .blk .katex-display{overflow-x:auto;overflow-y:hidden}[data-mode=view] .blk table{display:block;overflow-x:auto}
+[data-mode=view] .blk .katex-display{margin:-.5em 0;padding:.5em 0;overflow-x:auto;overflow-y:hidden}[data-mode=view] .blk table{display:block;overflow-x:auto}
 [data-mode=view] .artifact{margin:1.5rem 0}
 @media(min-width:1024px){[data-mode=view] #memo{display:block}}
 @media(min-width:1200px){[data-mode=view] #ed:has(#memo:not([hidden])) #sheet{margin-left:252px}}
