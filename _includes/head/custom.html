@@ -12,8 +12,8 @@
 :root{--desk:#dba468;--bar:#5d341e;--cream:#fff3df;--board:#24483d;--board2:#1b382f;--chalk:#f4f1e6;--paper:#fffdf8;--memo:#fff8ea;--ink:#2a1d14;--soft:#6b5747;--rule:#e2d5bf;--red:#a62c1f;--sh:rgba(35,14,0,.45);--wood:url("{{ '/assets/wood_v1.jpg' | relative_url }}")}
 [data-skin=walnut]{--desk:#a06a42;--bar:#422416}
 [data-skin=ebony]{--desk:#655046;--bar:#271b17}
-/* 밤의 종이색은 낮 색에 2700K 백열등 빛을 눈이 3200K쯤에 적응해서 본 색(화면 값 0.95, 0.865, 0.703)을 곱한 것. 회색면은 회색 종이 #e6eaf0에 같은 빛을 곱한 것 */
-[data-lamp=night]{--board:#15302a;--board2:#0e211d;--paper:#f2dbae;--memo:#f2d7a5;--rule:#c8b99b;--soft:#51453a;--sh:rgba(0,0,0,.7)}
+/* 밤의 종이색은 낮 색에 4000K 전구 빛을 눈이 적응해서 본 색(화면 값 0.95, 0.905, 0.834)을 곱한 것. 회색면은 회색 종이 #e6eaf0에 같은 빛을 곱한 것 */
+[data-lamp=night]{--board:#15302a;--board2:#0e211d;--paper:#f2e5cf;--memo:#f2e0c3;--rule:#c8c2b8;--soft:#51453a;--sh:rgba(0,0,0,.7)}
 .page__main{color:var(--ink)}
 .page__main-inner{background:var(--desk) var(--wood) 0 0/900px auto;background-blend-mode:multiply}
 /* 밤: 스탠드 불빛만 남김. background-attachment:fixed는 아이패드에서 첫 화면만 어두워지므로, 화면에 고정된 막(::before)으로 칠함 */
@@ -58,14 +58,14 @@
 /* 글·Archive·About: 책상 위 종이 */
 [data-page=post] .page__content>.main{max-width:1072px;padding:0 20px}
 [data-page=post] .col-main{box-sizing:border-box;margin:40px 0 64px;padding:32px clamp(18px,5vw,60px) 40px;background:var(--paper);box-shadow:0 1px 0 #d8c9ad,3px 4px 0 -1px #efe4cd,4px 5px 0 -1px #cdbd9f,8px 14px 26px var(--sh)}
-[data-page=post][data-lamp=night] .col-main{box-shadow:0 1px 0 #cdae7a,3px 4px 0 -1px #e3c590,4px 5px 0 -1px #c3a370,8px 14px 26px var(--sh)}
+[data-page=post][data-lamp=night] .col-main{box-shadow:0 1px 0 #cdb690,3px 4px 0 -1px #e3ceab,4px 5px 0 -1px #c3ab85,8px 14px 26px var(--sh)}
 [data-page=post] .article__content{line-height:1.8}
 [data-page=post] .article__content h1,[data-page=post] .article__content h2{border-color:var(--rule)}
 /* 태그와 링크 색도 낮·밤을 바꿀 때 배경과 함께 바로 바뀜(테마 기본값은 0.2초 동안 천천히 변함) */
 .page__main :is(.button,a){-webkit-transition:none !important;transition:none !important}
 /* 밤: 태그, 코드 칸, 표 선도 종이색에 맞춤 */
-[data-lamp=night] .page__main .button--secondary:not(.focus){background:#cabd9f;color:var(--ink)}[data-lamp=night] .page__main .button--secondary:not(.focus):hover{background:#bcb096}
-[data-lamp=night] .article__content pre.highlight{background:#dacaa9 !important}[data-lamp=night] .article__content table :is(th,td){border-color:var(--rule)}
+[data-lamp=night] .page__main .button--secondary:not(.focus){background:#cac5bd;color:var(--ink)}[data-lamp=night] .page__main .button--secondary:not(.focus):hover{background:#bcb9b3}
+[data-lamp=night] .article__content pre.highlight{background:#dbd4c8 !important}[data-lamp=night] .article__content table :is(th,td){border-color:var(--rule)}
 /* 노란 종이에서 흐려지는 링크와 회색 글자는 진하게 */
 [data-lamp=night] .page__main :is(.article__content a:not(.button),.edit-on-github){color:var(--red)}
 [data-lamp=night] .page__main :is(.article__info,.license,.article__section-navigator,.item__meta) :is(span,p,li,i),[data-lamp=night] .page__main :is(.license,.item__meta){color:var(--soft)}

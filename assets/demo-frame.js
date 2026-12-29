@@ -5,9 +5,9 @@
 (function () {
   if (parent === self) return;
   var root = document.documentElement, night = root.hasAttribute('data-fit'), s = document.createElement('style');
-  s.textContent = '[data-lamp=night]{--bg:#f2dbae;--fg:#2a1d14;--mu:#51402f;--rule:#c8b99b;--soft:#dacaa9;--c1:#1f5488;--c2:#8f3a06;--pu:#65298d;--ok:#155a3d}' +
-    '[data-lamp=night] :is(canvas,svg){mix-blend-mode:multiply}[data-lamp=night] .view #c{background:#e6ecf7}[data-lamp=night] .seg button:not([aria-pressed=true]):hover,[data-lamp=night] .btn:not(.play):hover{background:#cabd9f}[data-lamp=night] .eq>div.on{background:#c2bf9f}' +
-    '[data-lamp=night] input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--a,var(--c1)) var(--p,50%),#b0a891 var(--p,50%))}[data-lamp=night] input[type=range]::-moz-range-track{background:linear-gradient(90deg,var(--a,var(--c1)) var(--p,50%),#b0a891 var(--p,50%))}';
+  s.textContent = '[data-lamp=night]{--bg:#f2e5cf;--fg:#2a1d14;--mu:#51402f;--rule:#c8c2b8;--soft:#dbd4c8;--c1:#1f5488;--c2:#8f3a06;--pu:#65298d;--ok:#155a3d}' +
+    '[data-lamp=night] :is(canvas,svg){mix-blend-mode:multiply}[data-lamp=night] .view #c{background:#e6ecf7}[data-lamp=night] .seg button:not([aria-pressed=true]):hover,[data-lamp=night] .btn:not(.play):hover{background:#cac5bd}[data-lamp=night] .eq>div.on{background:#c2c8bd}' +
+    '[data-lamp=night] input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--a,var(--c1)) var(--p,50%),#b0b0ac var(--p,50%))}[data-lamp=night] input[type=range]::-moz-range-track{background:linear-gradient(90deg,var(--a,var(--c1)) var(--p,50%),#b0b0ac var(--p,50%))}';
   if (night) document.head.append(s);
   addEventListener('message', function (e) {
     var d = e.data; if (e.source !== parent || !d || d.type !== 'demo-lamp') return;

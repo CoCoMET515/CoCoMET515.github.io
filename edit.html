@@ -16,13 +16,13 @@
 <meta name="apple-mobile-web-app-title" content="EDITOR">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap">
-<link rel="stylesheet" href="/assets/artifact.css?v=3">
+<link rel="stylesheet" href="/assets/artifact.css?v=4">
 <style>
 /* 수학 서재 디자인: 색과 모양은 블로그(_includes/head/custom.html, index.html, _includes/contents.html)와 같은 값 */
 :root{--desk:#dba468;--bar:#5d341e;--cream:#fff3df;--board:#24483d;--board2:#1b382f;--chalk:#f4f1e6;--paper:#fffdf8;--memo:#fff8ea;--field:#fff;--ink:#2a1d14;--soft:#6b5747;--rule:#e2d5bf;--red:#a62c1f;--accent:#8a4b26;--code:#f6f0e6;--sh:rgba(35,14,0,.45);--wood:url("/assets/wood_v1.jpg")}
 [data-skin=walnut]{--desk:#a06a42;--bar:#422416}
 [data-skin=ebony]{--desk:#655046;--bar:#271b17}
-[data-lamp=night]{--board:#15302a;--board2:#0e211d;--paper:#f2dbae;--memo:#f2d7a5;--field:#f2ddb3;--rule:#c8b99b;--soft:#51453a;--code:#dacaa9;--sh:rgba(0,0,0,.7)}
+[data-lamp=night]{--board:#15302a;--board2:#0e211d;--paper:#f2e5cf;--memo:#f2e0c3;--field:#f2e7d5;--rule:#c8c2b8;--soft:#51453a;--code:#dbd4c8;--sh:rgba(0,0,0,.7)}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--desk) var(--wood) 0 0/900px auto;background-blend-mode:multiply}
@@ -183,8 +183,8 @@ header :focus-visible,#desk :focus-visible,#board :focus-visible{outline:3px sol
 #head h1{margin:0 0 31px;color:#000;font-size:40px;line-height:1.25;overflow-wrap:anywhere}
 #head div{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:32px;font-size:13.6px}
 #head span{padding:5px 8px;border-radius:96px;background:#f2f2f2;color:#333;font-weight:700;line-height:1}#head time{margin-left:auto;color:#888}
-[data-lamp=night] #sheet{box-shadow:0 1px 0 #cdae7a,3px 4px 0 -1px #e3c590,4px 5px 0 -1px #c3a370,8px 14px 26px var(--sh)}
-[data-lamp=night] #head span{background:#cabd9f;color:var(--ink)}[data-lamp=night] #head time{color:var(--soft)}
+[data-lamp=night] #sheet{box-shadow:0 1px 0 #cdb690,3px 4px 0 -1px #e3ceab,4px 5px 0 -1px #c3ab85,8px 14px 26px var(--sh)}
+[data-lamp=night] #head span{background:#cac5bd;color:var(--ink)}[data-lamp=night] #head time{color:var(--soft)}
 [data-mode=view] .blk{margin:0;padding:0;overflow:visible;background:none;cursor:auto}[data-mode=view] .blk>*{margin:1rem 0}
 [data-mode=view] .blk :is(h1,h2,h3,h4){margin:1.5rem 0 1rem;color:#000;line-height:1.8}
 [data-mode=view] .blk .katex-display{margin:-.5em 0;padding:.5em 0;overflow-x:auto;overflow-y:hidden}[data-mode=view] .blk table{display:block;overflow-x:auto}
@@ -209,7 +209,7 @@ header :focus-visible,#desk :focus-visible,#board :focus-visible{outline:3px sol
 /* 태그: 블로그의 Archive처럼 태그와 그 글 목록 */
 #head span{padding:0;background:none}#head span button,#tagl button{min-height:24px;padding:5px 8px;border:0;border-radius:96px;background:#f2f2f2;color:#333;font-size:13.6px;font-weight:700;line-height:1}
 #tagl button{min-height:32px;padding:5px 12px;font-size:15px}#tagl [aria-pressed=true]{background:var(--accent);color:#fff}#tagl sup{margin-left:3px;font-size:11px}
-[data-lamp=night] #head span button,[data-lamp=night] #tagl button:not([aria-pressed=true]){background:#cabd9f;color:var(--ink)}
+[data-lamp=night] #head span button,[data-lamp=night] #tagl button:not([aria-pressed=true]){background:#cac5bd;color:var(--ink)}
 @media(hover:hover){#head span button:hover,#tagl button:not([aria-pressed=true]):hover{background:var(--rule)}}
 #tagd{width:min(620px,calc(100vw - 24px));max-height:80vh;padding:20px 24px 28px;background:var(--paper)}#tagd .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:22px}#tagx{width:44px;height:44px;border:0;background:none}
 #tagl{display:flex;flex-wrap:wrap;gap:6px}#tagr h2{margin:20px 0 4px;font-size:24px}#tagr button{display:flex;gap:16px;align-items:baseline;width:100%;min-height:44px;padding:8px 4px;border:0;border-radius:6px;background:none;font-size:16px;font-weight:700;text-align:left;overflow-wrap:anywhere}#tagr small{flex:none;width:3.6em;color:var(--soft);font-weight:400}
@@ -227,7 +227,7 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents,#find,#tagd))>div{disp
 #penc{display:block;width:100%;height:min(50vh,420px);margin:10px 0;box-sizing:border-box;border:1px solid var(--rule);border-radius:6px;background:#fff;touch-action:none;cursor:crosshair}
 #penm{margin:0 0 8px;min-height:1.6em}#penk:not([hidden]){display:block!important;margin-bottom:10px}#pen>div{flex-wrap:wrap}
 </style>
-<link rel="stylesheet" href="/assets/desk.css?v=6"><script src="/assets/desk.js?v=7"></script></head><body>
+<link rel="stylesheet" href="/assets/desk.css?v=7"><script src="/assets/desk.js?v=8"></script></head><body>
 <header><div><button id="toc" aria-haspopup="dialog" aria-label="목차" title="목차" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 <div class="brand"><button id="home" title="처음 화면으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.7,22.3c5.7-5.7,11.3-5.7,17,0c3.3-3.3,3.5-5.3,0.8-6c2.7,0.7,3.5-1.1,2.3-5.6s-3.3-5.2-6.3-2.1c3-3,2.3-5.2-2.1-6.3S7,1.8,7.7,4.6C7,1.8,5,2.1,1.7,5.3C7.3,11,7.3,16.7,1.7,22.3"/></svg>EDIT</button></div>
 <button id="seek" aria-label="글 찾기" title="글 찾기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg></button>
