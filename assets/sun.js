@@ -19,6 +19,14 @@ const NAME={auto:'자동',dawn:'일출',day:'낮',dusk:'일몰',night:'밤'},clo
 const PEAK=1.035,ROOM=.065,BULB=[1,.949,.87],AIR=[.75,.95,1],tone=v=>Math.min(1,v)**(1/2.2);
 /* v가 a와 b 사이면 1. 창틀에서 멀수록 그림자 가장자리가 흐려짐(w) */
 const soft=(v,a,b,w)=>{const f=t=>t<=-w?0:t>=w?1:.5+t/w*(.75-.25*(t/w)**2);return f(v-a)*f(b-v)};
+/* 햇살과 그늘의 실제 색. 밝기(휘도)는 그대로 두고 색만 바꿈
+   sunlight: 5778K 태양 빛이 공기(레일리), 먼지(옹스트롬 0.1, 보통 맑은 날), 오존을 m만큼 지나고 남은 빛을 380~780nm에서 더해(CIE 1931) 화면 색으로 바꿈. 일출과 일몰에 약 2700K, 낮에 약 4500K
+   skylight: 하늘빛(CIE 주광)의 색. T는 색온도(K) */
+const LUM=c=>.2126*c[0]+.7152*c[1]+.0722*c[2],fit=(c,to)=>{const k=LUM(to)/LUM(c);return c.map(v=>v*k)},
+ toRGB=(x,y,z)=>[3.2406*x-1.5372*y-.4986*z,-.9689*x+1.8758*y+.0415*z,.0557*x-.204*y+1.057*z].map(v=>Math.max(0,v)),bell=(l,m,a,b)=>Math.exp(-.5*((l-m)*(l<m?a:b))**2),
+ sunlight=m=>{let x=0,y=0,z=0;for(let l=380;l<=780;l+=5){const u=l/1000,e=u**-5/(Math.exp(14387.769/l/5.778)-1)*Math.exp(-m*(.008735*u**-4.08+.1*u**-1.3+.0375*Math.exp(-(((l-600)/62)**2))));
+  x+=e*(1.056*bell(l,599.8,.0264,.0323)+.362*bell(l,442,.0624,.0374)-.065*bell(l,501.1,.049,.0382));y+=e*(.821*bell(l,568.8,.0213,.0247)+.286*bell(l,530.9,.0613,.0322));z+=e*(1.217*bell(l,437,.0845,.0278)+.681*bell(l,459,.0385,.0725))}return toRGB(x,y,z)},
+ skylight=T=>{const t=1e3/T,x=T<=7000?.244063+.09911*t+2.9678*t*t-4.607*t**3:.23704+.24748*t+1.9018*t*t-2.0064*t**3,y=-3*x*x+2.87*x-.275;return toRGB(x/y,1,(1-x-y)/y)};
 const SUN=window.SUN={mode:'auto',
  /* 그 자리(cm)에 햇빛이 드는 정도. x: 가운데에서 오른쪽으로, y: 책상에서의 높이, z: 칠판에서의 거리. 해 쪽으로 선을 그어 150cm 옆 창문(창 두 개, 창살)을 지나는지 봄 */
  beam(x,y,z){if(!SUN.sun[0])return 0;const t=150-SUN.side*x,Y=y+t*SUN.tan,Z=z+t*.28,w=.6+t*.014;return(soft(Y,6,72,w)+soft(Y,77,128,w))*(soft(Z,14,42,w)+soft(Z,46,74,w)+soft(Z,92,120,w)+soft(Z,124,152,w))},
@@ -31,11 +39,12 @@ const PAPER={'--paper':['f2e4cd','fffdf8'],'--memo':['f2e0c1','fff8ea'],'--rule'
 let last='';
 function update(){
  const t=times()[SUN.mode],[al,side]=sunAt(t),key=SUN.mode+al.toFixed(2);if(key===last)return;last=key;
- /* 햇빛 색: 해가 낮을수록 공기를 오래 지나 파란빛부터 줄어듦(저녁에는 먼지가 많아 조금 더 붉게). m: 지나는 공기의 양 */
+ /* 먼저 햇빛과 하늘빛의 밝기를 정하고, 아래에서 실제 색을 입힘. m: 지나는 공기의 양 */
  const h=Math.max(al,.1),m=1/(Math.sin(h*rad)+.50572*(h+6.07995)**-1.6364),raw=[.045,.095,.2].map(k=>Math.exp(-k*Math.min(m,16))),st=ease(al,.6,4)*(1-ease(al,24,34));
  SUN.al=al;SUN.side=side;SUN.tan=Math.tan(Math.max(al,.2)*rad);SUN.on=1-ease(al,1,5);
  SUN.sun=st>.004?raw.map(v=>(v/raw[0])**(side<0?.8:1.1)*st*(side<0?1:.95)*.95):[0,0,0];
  const sky=ease(al,-7,3)*.2+ease(al,1,24)*.78,w=ease(al,0,20),tw=side<0?[.92,.95,1.12]:[1.02,.86,1.02];SUN.amb=tw.map((v,i)=>sky*mix(v,[1.02,1,.97][i],w));
+ if(SUN.sun[0])SUN.sun=fit(sunlight(m),SUN.sun);if(sky>.001)SUN.amb=fit(skylight(mix(9000,7500,ease(al,-6,6))),SUN.amb);
  const k=ease(al,-3,18),warm=(1-SUN.on)*(1-w);
  for(const n in PAPER)root.style.setProperty(n,'rgb('+[0,1,2].map(i=>Math.round(mix(hex(PAPER[n][0],i),hex(PAPER[n][1],i),k)*(1-warm*[0,.012,.05][i])))+')');
  /* --led: 스스로 빛나는 그래프(80cd/m²)를 전구 밑 분필(120cd/m²)에 견준 화면 값 */
