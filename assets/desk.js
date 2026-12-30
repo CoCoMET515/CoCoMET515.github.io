@@ -42,13 +42,16 @@ window.deskLayout=(D,P,B)=>{
     /* 직선 조명: 1m당 6W(전구 5W가 기준 1). 위 나무판 밑, 칠판에서 G(25cm)만큼 앞에 칠판 너비의 90% 길이로 숨어 있음. 짧은 전구가 이어진 것으로 보고 끝에서 끝까지 더함(적분).
        c: 면에서 조명이 있는 직선까지의 수직 거리, q: 점에서 그 직선까지 거리의 제곱 */
     line=(x,c,q)=>{const f=t=>t/Math.sqrt(t*t+q);return 6/5*.3*h*c/q*(f(W*.95-x)-f(W*.05-x))},
+    /* pw: 5W 전구의 몇 배인지(메뉴의 전구 밝기 슬라이더). 직선 조명은 그대로 둠.
+       eye: 5W보다 밝으면 화면 한계(.9)에서 뚝 잘려 둥근 테두리가 생기므로, 밝은 곳만 부드럽게 눌러 한계 안에 담음. 5W까지는 식 그대로 */
+    pw=SUN.watt/5,knee=.9/pw,eye=e=>pw<=1||e<=knee?e:knee+(.9-knee)*(1-Math.exp((knee-e)/(.9-knee))),
     /* 자리마다 전구 빛과 햇빛을 더한 화면 값. 햇빛은 똑바로 선 칠판(seeB)과 거기서 꺾인 책상(seeD)이 해를 마주 보는 만큼 받음 */
-    cm=h/30,seeB=SUN.face(0,1),seeD=SUN.face(sin,cos),onBoard=(x,y)=>{const u=x-X,v=y-py;return SUN.rgb(h*h*pz/(u*u+v*v+pz*pz)**1.5+line(x,G,G*G+(y+H)**2),SUN.beam(u/cm,-y/cm,0),1,seeB)},
+    cm=h/30,seeB=SUN.face(0,1),seeD=SUN.face(sin,cos),onBoard=(x,y)=>{const u=x-X,v=y-py;return SUN.rgb(eye(pw*h*h*pz/(u*u+v*v+pz*pz)**1.5+line(x,G,G*G+(y+H)**2)),SUN.beam(u/cm,-y/cm,0),1,seeB)},
     /* 책상에 닿는 전구 빛(bulb)과 직선 조명 빛(strip), 햇빛이 드는 정도(ray). z: 책상에서의 높이(태블릿 표지는 두께만큼 위)
        햇빛도 책상이 꺾인 각도대로 셈: 칠판에서 s만큼 간 곳은 칠판 아래 끝보다 s·cos만큼 아래, s·sin만큼 앞. */
-    bulb=(x,s)=>(1+((x-X)/h)**2+((s-Y)/h)**2)**-1.5,strip=(x,s)=>line(x,sin*H+cos*G,(H+s*cos)**2+(G-s*sin)**2),
+    bulb=(x,s)=>pw*(1+((x-X)/h)**2+((s-Y)/h)**2)**-1.5,strip=(x,s)=>line(x,sin*H+cos*G,(H+s*cos)**2+(G-s*sin)**2),
     ray=(x,s,z=0)=>SUN.beam((x-X)/cm,(z*sin-s*cos)/cm,(s*sin+z*cos)/cm),
-    onDesk=(x,s,z=0)=>SUN.rgb(bulb(x,s)+strip(x,s),ray(x,s,z),1,seeD),
+    onDesk=(x,s,z=0)=>SUN.rgb(eye(bulb(x,s)+strip(x,s)),ray(x,s,z),1,seeD),
     lit=p=>p[1]/255,sunny=SUN.sun[0]?1:0,
     layer=e=>{let c=e.querySelector('.lm');if(!c){c=document.createElement('canvas');c.className='lm';c.setAttribute('aria-hidden',true);e.append(c)}return c},
     /* 빛 그림을 c에 그림. (x0, s0)에서 시작하는 pw×ph 크기, 가로 n칸 */
@@ -71,7 +74,7 @@ window.deskLayout=(D,P,B)=>{
       const D0=Math.max(0,D),b=ray(x,s);let e=0,f=0;
       if(SUN.on){const v=bulb(x,s),z=d/h,w=strip(x,s);let a=0,t=0;for(const p of XS){const r=((p-x)**2+(sL-s)**2+hL*hL)**-1.5;t+=r;a+=r*pass(x,s,(p-x)*d/hL,(sL-s)*d/hL,W*.1*d/hL)}
        f=v+w;e=v*pass(x,s,(X-x)*z,(Y-s)*z,3*cm*z)+w*a/t}
-      const full=SUN.rgb(f,b,1,seeD),dim=SUN.rgb(e,b&&b*pass(x,s,sx,sy,1+sun*.05),1-.5*(1-D0/Math.hypot(D0,d)),seeD);
+      const full=SUN.rgb(eye(f),b,1,seeD),dim=SUN.rgb(eye(e),b&&b*pass(x,s,sx,sy,1+sun*.05),1-.5*(1-D0/Math.hypot(D0,d)),seeD);
       for(let i=0;i<3;i++)m.data[o+i]=255*Math.min(1,dim[i]/Math.max(1,full[i]))}
      g.putImageData(m,0,0);return{c,x:x0,y:y0,w:n*q,h:k*q}};
    const wd=P.querySelector('.wood'),base=cast(document.createElement('canvas'),wd.offsetLeft,0,wd.offsetWidth,P.clientHeight,sunny?260:96),shades=[];
