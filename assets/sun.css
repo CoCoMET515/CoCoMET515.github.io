@@ -4,11 +4,17 @@
 [data-lit] .page__main-inner:not(:has(.artifact--full)),body:has(>#woodlight){isolation:isolate}
 /* 스탠드 단추와 시간대, 날씨 메뉴 */
 [data-bulb] #lamp .glow{fill:#ffd676;stroke:#ffd676}
-#times{position:fixed;z-index:50;display:grid;width:206px;padding:6px;border:1px solid rgba(255,235,205,.25);border-radius:12px;background:#3a2012;box-shadow:0 10px 30px rgba(0,0,0,.55);color:#fff3df;line-height:1.3}#times[hidden]{display:none}
+#times{position:fixed;z-index:50;display:grid;width:252px;max-height:calc(100dvh - 76px);overflow-y:auto;padding:6px;border:1px solid rgba(255,235,205,.25);border-radius:12px;background:#3a2012;box-shadow:0 10px 30px rgba(0,0,0,.55);color:#fff3df;line-height:1.3}#times[hidden]{display:none}
 #times button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;height:auto;min-height:46px;margin:0;padding:4px 12px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;font-size:16px;font-weight:700;white-space:nowrap;cursor:pointer}
 #times small{color:#e0c8ab;font-size:14px;font-weight:400}#times button[aria-pressed=true]{background:#5d341e;box-shadow:inset 0 0 0 1px #ffd37a}#times button:focus-visible{outline:3px solid #ffcf6b}
 @media(hover:hover){#times button:hover{background:#5d341e}}
-#times .sky:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,235,205,.25)}#times .sky button{justify-content:center}
+#times>div:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:4px}#times>div>b{grid-column:1/-1;padding:4px 12px 0;color:#e0c8ab;font-size:14px;font-weight:400}#times button:not([value=auto]){justify-content:center}#times button[value=auto]{grid-column:1/-1}
+#times .sky{margin-top:6px;padding-top:4px;border-top:1px solid rgba(255,235,205,.25)}#times .sky a{grid-column:1/-1;padding:8px 12px 6px;color:#e0c8ab;font-size:13px;font-weight:400;text-align:left;text-decoration:underline!important;text-underline-offset:3px}
+/* 시각 슬라이더 */
+#times .dial{grid-column:1/-1;display:block;margin:0;padding:4px 12px 2px;color:inherit;font-size:16px;font-weight:700}#times .dial span{display:flex;justify-content:space-between}#times output{font-variant-numeric:tabular-nums}
+#times input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;padding:0;border:0;background:none;cursor:pointer;touch-action:none}#times input:focus-visible{outline:3px solid #ffcf6b;outline-offset:-2px;border-radius:8px}
+#times input::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:var(--day);box-shadow:0 0 0 1px rgba(255,235,205,.3)}#times input::-moz-range-track{height:12px;border-radius:6px;background:var(--day);box-shadow:0 0 0 1px rgba(255,235,205,.3)}
+#times input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-8px;border:3px solid #3a2012;border-radius:50%;background:#ffd37a;box-shadow:0 0 0 1px #ffd37a}#times input::-moz-range-thumb{width:22px;height:22px;border:3px solid #3a2012;border-radius:50%;background:#ffd37a;box-shadow:0 0 0 1px #ffd37a}
 /* 날씨(assets/weather.js가 그림). 홈의 칠판과 책상 앞에만 있음. 책을 펴면 글을 읽기 쉽게 거의 지움 */
 #weather{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:1;pointer-events:none;transition:opacity .4s}
 #room:has(.spread:not([hidden])) #weather{opacity:.12}

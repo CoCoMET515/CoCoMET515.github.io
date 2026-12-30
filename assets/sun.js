@@ -1,6 +1,6 @@
 /* 시간대 불빛. 블로그(_includes/head/custom.html)와 편집 화면(edit.html)이 함께 씀. 고치면 두 곳의 ?v= 숫자를 올릴 것
-   자동: 지금 서울의 해 높이대로. 일출·낮·일몰·밤: 스탠드 단추에서 고른 것(blog-time에 기억).
-   날씨: 맑음·흐림·비·눈. 같은 단추에서 고름(blog-weather에 기억, 처음에는 맑음). 칠판과 책상이 보이는 홈에만 넣고, 글과 목록 화면은 늘 맑음. 빛만 여기서 바꾸고, 떨어지는 비와 눈은 assets/weather.js가 그림
+   자동: 지금 서울의 해 높이대로. 낮·밤, 슬라이더로 정한 시각(자정부터 센 분): 스탠드 단추에서 고른 것(blog-time에 기억).
+   날씨: 자동(지금 서울의 날씨)·맑음·흐림·비·눈. 같은 단추에서 고름(blog-weather에 기억, 처음에는 자동). 칠판과 책상이 보이는 홈에만 넣고, 글과 목록 화면은 늘 맑음. 빛만 여기서 바꾸고, 떨어지는 비와 눈은 assets/weather.js가 그림
    화면이 그려지기 전에 색이 정해지도록 <head>에서 부름. 책상과 칠판(assets/desk.js)은 window.SUN의 값을 쓰고, 바뀔 때마다 sunchange를 받아 다시 그림
    <html>에 붙이는 것 - data-lit: 빛을 계산하는 중, data-bulb: 전구가 켜짐, data-sky: 날씨, data-lamp: 종이가 누르스름하면 night, 거의 하야면 day(글 속 시뮬레이터 색도 이것을 따름) */
 {
@@ -12,9 +12,9 @@ const sunAt=m=>{const g=2*Math.PI/365*(day()-1+(m/60-21)/24),eq=229.18*(.000075+
  de=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g),ha=((m+eq+4*126.98-540)/4-180)*rad,la=37.57*rad;
  return[Math.asin(Math.sin(la)*Math.sin(de)+Math.cos(la)*Math.cos(de)*Math.cos(ha))/rad,Math.atan2(-Math.cos(de)*Math.sin(ha),Math.cos(la)*Math.sin(de)-Math.sin(la)*Math.cos(de)*Math.cos(ha))]};
 const cross=(a,b)=>{const up=sunAt(b)[0]>sunAt(a)[0];for(let i=0;i<20;i++){const m=(a+b)/2;if((sunAt(m)[0]>-.833)===up)b=m;else a=m}return a};
-/* 일출은 해 뜨고 40분 뒤, 일몰은 해 지기 40분 전: 햇빛이 붉고 그림자가 긴 때 */
-const snap=v=>Math.round(v/5)*5,times=()=>{const r=cross(180,720),s=cross(780,1300);return{auto:now(),dawn:snap(r+40),day:snap((r+s)/2),dusk:snap(s-40),night:1260}};
-const NAME={auto:'자동',dawn:'일출',day:'낮',dusk:'일몰',night:'밤'},SKIES={clear:'맑음',cloud:'흐림',rain:'비',snow:'눈'},
+/* rise, set: 해 뜨고 지는 시각. dawn, dusk: 전에 있던 일출·일몰 단추의 시각(예전에 고른 사람의 기억을 시각으로 바꿀 때만 씀) */
+const snap=v=>Math.round(v/5)*5,times=()=>{const r=cross(180,720),s=cross(780,1300);return{rise:r,set:s,auto:now(),dawn:snap(r+40),day:snap((r+s)/2),dusk:snap(s-40),night:1260}};
+const NAME={auto:'자동',day:'낮',night:'밤'},SKIES={auto:'자동',clear:'맑음',cloud:'흐림',rain:'비',snow:'눈'},
  /* 날씨마다 [낮의 밝기, 빛의 색, 전구를 켜는 정도, 종이가 하얀 정도]. 구름이 해를 가려 햇살과 또렷한 그림자가 없음. 보기 편하게 정한 값(비 오는 낮에는 전구를 켜 아늑하게) */
  DULL={cloud:[.93,[.98,1,1.04],0,.9],rain:[.46,[.92,1,1.1],.6,.5],snow:[.9,[.97,1,1.06],0,.95]},clock=m=>(m<720?'오전 ':'오후 ')+(Math.floor(m/60)%12||12)+':'+String(m%60).padStart(2,'0');
 
@@ -48,7 +48,7 @@ const SKY=[
  air=al=>{const n=SKY.length-1;let i=0;while(i<n-1&&SKY[i+1][0]<al)i++;const a=SKY[i],b=SKY[i+1],k=Math.max(0,Math.min(1,(al-a[0])/(b[0]-a[0])));return a.map((v,j)=>v+(b[j]-v)*k)};
 /* 화면 한계(1)를 넘은 색은 셋을 같은 비율로 줄임. 밝기는 실제와 달라도 색조는 실제 그대로 남음 */
 const clip=c=>{const p=Math.max(1,...c);return c.map(v=>v/p)};
-const SUN=window.SUN={mode:'auto',sky:'clear',pick:'clear',
+const SUN=window.SUN={mode:'auto',sky:'clear',pick:'auto',
  /* 칠판은 남쪽을 봄. 그래서 오른쪽이 동쪽이고, 해는 아침에 오른쪽, 한낮에 등 뒤, 저녁에 왼쪽에 있음.
     side: 해가 있는 쪽(1 오른쪽, -1 왼쪽), 해 쪽으로 옆으로 1cm 갈 때 tan만큼 위로, dz만큼 칠판에서 멀어짐(해가 칠판 뒤에 있으면 -)
     face: 방향이 (0, ny, nz)인 면이 해를 마주 보는 정도(코사인. 등지면 0) */
@@ -64,17 +64,29 @@ const SUN=window.SUN={mode:'auto',sky:'clear',pick:'clear',
  rgb(E,b,o=1,k=1){const v=[0,1,2].map(i=>SUN.on*(PEAK*E*BULB[i]**2.2+ROOM*AIR[i]*o)+SUN.amb[i]*o),c=clip(v);if(!SUN.sun[0])return c.map(w=>255*tone(w));
   /* 둘 다 한계에 닿으면 햇살이 든 곳이 그늘보다 어두워질 수 있어, 그늘을 색조 그대로 줄여 햇살이 1.1배는 밝게 함(실제 차이가 그보다 작으면 실제만큼) */
   const t=v.map((w,i)=>w+SUN.sun[i]*k),s=clip(t),d=Math.min(1,LUM(s)/LUM(c)/Math.min(1.1,LUM(t)/LUM(v)));return c.map((w,i)=>255*tone(w*d+(s[i]-w*d)*b))},
- set(m){SUN.mode=NAME[m]?m:'auto';try{localStorage.setItem('blog-time',SUN.mode)}catch(e){}update()},
- setSky(k){SUN.pick=SKIES[k]?k:'clear';try{localStorage.setItem('blog-weather',SUN.pick)}catch(e){}update()}};
+ set(m){SUN.mode=mode(m)||'auto';try{localStorage.setItem('blog-time',SUN.mode)}catch(e){}update()},
+ setSky(k){SUN.pick=SKIES[k]?k:'auto';try{localStorage.setItem('blog-weather',SUN.pick)}catch(e){}update()}};
 
 /* 종이색: 밤에는 낮 색에 전구 빛의 0.95배를 곱한 색. 해가 뜨면 낮 색으로 감. 화면 전체가 같은 색(태블릿처럼) */
 const PAPER={'--paper':['f2e4cd','fffdf8'],'--memo':['f2e0c1','fff8ea'],'--rule':['c8c1b6','e2d5bf'],'--gray':['dad3c6','e6eaf0']},hex=(s,i)=>parseInt(s.substr(i*2,2),16);
 /* 날씨를 넣는 화면인지. 블로그는 홈, 편집 화면은 칠판과 책상(#room)이 보일 때만. pick: 고른 날씨, sky: 지금 화면의 날씨 */
 const home=()=>root.dataset.page?root.dataset.page==='home':!!document.getElementById('room')?.offsetHeight;
+/* 고른 시각: 이름이거나 분(0~1439). 옛 이름은 분으로 바꿈 */
+const mode=m=>NAME[m]?m:m==='dawn'||m==='dusk'?String(times()[m]):/^\d{1,4}$/.test(m)&&+m<1440?String(+m):'';
+/* 자동 날씨: 서울의 지금 날씨 번호(WMO)를 Open-Meteo에서 받음. 15분에 한 번만 묻고 blog-weather-now에 담아 둠. 3시간이 지난 것은 쓰지 않고, 모르면 맑음.
+   번호: 0~2 맑음(구름 조금), 3 흐림, 45~48 안개, 51~67·80~82 비, 71~77·85~86 눈, 95~99 뇌우 */
+const FROM='https://api.open-meteo.com/v1/forecast?latitude=37.57&longitude=126.98&current=weather_code',
+ kind=n=>n>=71&&n<=77||n===85||n===86?'snow':n>=51?'rain':n>=3?'cloud':'clear';
+let live=null,asked=0,lost=false;
+const hear=s=>{try{const v=JSON.parse(s);if(v&&DULL[v.k]||v?.k==='clear')live=v}catch(e){}},real=()=>live&&Math.abs(Date.now()-live.at)<108e5?live.k:'';
+function ask(){
+ if(SUN.pick!=='auto'||document.hidden||!home()||Date.now()-asked<3e5||live&&Math.abs(Date.now()-live.at)<9e5)return;asked=Date.now();
+ fetch(FROM,{credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.json()).then(d=>{const n=d.current.weather_code;if(!Number.isFinite(n))throw 0;
+  live={k:kind(n),at:Date.now()};lost=false;try{localStorage.setItem('blog-weather-now',JSON.stringify(live))}catch(e){}update()}).catch(()=>{lost=true;mark()})}
 let last='';
 function update(){
- SUN.sky=home()?SUN.pick:'clear';
- const t=times()[SUN.mode],[al,az]=sunAt(t),key=SUN.mode+SUN.sky+al.toFixed(2)+'/'+az.toFixed(3);if(key===last)return;last=key;
+ ask();SUN.sky=!home()?'clear':SUN.pick==='auto'?real()||'clear':SUN.pick;
+ const t=times()[SUN.mode]??+SUN.mode,[al,az]=sunAt(t),key=SUN.mode+SUN.sky+al.toFixed(2)+'/'+az.toFixed(3);if(key===last)return mark();last=key;
  const ex=Math.sin(az),wide=Math.max(.02,Math.abs(ex));
  SUN.al=al;SUN.side=ex<0?-1:1;SUN.tan=Math.tan(Math.max(al,.2)*rad)/wide;SUN.dz=-Math.cos(az)/wide;SUN.on=1-ease(al,1,5);
  SUN.sun=[0,0,0];
@@ -104,19 +116,29 @@ function wood(){
 SUN.paint=()=>{const c=document.getElementById('woodlight');if(c){c.width=pic.width;c.height=pic.height;c.getContext('2d').drawImage(pic,0,0)}};
 
 /* 스탠드 단추(#lamp)를 누르면 나오는 시간대와 날씨 메뉴 */
-let lamp,menu;
+let lamp,menu,dial;
 function mark(){
- if(!lamp)return;const at=home();lamp.title='시간대: '+NAME[SUN.mode]+(at?', 날씨: '+SKIES[SUN.pick]:'');menu.querySelector('.sky').hidden=!at;lamp.setAttribute('aria-label',lamp.title);const t=times();
+ if(!lamp)return;const at=home(),t=times(),m=t[SUN.mode]??+SUN.mode,now=real(),$=q=>menu.querySelector(q);
+ lamp.title='시간: '+(NAME[SUN.mode]||clock(m))+(at?', 날씨: '+SKIES[SUN.pick]:'');lamp.setAttribute('aria-label',lamp.title);$('.sky').hidden=!at;
+ for(const b of menu.querySelectorAll('.hours button'))b.setAttribute('aria-pressed',b.value===SUN.mode);
  for(const b of menu.querySelectorAll('.sky button'))b.setAttribute('aria-pressed',b.value===SUN.pick);
- for(const b of menu.querySelectorAll('.hours button')){b.setAttribute('aria-pressed',b.value===SUN.mode);b.lastChild.textContent=b.value==='auto'?'지금 '+clock(t.auto):clock(t[b.value])}}
+ $('.hours small').textContent='지금 '+clock(t.auto);$('.sky small').textContent=now?'지금 '+SKIES[now]:SUN.pick!=='auto'?'서울 날씨':lost?'못 받아서 맑음':'받는 중';
+ dial.value=m;dial.setAttribute('aria-valuetext',clock(m));$('output').textContent=clock(m);
+ /* 슬라이더 바탕: 밤, 해 뜰 때, 낮, 해 질 때의 하늘색 */
+ const p=v=>(v/14.4).toFixed(1)+'%';dial.style.setProperty('--day',`linear-gradient(90deg,#1c2440 ${p(t.rise-50)},#e59a5b ${p(t.rise+10)},#a9cbe6 ${p(t.rise+100)},#a9cbe6 ${p(t.set-100)},#e59a5b ${p(t.set-10)},#1c2440 ${p(t.set+50)})`)}
 function open(v){
  menu.hidden=!v;lamp.setAttribute('aria-expanded',v);if(!v)return;mark();
  const r=lamp.getBoundingClientRect(),w=menu.offsetWidth;menu.style.top=r.bottom+6+'px';menu.style.left=Math.max(8,Math.min(root.clientWidth-w-8,r.left+r.width/2-w/2))+'px'}
 addEventListener('DOMContentLoaded',()=>{
  lamp=document.getElementById('lamp');if(!lamp)return;
- menu=document.createElement('div');menu.id='times';menu.hidden=true;const part=(n,l)=>{const d=document.createElement('div');d.className=n;d.setAttribute('role','group');d.setAttribute('aria-label',l);menu.append(d);return d},hours=part('hours','시간대'),sky=part('sky','날씨');
- for(const k in NAME){const b=document.createElement('button');b.type='button';b.value=k;b.append(NAME[k],document.createElement('small'));b.onclick=()=>SUN.set(k);hours.append(b)}
- for(const k in SKIES){const b=document.createElement('button');b.type='button';b.value=k;b.textContent=SKIES[k];b.onclick=()=>SUN.setSky(k);sky.append(b)}
+ menu=document.createElement('div');menu.id='times';menu.hidden=true;
+ const part=(n,l,names,pick)=>{const d=document.createElement('div'),h=document.createElement('b');d.className=n;d.setAttribute('role','group');d.setAttribute('aria-label',l);h.textContent=l;d.append(h);
+  for(const k in names){const b=document.createElement('button');b.type='button';b.value=k;b.append(names[k]);if(k==='auto')b.append(document.createElement('small'));b.onclick=()=>pick(k);d.append(b)}menu.append(d);return d},
+  hours=part('hours','시간',NAME,SUN.set),sky=part('sky','날씨',SKIES,SUN.setSky);
+ /* 시각 슬라이더: 끄는 동안 글자는 바로, 빛은 조금씩 모아서 바꿈 */
+ const row=document.createElement('label'),name=document.createElement('span');row.className='dial';name.append('시각',document.createElement('output'));dial=document.createElement('input');dial.type='range';dial.min=0;dial.max=1435;dial.step=5;row.append(name,dial);hours.append(row);
+ let wait=0;dial.oninput=()=>{SUN.mode=dial.value;mark();wait||=setTimeout(()=>{wait=0;SUN.set(SUN.mode)},40)};
+ const from=document.createElement('a');from.href='https://open-meteo.com/';from.target='_blank';from.rel='noopener';from.textContent='날씨 자료 Open-Meteo';sky.append(from);
  lamp.after(menu);lamp.onclick=()=>open(menu.hidden);mark();
  /* 편집 화면에서 글을 열고 닫을 때 */
  if(!root.dataset.page){const seen=new MutationObserver(()=>{update();mark()});for(const i of['app','ed']){const e=document.getElementById(i);if(e)seen.observe(e,{attributes:true,attributeFilter:['hidden']})}}
@@ -126,7 +148,7 @@ addEventListener('DOMContentLoaded',()=>{
 let wait;addEventListener('resize',()=>{if(menu&&!menu.hidden)open(false);clearTimeout(wait);wait=setTimeout(()=>{if(size.split('x')[0]!=(root.clientWidth||innerWidth))wood()},120)});
 setInterval(()=>{if(!document.hidden)update()},6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
 /* 다른 탭에서 바꾼 것도 따라감 */
-addEventListener('storage',e=>{if(e.key==='blog-time'&&NAME[e.newValue]){SUN.mode=e.newValue;update()}if(e.key==='blog-weather'&&SKIES[e.newValue]){SUN.pick=e.newValue;update()}});
-let saved;try{saved=localStorage.getItem('blog-time')}catch(e){}if(NAME[saved])SUN.mode=saved;try{saved=localStorage.getItem('blog-weather')}catch(e){}if(SKIES[saved])SUN.pick=saved;
+addEventListener('storage',e=>{if(e.key==='blog-time'&&mode(e.newValue)){SUN.mode=mode(e.newValue);update()}if(e.key==='blog-weather-now'){hear(e.newValue);update()}if(e.key==='blog-weather'&&SKIES[e.newValue]){SUN.pick=e.newValue;update()}});
+let saved;try{saved=localStorage.getItem('blog-time')}catch(e){}if(mode(saved))SUN.mode=mode(saved);try{hear(localStorage.getItem('blog-weather-now'));saved=localStorage.getItem('blog-weather')}catch(e){saved=null}if(SKIES[saved])SUN.pick=saved;
 update();
 }
