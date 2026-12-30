@@ -3,11 +3,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';manifest-src 'self';script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com;style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com;font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com;frame-src 'self';img-src 'self' https:;connect-src 'self' https://api.github.com https://generativelanguage.googleapis.com">
 <meta name="robots" content="noindex,nofollow">
 <title>EDIT</title>
-<script>
-/* 블로그와 같은 나무 색(blog-skin)과 시간대(blog-time, assets/sun.js) 설정을 함께 씀 */
-(function(){var r=document.documentElement,s;try{s=localStorage.getItem('blog-skin')}catch(e){}
- r.setAttribute('data-skin',/^(oak|walnut|ebony)$/.test(s)?s:'oak');})();
-</script>
+<!-- 시간대(blog-time) 설정은 블로그와 함께 씀 -->
 <script src="/assets/sun.js?v=2" data-canvas></script><link rel="stylesheet" href="/assets/sun.css?v=1">
 <link rel="icon" href="/assets/admin-icon.svg?v=3" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/admin-icon.png?v=3">
@@ -20,8 +16,6 @@
 <style>
 /* 수학 서재 디자인: 색과 모양은 블로그(_includes/head/custom.html, index.html, _includes/contents.html)와 같은 값. 최근 글의 글씨체는 assets/type.css */
 :root{--desk:#dba468;--bar:#5d341e;--cream:#fff3df;--board:#24483d;--board2:#1b382f;--chalk:#f4f1e6;--paper:#fffdf8;--memo:#fff8ea;--field:#fff;--ink:#2a1d14;--soft:#6b5747;--rule:#e2d5bf;--red:#a62c1f;--accent:#8a4b26;--code:#f6f0e6;--sh:rgba(35,14,0,.45);--wood:url("/assets/wood_v1.jpg")}
-[data-skin=walnut]{--desk:#a06a42;--bar:#422416}
-[data-skin=ebony]{--desk:#655046;--bar:#271b17}
 [data-lamp=night]{--board:#15302a;--board2:#0e211d;--paper:#f2e4cd;--memo:#f2e0c1;--field:#f2e6d3;--rule:#c8c1b6;--soft:#51453a;--code:#dad3c6;--sh:rgba(0,0,0,.7)}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -47,10 +41,7 @@ header #home{gap:0;margin:0 -8px;padding:0 8px;font-size:inherit;font-weight:inh
 @media(hover:hover){header button:hover,header a:hover{background:rgba(255,235,205,.15)}}
 header :focus-visible,#desk :focus-visible,#board :focus-visible{outline:3px solid #ffcf6b;outline-offset:2px}
 #mode .toedit,[data-mode=view] #mode .toview{display:none}[data-mode=view] #mode .toedit{display:inline}
-#skins{display:flex}#skins button{min-width:34px;padding:0}
-#skins i{width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,240,215,.55)}
-#skins [aria-pressed=true] i{box-shadow:0 0 0 2px var(--bar),0 0 0 4px #ffd37a}
-@media(max-width:760px){header>div{padding:0 6px 0 12px}header .brand{font-size:17px}header .brand svg{display:none}header #home{margin:0;padding:0}#toc{margin:0 2px 0 -10px}header button,header a{min-width:38px;padding:0 7px}#skins button{min-width:30px}}
+@media(max-width:760px){header>div{padding:0 6px 0 12px}header .brand{font-size:17px}header .brand svg{display:none}header #home{margin:0;padding:0}#toc{margin:0 2px 0 -10px}header button,header a{min-width:38px;padding:0 7px}}
 /* 알림: 어디까지 내려가 있어도 화면 위쪽에 떠 있음 */
 #msg{position:fixed;z-index:60;top:calc(72px + env(safe-area-inset-top) + var(--vt,0px));left:50%;transform:translateX(-50%);width:max-content;max-width:min(560px,calc(100% - 24px));margin:0;padding:12px 22px;color:#fff6e6;background:#5a2f18;border:1px solid #c89a6a;border-radius:10px;box-shadow:0 8px 24px rgba(35,14,0,.5);font-weight:600;text-align:center;overflow-wrap:anywhere;cursor:pointer;transition:opacity .25s,visibility .25s}
 #msg:empty,#msg.off{opacity:0;visibility:hidden}
@@ -87,8 +78,8 @@ header :focus-visible,#desk :focus-visible,#board :focus-visible{outline:3px sol
 .slot.out{visibility:hidden}
 #addcat{display:grid;place-content:center;gap:4px;width:146px;aspect-ratio:3/4.15;padding:10px;border:2px dashed rgba(50,24,6,.6);border-radius:3px 9px 9px 3px;background:rgba(255,248,234,.4);color:#2f1706;font-size:17px;font-weight:700;text-align:center}
 #addcat b{font-size:38px;font-weight:400;line-height:1}
-[data-skin=ebony] #addcat,[data-bulb] #addcat{border-color:rgba(255,240,215,.6);background:rgba(20,8,2,.35);color:var(--cream)}
-@media(hover:hover){#addcat:hover{background:rgba(255,248,234,.65)}[data-skin=ebony] #addcat:hover,[data-bulb] #addcat:hover{background:rgba(20,8,2,.6)}}
+[data-bulb] #addcat{border-color:rgba(255,240,215,.6);background:rgba(20,8,2,.35);color:var(--cream)}
+@media(hover:hover){#addcat:hover{background:rgba(255,248,234,.65)}[data-bulb] #addcat:hover{background:rgba(20,8,2,.6)}}
 .spread{position:absolute;z-index:2;display:flex;perspective:1800px;transform-origin:0 0;filter:drop-shadow(8px 26px 22px var(--sh));scroll-margin:76px 0 20px}
 .half{position:relative;flex:none;width:var(--w);aspect-ratio:3/4.15}
 .half.l{z-index:1;transform-origin:100% 50%;transform-style:preserve-3d;cursor:pointer}
@@ -213,7 +204,7 @@ header :focus-visible,#desk :focus-visible,#board :focus-visible{outline:3px sol
 #tagd{width:min(620px,calc(100vw - 24px));max-height:80vh;padding:20px 24px 28px;background:var(--paper)}#tagd .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:22px}#tagx{width:44px;height:44px;border:0;background:none}
 #tagl{display:flex;flex-wrap:wrap;gap:6px}#tagr h2{margin:20px 0 4px;font-size:24px}#tagr button{display:flex;gap:16px;align-items:baseline;width:100%;min-height:44px;padding:8px 4px;border:0;border-radius:6px;background:none;font-size:16px;font-weight:700;text-align:left;overflow-wrap:anywhere}#tagr small{flex:none;width:3.6em;color:var(--soft);font-weight:400}
 @media(hover:hover){#tagr button:hover{background:var(--memo)}}
-@media(max-width:360px){header button{min-width:32px;padding:0 4px}#skins button{min-width:26px}}
+@media(max-width:360px){header button{min-width:32px;padding:0 4px}}
 /* 창 */
 dialog{border:0;border-radius:10px;padding:20px;width:min(360px,85vw);color:var(--ink);background:var(--memo);box-shadow:0 10px 40px rgba(20,8,0,.5)}dialog::backdrop{background:rgba(25,10,2,.5)}
 dialog p{white-space:pre-line}:where(dialog:not(#contents,#find,#tagd))>div{display:flex;justify-content:flex-end;gap:8px}#dn{margin-top:14px}#ok,#eqok,#pengo{background:var(--accent)!important;border-color:var(--accent);color:#fff}
@@ -233,7 +224,6 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents,#find,#tagd))>div{disp
 <button id="seek" aria-label="글 찾기" title="글 찾기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg></button>
 <button id="mode" hidden><svg class="toview" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg><svg class="toedit" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></svg></button>
 <button id="lamp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21h10M11 21v-6L6 9l5-5"/><path class="glow" d="m10 3 9 6-7 4z"/></svg></button>
-<div id="skins" role="group" aria-label="나무 색"></div>
 <button id="out" aria-label="로그아웃" title="로그아웃" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M9 12h11M16 8l4 4-4 4"/></svg></button></div></header>
 <p id="msg" role="status"></p>
 <div role="status"><div id="fresh" hidden><span>새 버전이 있어요</span><button id="freshno">나중에</button><button id="freshgo">업데이트</button></div></div>
@@ -274,9 +264,6 @@ const $=i=>document.getElementById(i),say=(t,stay)=>{const m=$('msg');clearTimeo
 $('msg').onclick=()=>$('msg').classList.add('off');
 if(window.visualViewport)for(const e of['resize','scroll'])visualViewport.addEventListener(e,()=>$('msg').style.setProperty('--vt',visualViewport.offsetTop+'px'));
 const root=document.documentElement,store=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-for(const [s,name,color] of [['oak','오크','#dba468'],['walnut','월넛','#8d5733'],['ebony','흑단','#45332b']]){
- const b=document.createElement('button'),i=document.createElement('i');i.style.background=color;b.append(i);b.setAttribute('aria-label',name);b.setAttribute('aria-pressed',root.dataset.skin===s);
- b.onclick=()=>{root.dataset.skin=s;for(const x of $('skins').children)x.setAttribute('aria-pressed',x===b);store('blog-skin',s)};$('skins').append(b)}
 /* 보기 모드(view)와 편집 모드. 열 때는 늘 편집 모드.
    보기 모드에서 연 글(cur.look)은 임시 저장을 확인하지 않았으므로, 편집으로 바꿀 때 다시 불러오며 확인함 */
 let view=false,raw=false;

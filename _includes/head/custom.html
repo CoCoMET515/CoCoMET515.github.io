@@ -2,8 +2,7 @@
 <!-- 수학 서재 디자인: 나무 책상, 종이, 낮과 밤. 홈 화면은 index.html, 위쪽 단추는 _includes/header.html -->
 <script>
 (function(){
-  var r=document.documentElement,s;try{s=localStorage.getItem('blog-skin')}catch(e){}
-  r.setAttribute('data-skin',/^(oak|walnut|ebony)$/.test(s)?s:'oak');
+  var r=document.documentElement;
   r.setAttribute('data-page','{% if page.url == "/" or page.url == "/index.html" %}home{% else %}post{% endif %}');
 })();
 </script>
@@ -11,8 +10,6 @@
 <script src="{{ '/assets/turn.js' | relative_url }}?v=1"></script>
 <style media="screen">
 :root{--desk:#dba468;--bar:#5d341e;--cream:#fff3df;--board:#24483d;--board2:#1b382f;--chalk:#f4f1e6;--paper:#fffdf8;--memo:#fff8ea;--ink:#2a1d14;--soft:#6b5747;--rule:#e2d5bf;--red:#a62c1f;--sh:rgba(35,14,0,.45);--wood:url("{{ '/assets/wood_v1.jpg' | relative_url }}")}
-[data-skin=walnut]{--desk:#a06a42;--bar:#422416}
-[data-skin=ebony]{--desk:#655046;--bar:#271b17}
 /* 시간대마다 달라지는 종이색(--paper, --memo, --rule, --gray)은 assets/sun.js가 정하고, 아래 값은 그 밤 색임. 밤의 종이색은 낮 색에 5400K 전구 빛(플랑크 공식에서 나온 그대로, 화면 값 1, 0.949, 0.87)의 0.95배를 곱한 것. 회색면은 회색 종이 #e6eaf0에 같은 빛을 곱한 것 */
 [data-lamp=night]{--board:#15302a;--board2:#0e211d;--paper:#f2e4cd;--memo:#f2e0c1;--rule:#c8c1b6;--soft:#51453a;--sh:rgba(0,0,0,.7)}
 .page__main{color:var(--ink)}
@@ -39,9 +36,6 @@
 .tools button:hover{background:rgba(255,235,205,.15)}
 .tools button:focus-visible{outline:3px solid #ffcf6b}
 .tools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.woods{display:flex}.tools .woods button{min-width:34px;padding:0}
-.woods i{box-sizing:border-box;width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,240,215,.55)}
-.woods [aria-pressed=true] i{box-shadow:0 0 0 2px var(--bar),0 0 0 4px #ffd37a}
 #contents-open{display:inline-flex;flex:none;align-items:center;justify-content:center;gap:8px;height:44px;margin:0 16px 0 -10px;padding:0 12px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;font-size:16px;font-weight:700;white-space:nowrap;cursor:pointer}
 #contents-open:hover{background:rgba(255,235,205,.15)}#contents-open:focus-visible{outline:3px solid #ffcf6b}#contents-open[hidden]{display:none}
 #contents-open svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
@@ -50,7 +44,7 @@
 :root .footer a{color:var(--cream) !important}:root .footer a:hover{color:#ffd37a !important}
 .footer__nav{display:none;margin-bottom:10px;text-align:center}.footer__nav a{display:inline-block;padding:8px 14px}
 @media(max-width:700px){.navigation{display:none}.footer__nav{display:block}}
-@media(max-width:600px){.header .main,.has-aside .header .main{padding:0 6px 0 12px}.header__brand>svg{width:26px;height:26px;margin-right:7px}.header__brand>a{font-size:17px}.tools{margin:0}.tools button{padding:0 8px;min-width:40px}.tools .woods button{min-width:31px}}
+@media(max-width:600px){.header .main,.has-aside .header .main{padding:0 6px 0 12px}.header__brand>svg{width:26px;height:26px;margin-right:7px}.header__brand>a{font-size:17px}.tools{margin:0}.tools button{padding:0 8px;min-width:40px}}
 /* 글·Archive·About: 책상 위 종이 */
 [data-page=post] .page__content>.main{max-width:1072px;padding:0 20px}
 [data-page=post] .col-main{box-sizing:border-box;margin:40px 0 64px;padding:32px clamp(18px,5vw,60px) 40px;background:var(--paper);box-shadow:0 1px 0 #d8c9ad,3px 4px 0 -1px #efe4cd,4px 5px 0 -1px #cdbd9f,8px 14px 26px var(--sh)}
@@ -83,17 +77,10 @@
 @media(min-width:1200px){[data-page=post] .has-aside .page__content>.main{max-width:1324px}[data-page=post] .has-aside .col-main{margin-left:252px}}
 @media(max-width:1023px){[data-page=post] .page__content>.main{max-width:800px;padding:0 10px}[data-page=post] .col-main{margin:26px 0 40px;padding-top:18px}}
 /* 아주 좁은 휴대폰: 긴 이름이 단추를 밀어내지 않게 */
-@media(max-width:380px){.header__title{min-width:0;overflow:hidden}.header__brand>svg{width:22px;height:22px;margin-right:5px}.header__brand>a{overflow:hidden;font-size:14px;text-overflow:ellipsis;white-space:nowrap}.header .main{padding:0 2px 0 10px}#contents-open{padding:0 5px}.tools{flex:none;margin:0}.tools button{min-width:34px;padding:0 5px}.tools .woods button{min-width:27px}}
+@media(max-width:380px){.header__title{min-width:0;overflow:hidden}.header__brand>svg{width:22px;height:22px;margin-right:5px}.header__brand>a{overflow:hidden;font-size:14px;text-overflow:ellipsis;white-space:nowrap}.header .main{padding:0 2px 0 10px}#contents-open{padding:0 5px}.tools{flex:none;margin:0}.tools button{min-width:34px;padding:0 5px}}
 </style>
 <script>
 document.addEventListener('DOMContentLoaded',function(){
-  var r=document.documentElement,woods=[].slice.call(document.querySelectorAll('.woods button'));
-  function save(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-  function mark(){
-    woods.forEach(function(b){b.setAttribute('aria-pressed',b.value===r.getAttribute('data-skin'))});
-  }
-  woods.forEach(function(b){b.onclick=function(){r.setAttribute('data-skin',b.value);save('blog-skin',b.value);mark()}});
-  mark();
   var body=document.querySelector('[data-page=post] .article__content');
   if(body&&body.textContent.trim()==='.')body.innerHTML='<p>아직 쓰고 있는 글이에요.</p>';
 });
