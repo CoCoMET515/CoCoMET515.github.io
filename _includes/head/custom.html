@@ -2,25 +2,22 @@
 <!-- 수학 서재 디자인: 나무 책상, 종이, 낮과 밤. 홈 화면은 index.html, 위쪽 단추는 _includes/header.html -->
 <script>
 (function(){
-  var r=document.documentElement,s,l;try{s=localStorage.getItem('blog-skin');l=localStorage.getItem('blog-lamp')}catch(e){}
+  var r=document.documentElement,s;try{s=localStorage.getItem('blog-skin')}catch(e){}
   r.setAttribute('data-skin',/^(oak|walnut|ebony)$/.test(s)?s:'oak');
-  r.setAttribute('data-lamp',/^(day|night)$/.test(l)?l:window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches?'night':'day');
   r.setAttribute('data-page','{% if page.url == "/" or page.url == "/index.html" %}home{% else %}post{% endif %}');
 })();
 </script>
+<script src="{{ '/assets/sun.js' | relative_url }}?v=1"></script><link rel="stylesheet" href="{{ '/assets/sun.css' | relative_url }}?v=1">
 <script src="{{ '/assets/turn.js' | relative_url }}?v=1"></script>
 <style media="screen">
 :root{--desk:#dba468;--bar:#5d341e;--cream:#fff3df;--board:#24483d;--board2:#1b382f;--chalk:#f4f1e6;--paper:#fffdf8;--memo:#fff8ea;--ink:#2a1d14;--soft:#6b5747;--rule:#e2d5bf;--red:#a62c1f;--sh:rgba(35,14,0,.45);--wood:url("{{ '/assets/wood_v1.jpg' | relative_url }}")}
 [data-skin=walnut]{--desk:#a06a42;--bar:#422416}
 [data-skin=ebony]{--desk:#655046;--bar:#271b17}
-/* 밤의 종이색은 낮 색에 5400K 전구 빛(플랑크 공식에서 나온 그대로, 화면 값 1, 0.949, 0.87)의 0.95배를 곱한 것. 회색면은 회색 종이 #e6eaf0에 같은 빛을 곱한 것 */
+/* 시간대마다 달라지는 종이색(--paper, --memo, --rule, --gray)은 assets/sun.js가 정하고, 아래 값은 그 밤 색임. 밤의 종이색은 낮 색에 5400K 전구 빛(플랑크 공식에서 나온 그대로, 화면 값 1, 0.949, 0.87)의 0.95배를 곱한 것. 회색면은 회색 종이 #e6eaf0에 같은 빛을 곱한 것 */
 [data-lamp=night]{--board:#15302a;--board2:#0e211d;--paper:#f2e4cd;--memo:#f2e0c1;--rule:#c8c1b6;--soft:#51453a;--sh:rgba(0,0,0,.7)}
 .page__main{color:var(--ink)}
 .page__main-inner{background:var(--desk) var(--wood) 0 0/900px auto;background-blend-mode:multiply}
-/* 밤 글 화면의 전구: 화면 가운데 위 30cm(h, 화면 너비로 정함), 15W. 홈 책상(assets/desk.js, 5W)과 같은 식으로 3/(1+(r/h)²)^1.5. 가까운 곳은 화면이 낼 수 있는 가장 밝은 색이라 나무색 그대로이고, 멀어지며 어두워지는 만큼을 화면에 고정된 막(::before)으로 덮음.
-   background-attachment:fixed는 아이패드에서 첫 화면만 어두워져서 쓰지 않음. 값을 고치면 edit.html도 같게 할 것 */
-[data-lamp=night] .page__main-inner:not(:has(.artifact--full)){isolation:isolate}
-[data-lamp=night] .page__main-inner::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;pointer-events:none;background:radial-gradient(circle calc(clamp(160px,18vw + 90px,320px)*4) at 50% 46vh,rgba(0,0,0,0) 0%,rgba(0,0,0,0) 20%,rgba(0,0,0,0) 22.5%,rgba(187,140,0,.060) 25%,rgba(183,86,0,.117) 27.5%,rgba(116,55,0,.169) 30%,rgba(72,35,0,.240) 33.75%,rgba(50,25,0,.301) 37.5%,rgba(34,17,0,.369) 42.5%,rgba(21,11,0,.449) 50%,rgba(12,7,0,.524) 60%,rgba(5,4,0,.585) 72.5%,rgba(1,2,0,.624) 85%,rgba(0,3,1,.660) 100%)}
+/* 나무에 닿는 햇빛과 전구 빛은 assets/sun.js, sun.css */
 /* 과목과 글은 책에서 고르므로 왼쪽 목차는 숨김 */
 .page__sidebar,.page__actions,.page__mask{display:none !important}
 /* 위아래 바 */
@@ -42,7 +39,6 @@
 .tools button:hover{background:rgba(255,235,205,.15)}
 .tools button:focus-visible{outline:3px solid #ffcf6b}
 .tools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-[data-lamp=night] .tools .glow{fill:#ffd676;stroke:#ffd676}
 .woods{display:flex}.tools .woods button{min-width:34px;padding:0}
 .woods i{box-sizing:border-box;width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,240,215,.55)}
 .woods [aria-pressed=true] i{box-shadow:0 0 0 2px var(--bar),0 0 0 4px #ffd37a}
@@ -65,7 +61,7 @@
 .page__main :is(.button,a){-webkit-transition:none !important;transition:none !important}
 /* 밤: 태그, 코드 칸, 표 선도 종이색에 맞춤 */
 [data-lamp=night] .page__main .button--secondary:not(.focus){background:#cac4bb;color:var(--ink)}[data-lamp=night] .page__main .button--secondary:not(.focus):hover{background:#bcb8b1}
-[data-lamp=night] .article__content pre.highlight{background:#dad3c6 !important}[data-lamp=night] .article__content table :is(th,td){border-color:var(--rule)}
+[data-lamp=night] .article__content pre.highlight{background:var(--gray,#dad3c6) !important}[data-lamp=night] .article__content table :is(th,td){border-color:var(--rule)}
 /* 노란 종이에서 흐려지는 링크와 회색 글자는 진하게 */
 [data-lamp=night] .page__main :is(.article__content a:not(.button),.edit-on-github){color:var(--red)}
 [data-lamp=night] .page__main :is(.article__info,.license,.article__section-navigator,.item__meta) :is(span,p,li,i),[data-lamp=night] .page__main :is(.license,.item__meta){color:var(--soft)}
@@ -91,14 +87,11 @@
 </style>
 <script>
 document.addEventListener('DOMContentLoaded',function(){
-  var r=document.documentElement,lamp=document.getElementById('lamp'),woods=[].slice.call(document.querySelectorAll('.woods button'));
+  var r=document.documentElement,woods=[].slice.call(document.querySelectorAll('.woods button'));
   function save(k,v){try{localStorage.setItem(k,v)}catch(e){}}
   function mark(){
-    var n=r.getAttribute('data-lamp')==='night';
-    if(lamp){lamp.title=n?'낮으로 바꾸기':'밤으로 바꾸기';lamp.setAttribute('aria-label',lamp.title)}
     woods.forEach(function(b){b.setAttribute('aria-pressed',b.value===r.getAttribute('data-skin'))});
   }
-  if(lamp)lamp.onclick=function(){var v=r.getAttribute('data-lamp')==='night'?'day':'night';r.setAttribute('data-lamp',v);save('blog-lamp',v);mark()};
   woods.forEach(function(b){b.onclick=function(){r.setAttribute('data-skin',b.value);save('blog-skin',b.value);mark()}});
   mark();
   var body=document.querySelector('[data-page=post] .article__content');

@@ -5,12 +5,9 @@ const root=document.documentElement,EYE=1400,UP=-180,deep=()=>root.dataset.depth
 let saved;try{saved=localStorage.getItem('blog-depth')}catch(e){}
 root.dataset.depth=saved==='deep'?'deep':'flat';
 
-/* 밤 불빛. 갓 없는 둥근 전구가 책상 가운데에서 칠판 쪽으로 20cm 간 곳, 높이 h(30cm)에 있음. 사방으로 고르게 비추므로 빛의 양은, 바로 아래를 1로 보고
-   E = h²·cosβ/d² (d: 전구까지 거리, β: 면에 닿는 각). 책상에서는 1/(1+(r/h)²)^1.5가 됨. 화면 값은 빛의 양의 1/2.2제곱.
-   PEAK: 전구 밝기(5W LED가 30cm 위에 있을 때. 전력에 비례, 높이의 제곱에 반비례), ROOM: 방 안의 은은한 빛, BULB: 5400K 빛의 색(플랑크 공식에서 나온 그대로) */
-const PEAK=1.035,ROOM=.065,BULB=[1,.949,.87],AIR=[.75,.95,1],tone=v=>Math.min(1,v)**(1/2.2);
-const tint=E=>BULB.map((c,i)=>Math.round(255*tone(PEAK*E*c**2.2+ROOM*AIR[i]))),lit=E=>tone(PEAK*E+ROOM);
-
+/* 불빛. 해와 전구의 세기, 색은 모두 assets/sun.js(window.SUN)에서 옴. 먼저 불러올 것.
+   전구: 갓 없는 둥근 전구가 책상 가운데에서 칠판 쪽으로 20cm 간 곳, 높이 h(30cm)에 있음. 사방으로 고르게 비추므로 빛의 양은, 바로 아래를 1로 보고
+   E = h²·cosβ/d² (d: 전구까지 거리, β: 면에 닿는 각). 책상에서는 1/(1+(r/h)²)^1.5가 됨 */
 /* D: 책상(#desk), P: 나무판(#plane), B: 책들(#books) */
 window.deskLayout=(D,P,B)=>{
  const board=document.getElementById('board'),tray=board.querySelector('.tray'),glow=document.createElement('canvas');glow.id='glow';glow.setAttribute('aria-hidden',true);board.prepend(glow);
@@ -39,22 +36,24 @@ window.deskLayout=(D,P,B)=>{
     /* 직선 조명: 1m당 6W(전구 5W가 기준 1). 위 나무판 밑, 칠판에서 G(25cm)만큼 앞에 칠판 너비의 90% 길이로 숨어 있음. 짧은 전구가 이어진 것으로 보고 끝에서 끝까지 더함(적분).
        c: 면에서 조명이 있는 직선까지의 수직 거리, q: 점에서 그 직선까지 거리의 제곱 */
     line=(x,c,q)=>{const f=t=>t/Math.sqrt(t*t+q);return 6/5*.3*h*c/q*(f(W*.95-x)-f(W*.05-x))},
-    onBoard=(x,y)=>{const u=x-X,v=y-py;return h*h*pz/(u*u+v*v+pz*pz)**1.5+line(x,G,G*G+(y+H)**2)},
-    onDesk=(x,s)=>{const u=(x-X)/h,v=(s-Y)/h;return(1+u*u+v*v)**-1.5+line(x,sin*H+cos*G,(H+s*cos)**2+(G-s*sin)**2)},
+    /* 자리마다 전구 빛과 햇빛을 더한 화면 값. 햇빛은 칠판이 똑바로 선 교실이라 보고 셈(칠판에는 비스듬히 닿아 0.8배) */
+    cm=h/30,onBoard=(x,y)=>{const u=x-X,v=y-py;return SUN.rgb(h*h*pz/(u*u+v*v+pz*pz)**1.5+line(x,G,G*G+(y+H)**2),SUN.beam(u/cm,-y/cm,0)*.8,u/cm)},
+    onDesk=(x,s)=>{const u=(x-X)/h,v=(s-Y)/h;return SUN.rgb((1+u*u+v*v)**-1.5+line(x,sin*H+cos*G,(H+s*cos)**2+(G-s*sin)**2),SUN.beam((x-X)/cm,0,s/cm),(x-X)/cm)},
+    lit=p=>p[1]/255,sunny=SUN.sun[0]?1:0,off=1-SUN.on,
     /* 요소 e 위에 빛 그림(.lm)을 얹음. (x0, s0)에서 시작하는 pw×ph 크기, 가로 n칸 */
     cast=(e,x0,s0,pw,ph,n)=>{let c=e.querySelector('.lm');if(!c){c=document.createElement('canvas');c.className='lm';c.setAttribute('aria-hidden',true);e.append(c)}
      const k=Math.max(8,Math.min(160,Math.round(n*ph/pw))),g=c.getContext('2d');c.width=n;c.height=k;const m=g.createImageData(n,k);
-     for(let j=0,o=0;j<k;j++)for(let i=0;i<n;i++){m.data.set(tint(onDesk(x0+(i+.5)/n*pw,s0+(j+.5)/k*ph)),o);m.data[o+3]=255;o+=4}
+     for(let j=0,o=0;j<k;j++)for(let i=0;i<n;i++){m.data.set(onDesk(x0+(i+.5)/n*pw,s0+(j+.5)/k*ph),o);m.data[o+3]=255;o+=4}
      g.putImageData(m,0,0)};
-   const wd=P.querySelector('.wood');cast(wd,wd.offsetLeft,0,wd.offsetWidth,P.clientHeight,96);
+   const wd=P.querySelector('.wood');cast(wd,wd.offsetLeft,0,wd.offsetWidth,P.clientHeight,sunny?260:96);
    for(const b of B.querySelectorAll('.slot')){
     const x=B.offsetLeft+b.offsetLeft,y=B.offsetTop+b.offsetTop,bw=b.offsetWidth,bh=b.offsetHeight,dx=x+bw/2-X,dy=y+bh/2-Y,far=v=>Math.max(-20,Math.min(20,v/h*30)).toFixed(1)+'px';
-    cast(b.querySelector('.book'),x,y,bw,bh,24);
-    for(const[n,v]of[['--sx',far(dx)],['--sy',far(dy+h*.18)],['--lit',lit(onDesk(x+bw/2,y+bh/2)).toFixed(2)]])b.style.setProperty(n,v)}
-   const w=glow.width=96,k=glow.height=Math.max(8,Math.min(160,Math.round(w*H/W))),g=glow.getContext('2d'),m=g.createImageData(w,k);
-   for(let j=0,o=0;j<k;j++)for(let i=0;i<w;i++){m.data.set(tint(onBoard((i+.5)/w*W,((j+.5)/k-1)*H)),o);m.data[o+3]=255;o+=4}
+    cast(b.querySelector('.book'),x,y,bw,bh,sunny?64:24);
+    for(const[n,v]of[['--sx',far(dx*SUN.on-off*sunny*SUN.side*.62*h)],['--sy',far((dy+h*.18)*SUN.on+off*(.25-sunny*.1)*h)],['--lit',lit(onDesk(x+bw/2,y+bh/2)).toFixed(2)]])b.style.setProperty(n,v)}
+   const w=glow.width=sunny?260:96,k=glow.height=Math.max(8,Math.min(160,Math.round(w*H/W))),g=glow.getContext('2d'),m=g.createImageData(w,k);
+   for(let j=0,o=0;j<k;j++)for(let i=0;i<w;i++){m.data.set(onBoard((i+.5)/w*W,((j+.5)/k-1)*H),o);m.data[o+3]=255;o+=4}
    g.putImageData(m,0,0);
-   tray.style.setProperty('--tray',`linear-gradient(90deg,${Array.from({length:17},(_,i)=>`rgb(${tint(onBoard(i/16*W,-10))})`)})`);
+   tray.style.setProperty('--tray',`linear-gradient(90deg,${Array.from({length:17},(_,i)=>`rgb(${onBoard(i/16*W,-10).map(Math.round)})`)})`);
    for(const c of tray.children)c.style.setProperty('--lit',lit(onBoard(c.offsetLeft+c.offsetWidth/2,-14)).toFixed(2))},
   /* 편 책(s)의 자리를 정함. max는 한쪽 페이지의 가장 큰 너비. 돌려주는 값은 [책상 위 책(b) 표지에 딱 겹치는 모양, 다 펴진 모양] */
   place(b,s,max){
@@ -67,7 +66,7 @@ window.deskLayout=(D,P,B)=>{
    if(!deep())return[`translate(${cx-x}px,${cy-y}px) rotate(${r}) scale(${bw/w}) translate(${-w*1.5}px,${-h/2}px)`,'translate(0px,0px) rotate(0deg) scale(1) translate(0px,0px)'];
    return[new DOMMatrix().translateSelf(-x,-y).multiplySelf(plane()).translateSelf(mx,my).rotateSelf(parseFloat(r)).translateSelf(-bw/2,-bh/2,d+1).scaleSelf(bw/w,bh/h,1).translateSelf(-w,0).toString(),new DOMMatrix().translateSelf(0,0,.01).toString()]}
  };
- new ResizeObserver(()=>api.light()).observe(board);return api};
+ new ResizeObserver(()=>api.light()).observe(board);addEventListener('sunchange',()=>api.light());return api};
 
 /* 3D 단추. change는 바뀌기 전(false)과 뒤(true)에 불림: 편 책을 덮고, 책상을 다시 맞춤 */
 window.depthSwitch=(b,change)=>{

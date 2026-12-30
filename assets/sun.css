@@ -1,0 +1,10 @@
+/* 시간대 불빛(assets/sun.js)이 쓰는 모양. 블로그와 편집 화면이 함께 씀. 고치면 두 곳의 ?v= 숫자를 올릴 것 */
+/* 글 화면의 나무에 곱하는 빛. background-attachment:fixed는 아이패드에서 첫 화면만 어두워져서 쓰지 않음 */
+[data-lit] .page__main-inner::before,#woodlight{content:"";position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:var(--woodlight,none) 0 0/100% 100% no-repeat;mix-blend-mode:multiply}
+[data-lit] .page__main-inner:not(:has(.artifact--full)),body:has(>#woodlight){isolation:isolate}
+/* 스탠드 단추와 시간대 메뉴 */
+[data-bulb] #lamp .glow{fill:#ffd676;stroke:#ffd676}
+#times{position:fixed;z-index:50;display:grid;width:206px;padding:6px;border:1px solid rgba(255,235,205,.25);border-radius:12px;background:#3a2012;box-shadow:0 10px 30px rgba(0,0,0,.55);color:#fff3df;line-height:1.3}#times[hidden]{display:none}
+#times button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;height:auto;min-height:46px;margin:0;padding:4px 12px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;font-size:16px;font-weight:700;white-space:nowrap;cursor:pointer}
+#times small{color:#e0c8ab;font-size:14px;font-weight:400}#times button[aria-pressed=true]{background:#5d341e;box-shadow:inset 0 0 0 1px #ffd37a}#times button:focus-visible{outline:3px solid #ffcf6b}
+@media(hover:hover){#times button:hover{background:#5d341e}}

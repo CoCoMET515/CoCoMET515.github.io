@@ -4,11 +4,11 @@
 <meta name="robots" content="noindex,nofollow">
 <title>EDIT</title>
 <script>
-/* 블로그와 같은 나무 색(blog-skin)과 낮·밤(blog-lamp) 설정을 함께 씀 */
-(function(){var r=document.documentElement,s,l;try{s=localStorage.getItem('blog-skin');l=localStorage.getItem('blog-lamp')}catch(e){}
- r.setAttribute('data-skin',/^(oak|walnut|ebony)$/.test(s)?s:'oak');
- r.setAttribute('data-lamp',/^(day|night)$/.test(l)?l:window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches?'night':'day');})();
+/* 블로그와 같은 나무 색(blog-skin)과 시간대(blog-time, assets/sun.js) 설정을 함께 씀 */
+(function(){var r=document.documentElement,s;try{s=localStorage.getItem('blog-skin')}catch(e){}
+ r.setAttribute('data-skin',/^(oak|walnut|ebony)$/.test(s)?s:'oak');})();
 </script>
+<script src="/assets/sun.js?v=1" data-canvas></script><link rel="stylesheet" href="/assets/sun.css?v=1">
 <link rel="icon" href="/assets/admin-icon.svg?v=3" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/admin-icon.png?v=3">
 <link rel="manifest" href="/assets/edit.webmanifest">
@@ -26,8 +26,8 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--desk) var(--wood) 0 0/900px auto;background-blend-mode:multiply}
-/* 밤 글 화면의 전구 빛. 값은 블로그(_includes/head/custom.html)와 같음 */
-[data-lamp=night] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle calc(clamp(160px,18vw + 90px,320px)*4) at 50% 46vh,rgba(0,0,0,0) 0%,rgba(0,0,0,0) 20%,rgba(0,0,0,0) 22.5%,rgba(187,140,0,.060) 25%,rgba(183,86,0,.117) 27.5%,rgba(116,55,0,.169) 30%,rgba(72,35,0,.240) 33.75%,rgba(50,25,0,.301) 37.5%,rgba(34,17,0,.369) 42.5%,rgba(21,11,0,.449) 50%,rgba(12,7,0,.524) 60%,rgba(5,4,0,.585) 72.5%,rgba(1,2,0,.624) 85%,rgba(0,3,1,.660) 100%)}
+/* 나무에 닿는 햇빛과 전구 빛은 assets/sun.js, sun.css. html에 바탕을 두어 body의 나무가 #woodlight와 함께 곱해지게 함 */
+html{background:var(--desk)}
 button{font:inherit;font-size:14px;color:inherit;cursor:pointer;min-height:38px;padding:5px 13px;border:1px solid var(--rule);border-radius:8px;background:var(--field)}
 button:disabled{opacity:.5;cursor:default}[hidden]{display:none!important}
 @media(hover:hover){button:hover{background:var(--rule)}}
@@ -46,7 +46,6 @@ header #home{gap:0;margin:0 -8px;padding:0 8px;font-size:inherit;font-weight:inh
 #toc{margin:0 16px 0 -10px;font-size:16px;font-weight:700}
 @media(hover:hover){header button:hover,header a:hover{background:rgba(255,235,205,.15)}}
 header :focus-visible,#desk :focus-visible,#board :focus-visible{outline:3px solid #ffcf6b;outline-offset:2px}
-[data-lamp=night] #lamp .glow{fill:#ffd676;stroke:#ffd676}
 #mode .toedit,[data-mode=view] #mode .toview{display:none}[data-mode=view] #mode .toedit{display:inline}
 #skins{display:flex}#skins button{min-width:34px;padding:0}
 #skins i{width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,240,215,.55)}
@@ -88,8 +87,8 @@ header :focus-visible,#desk :focus-visible,#board :focus-visible{outline:3px sol
 .slot.out{visibility:hidden}
 #addcat{display:grid;place-content:center;gap:4px;width:146px;aspect-ratio:3/4.15;padding:10px;border:2px dashed rgba(50,24,6,.6);border-radius:3px 9px 9px 3px;background:rgba(255,248,234,.4);color:#2f1706;font-size:17px;font-weight:700;text-align:center}
 #addcat b{font-size:38px;font-weight:400;line-height:1}
-[data-skin=ebony] #addcat,[data-lamp=night] #addcat{border-color:rgba(255,240,215,.6);background:rgba(20,8,2,.35);color:var(--cream)}
-@media(hover:hover){#addcat:hover{background:rgba(255,248,234,.65)}[data-skin=ebony] #addcat:hover,[data-lamp=night] #addcat:hover{background:rgba(20,8,2,.6)}}
+[data-skin=ebony] #addcat,[data-bulb] #addcat{border-color:rgba(255,240,215,.6);background:rgba(20,8,2,.35);color:var(--cream)}
+@media(hover:hover){#addcat:hover{background:rgba(255,248,234,.65)}[data-skin=ebony] #addcat:hover,[data-bulb] #addcat:hover{background:rgba(20,8,2,.6)}}
 .spread{position:absolute;z-index:2;display:flex;perspective:1800px;transform-origin:0 0;filter:drop-shadow(8px 26px 22px var(--sh));scroll-margin:76px 0 20px}
 .half{position:relative;flex:none;width:var(--w);aspect-ratio:3/4.15}
 .half.l{z-index:1;transform-origin:100% 50%;transform-style:preserve-3d;cursor:pointer}
@@ -227,7 +226,8 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents,#find,#tagd))>div{disp
 #penc{display:block;width:100%;height:min(50vh,420px);margin:10px 0;box-sizing:border-box;border:1px solid var(--rule);border-radius:6px;background:#fff;touch-action:none;cursor:crosshair}
 #penm{margin:0 0 8px;min-height:1.6em}#penk:not([hidden]){display:block!important;margin-bottom:10px}#pen>div{flex-wrap:wrap}
 </style>
-<script src="/assets/turn.js?v=1"></script><link rel="stylesheet" href="/assets/type.css?v=4"><link rel="stylesheet" href="/assets/desk.css?v=11"><script src="/assets/desk.js?v=12"></script></head><body>
+<script src="/assets/turn.js?v=1"></script><link rel="stylesheet" href="/assets/type.css?v=4"><link rel="stylesheet" href="/assets/desk.css?v=12"><script src="/assets/desk.js?v=13"></script></head><body>
+<canvas id="woodlight" aria-hidden="true"></canvas><script>SUN.paint()</script>
 <header><div><button id="toc" aria-haspopup="dialog" aria-label="목차" title="목차" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 <div class="brand"><button id="home" title="처음 화면으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.7,22.3c5.7-5.7,11.3-5.7,17,0c3.3-3.3,3.5-5.3,0.8-6c2.7,0.7,3.5-1.1,2.3-5.6s-3.3-5.2-6.3-2.1c3-3,2.3-5.2-2.1-6.3S7,1.8,7.7,4.6C7,1.8,5,2.1,1.7,5.3C7.3,11,7.3,16.7,1.7,22.3"/></svg>EDIT</button></div>
 <button id="seek" aria-label="글 찾기" title="글 찾기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg></button>
@@ -277,8 +277,6 @@ const root=document.documentElement,store=(k,v)=>{try{localStorage.setItem(k,v)}
 for(const [s,name,color] of [['oak','오크','#dba468'],['walnut','월넛','#8d5733'],['ebony','흑단','#45332b']]){
  const b=document.createElement('button'),i=document.createElement('i');i.style.background=color;b.append(i);b.setAttribute('aria-label',name);b.setAttribute('aria-pressed',root.dataset.skin===s);
  b.onclick=()=>{root.dataset.skin=s;for(const x of $('skins').children)x.setAttribute('aria-pressed',x===b);store('blog-skin',s)};$('skins').append(b)}
-const lampName=()=>{$('lamp').title=root.dataset.lamp==='night'?'낮으로 바꾸기':'밤으로 바꾸기';$('lamp').setAttribute('aria-label',$('lamp').title)};lampName();
-$('lamp').onclick=()=>{root.dataset.lamp=root.dataset.lamp==='night'?'day':'night';store('blog-lamp',root.dataset.lamp);lampName()};
 /* 보기 모드(view)와 편집 모드. 열 때는 늘 편집 모드.
    보기 모드에서 연 글(cur.look)은 임시 저장을 확인하지 않았으므로, 편집으로 바꿀 때 다시 불러오며 확인함 */
 let view=false,raw=false;
