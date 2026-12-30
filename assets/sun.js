@@ -22,8 +22,8 @@ const soft=(v,a,b,w)=>{const f=t=>t<=-w?0:t>=w?1:.5+t/w*(.75-.25*(t/w)**2);retur
 const SUN=window.SUN={mode:'auto',
  /* 그 자리(cm)에 햇빛이 드는 정도. x: 가운데에서 오른쪽으로, y: 책상에서의 높이, z: 칠판에서의 거리. 해 쪽으로 선을 그어 150cm 옆 창문(창 두 개, 창살)을 지나는지 봄 */
  beam(x,y,z){if(!SUN.sun[0])return 0;const t=150-SUN.side*x,Y=y+t*SUN.tan,Z=z+t*.28,w=.6+t*.014;return(soft(Y,6,72,w)+soft(Y,77,128,w))*(soft(Z,14,42,w)+soft(Z,46,74,w)+soft(Z,92,120,w)+soft(Z,124,152,w))},
- /* 화면 값(0~255 세 개). E: 전구 빛(5W 바로 아래가 1), b: 햇빛이 드는 정도, x: 가운데에서 몇 cm(창가가 조금 더 밝음) */
- rgb(E,b,x){const g=1+.16*SUN.side*x/64;return[0,1,2].map(i=>255*tone(SUN.on*(PEAK*E*BULB[i]**2.2+ROOM*AIR[i])+SUN.amb[i]*g+SUN.sun[i]*b))},
+ /* 화면 값(0~255 세 개). E: 전구 빛(5W 바로 아래가 1), b: 햇빛이 드는 정도, x: 가운데에서 몇 cm(창가가 조금 더 밝음), o: 하늘빛이 안 가려진 정도 */
+ rgb(E,b,x,o=1){const g=1+.16*SUN.side*x/64;return[0,1,2].map(i=>255*tone(SUN.on*(PEAK*E*BULB[i]**2.2+ROOM*AIR[i]*o)+SUN.amb[i]*g*o+SUN.sun[i]*b))},
  set(m){SUN.mode=NAME[m]?m:'auto';try{localStorage.setItem('blog-time',SUN.mode)}catch(e){}update()}};
 
 /* 종이색: 밤에는 낮 색에 전구 빛의 0.95배를 곱한 색. 해가 뜨면 낮 색으로 감. 화면 전체가 같은 색(태블릿처럼) */
@@ -38,8 +38,8 @@ function update(){
  const sky=ease(al,-7,3)*.2+ease(al,1,24)*.78,w=ease(al,0,20),tw=side<0?[.92,.95,1.12]:[1.02,.86,1.02];SUN.amb=tw.map((v,i)=>sky*mix(v,[1.02,1,.97][i],w));
  const k=ease(al,-3,18),warm=(1-SUN.on)*(1-w);
  for(const n in PAPER)root.style.setProperty(n,'rgb('+[0,1,2].map(i=>Math.round(mix(hex(PAPER[n][0],i),hex(PAPER[n][1],i),k)*(1-warm*[0,.012,.05][i])))+')');
- /* --sa: 책 그림자의 진하기, --led: 스스로 빛나는 그래프(80cd/m²)를 전구 밑 분필(120cd/m²)에 견준 화면 값 */
- root.style.setProperty('--sa',mix(.42,.8,SUN.on).toFixed(2));root.style.setProperty('--led',mix(1,.832,SUN.on).toFixed(3));
+ /* --led: 스스로 빛나는 그래프(80cd/m²)를 전구 밑 분필(120cd/m²)에 견준 화면 값 */
+ root.style.setProperty('--led',mix(1,.832,SUN.on).toFixed(3));
  root.setAttribute('data-lit','');root.toggleAttribute('data-bulb',SUN.on>.5);root.setAttribute('data-lamp',al<14?'night':'day');
  wood();mark();dispatchEvent(new Event('sunchange'))}
 
