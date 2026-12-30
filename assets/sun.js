@@ -48,8 +48,8 @@ function update(){
  SUN.sun=st>.004?raw.map(v=>(v/raw[0])**(side<0?.8:1.1)*st*(side<0?1:.95)*.95):[0,0,0];
  const sky=ease(al,-7,3)*.2+ease(al,1,24)*.78,w=ease(al,0,20),tw=side<0?[.92,.95,1.12]:[1.02,.86,1.02];SUN.amb=tw.map((v,i)=>sky*mix(v,[1.02,1,.97][i],w));
  if(SUN.sun[0])SUN.sun=fit(sunlight(m),SUN.sun);if(sky>.001)SUN.amb=fit(skylight(al<6?mix(9000,7560,ease(al,-6,6)):7560+2750*(1-Math.exp((6-al)/37))),SUN.amb);
- /* 그늘이 화면 한계(1)를 넘으면 파랑만 잘려 초록빛이 됨. 햇살이 드는 동안은 색을 지키고 그만큼 어둡게, 해가 높아 하늘빛만 남으면 눈이 적응하듯 밝기를 지키고 흰빛으로 */
- const p=Math.max(...SUN.amb),L=LUM(SUN.amb),see=ease(st,0,.5);if(p>1)SUN.amb=SUN.amb.map(v=>mix(L+(v-L)*(1-L)/(p-L),v/p,see));
+ /* 그늘도 한계를 넘으면 색조를 지키며 줄임 */
+ SUN.amb=clip(SUN.amb);
  const k=ease(al,-3,18),warm=(1-SUN.on)*(1-w);
  for(const n in PAPER)root.style.setProperty(n,'rgb('+[0,1,2].map(i=>Math.round(mix(hex(PAPER[n][0],i),hex(PAPER[n][1],i),k)*(1-warm*[0,.012,.05][i])))+')');
  /* --led: 스스로 빛나는 그래프(80cd/m²)를 전구 밑 분필(120cd/m²)에 견준 화면 값 */
