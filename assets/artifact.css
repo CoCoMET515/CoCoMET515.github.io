@@ -12,14 +12,8 @@
 .artifact__zoom[hidden]{display:none}
 .artifact__zoom button:nth-child(2){min-width:58px;padding-left:4px;padding-right:4px;text-align:center}
 .artifact__zoom button:disabled{opacity:.35;cursor:default}
-@media(max-width:600px){.article__content .artifact:not(.artifact--full):not(:fullscreen){margin-left:-12px;margin-right:-12px}.artifact__bar{gap:8px 5px;padding:9px;font-size:13px}.artifact__bar b{order:-2;flex-basis:calc(100% - 60px)}.artifact__fold{order:-1}.artifact__bar button{padding:5px 8px}.artifact__zoom button:nth-child(2){min-width:42px;padding:0}}
+@media(max-width:600px){.article__content .artifact:not(.artifact--full):not(:fullscreen){margin-left:-12px;margin-right:-12px}.artifact__bar{gap:8px 5px;padding:9px;font-size:13px}.artifact__bar b{flex-basis:100%}.artifact__bar button{padding:5px 8px}.artifact__zoom button:nth-child(2){min-width:42px;padding:0}}
 .artifact__stage{position:relative;flex:none;height:var(--h);overflow:hidden}
-.artifact__bar .artifact__fold{min-width:52px}
-/* 접힘: 제목과 펴기 단추만 남김. 편집 모드에서는 늘 펴 둠 */
-.artifact--folded:not([data-mode=edit] *){box-shadow:0 1px 5px rgba(20,30,45,.13)}
-.artifact--folded:not([data-mode=edit] *) .artifact__bar{flex-wrap:nowrap;border-bottom:0;cursor:pointer}.artifact--folded:not([data-mode=edit] *) .artifact__bar b{flex-basis:0}
-.artifact--folded:not([data-mode=edit] *) .artifact__bar>:not(b,.artifact__fold){display:none}
-.artifact--folded:not([data-mode=edit] *) .artifact__stage{height:0;visibility:hidden}.artifact--folded:not([data-mode=edit] *) iframe{height:calc(var(--h) / var(--z,1))}
 /* 배율: 틀은 그대로 두고, 안쪽 화면을 1/z 크기로 만든 뒤 z배로 확대·축소 */
 .artifact__stage iframe{display:block;width:calc(100% / var(--z,1));height:calc(100% / var(--z,1));max-width:none;transform:scale(var(--z,1));transform-origin:0 0}
 :is(.article__content,.blk) .artifact .artifact__code{position:absolute;top:0;right:0;bottom:0;left:0;margin:0;padding:14px;overflow:auto;background:#1e1e1e;color:#e6e6e6;font:13px/1.6 Consolas,Menlo,monospace;white-space:pre;tab-size:2}
@@ -34,6 +28,5 @@
 [data-lamp=night] :is(.article__content,.blk) .artifact .artifact__code{background:#1d1b19;color:#e4d8c6}
 [data-lamp=night] .artifact:not([data-synced]) iframe{mix-blend-mode:multiply}
 .artifact--full{position:fixed;top:0;right:0;bottom:0;left:0;z-index:99999;margin:0;border:0;border-radius:0}
-.artifact:fullscreen .artifact__fold,.artifact--full .artifact__fold{display:none}
 .artifact:fullscreen{margin:0;border:0;border-radius:0}
 .artifact:fullscreen .artifact__stage,.artifact--full .artifact__stage{flex:1;height:auto;min-height:0}

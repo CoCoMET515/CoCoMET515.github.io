@@ -1,4 +1,4 @@
-/* 시뮬레이터 iframe에 코드, 확대, 저장, 전체화면, 접기 버튼이 있는 틀을 씌움. 블로그 글과 편집 화면(edit.html)이 함께 씀.
+/* 시뮬레이터 iframe에 코드, 확대, 저장, 전체화면 버튼이 있는 틀을 씌움. 블로그 글과 편집 화면(edit.html)이 함께 씀.
    고치면 두 곳의 ?v= 숫자를 올릴 것 */
 function makeArtifact(frame) {
   function make(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
@@ -54,21 +54,13 @@ function makeArtifact(frame) {
     else if (box.requestFullscreen) box.requestFullscreen().catch(function () { cover(true); });
     else cover(true);
   });
-  /* 접으면 제목 줄만 남음. 안쪽 화면은 크기를 그대로 둔 채 가리기만 해서, 펴면 보던 상태가 이어짐. 접힌 줄은 아무 데나 눌러도 펴짐 */
-  function setFold(on) {
-    box.classList.toggle('artifact--folded', on); fold.textContent = on ? '펴기' : '접기';
-    fold.setAttribute('aria-expanded', !on); fold.setAttribute('aria-label', name.textContent + (on ? ' 펴기' : ' 접기'));
-  }
-  var fold = button('접기', function (e) { e.stopPropagation(); setFold(!box.classList.contains('artifact--folded')); });
-  fold.className = 'artifact__fold';
-  bar.addEventListener('click', function () { if (box.classList.contains('artifact--folded') && !box.closest('[data-mode=edit]')) setFold(false); });
-  bar.append(name, tabs, zoom, copy, save, full, fold);
-  frame.before(box); stage.append(frame, pre); box.append(bar, stage); show(false); setFold(false);
+  bar.append(name, tabs, zoom, copy, save, full);
+  frame.before(box); stage.append(frame, pre); box.append(bar, stage); show(false);
 
   fetch(src).then(function (r) { if (!r.ok) throw Error(r.status); return r.text(); }).then(function (t) {
     code = t; pre.textContent = t;
     var title = new DOMParser().parseFromString(t, 'text/html').title.trim();
-    if (title) { name.textContent = title; setFold(box.classList.contains('artifact--folded')); }
+    if (title) name.textContent = title;
   }).catch(function () { pre.textContent = '코드를 불러오지 못했어요.'; });
   makeArtifact.all.push({ box: box, frame: frame, label: label, sync: sync,
     escape: function () { if (box.classList.contains('artifact--full')) cover(false); },
