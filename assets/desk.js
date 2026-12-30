@@ -46,7 +46,7 @@ window.deskLayout=(D,P,B)=>{
     /* 책상에 닿는 전구 빛(bulb)과 직선 조명 빛(strip). z: 책상에서의 높이(태블릿 표지는 두께만큼 위) */
     bulb=(x,s)=>(1+((x-X)/h)**2+((s-Y)/h)**2)**-1.5,strip=(x,s)=>line(x,sin*H+cos*G,(H+s*cos)**2+(G-s*sin)**2),
     onDesk=(x,s,z=0)=>SUN.rgb(bulb(x,s)+strip(x,s),SUN.beam((x-X)/cm,z/cm,s/cm),(x-X)/cm),
-    lit=p=>p[1]/255,sunny=SUN.sun[0]?1:0,off=1-SUN.on,
+    lit=p=>p[1]/255,sunny=SUN.sun[0]?1:0,
     layer=e=>{let c=e.querySelector('.lm');if(!c){c=document.createElement('canvas');c.className='lm';c.setAttribute('aria-hidden',true);e.append(c)}return c},
     /* 빛 그림을 c에 그림. (x0, s0)에서 시작하는 pw×ph 크기, 가로 n칸 */
     cast=(c,x0,s0,pw,ph,n,z=0)=>{const k=Math.max(8,Math.min(160,Math.round(n*ph/pw))),g=c.getContext('2d');c.width=n;c.height=k;const m=g.createImageData(n,k);
@@ -86,7 +86,6 @@ window.deskLayout=(D,P,B)=>{
     g.globalCompositeOperation='multiply';g.drawImage(t,0,0)};
    this.paint();
    /* 편 태블릿의 그림자 방향 */
-   {const e=document.getElementById('spreads').style,k=sunny*off;e.setProperty('--ox',(-SUN.side*k*12).toFixed(1)+'px');e.setProperty('--oy',(16-8*k).toFixed(1)+'px')}
    const w=glow.width=sunny?260:96,k=glow.height=Math.max(8,Math.min(160,Math.round(w*H/W))),g=glow.getContext('2d'),m=g.createImageData(w,k);
    for(let j=0,o=0;j<k;j++)for(let i=0;i<w;i++){m.data.set(onBoard((i+.5)/w*W,((j+.5)/k-1)*H),o);m.data[o+3]=255;o+=4}
    g.putImageData(m,0,0);
