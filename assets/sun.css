@@ -8,9 +8,9 @@
 #times button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;height:auto;min-height:46px;margin:0;padding:4px 12px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;font-size:16px;font-weight:700;white-space:nowrap;cursor:pointer}
 #times small{color:#e0c8ab;font-size:14px;font-weight:400}#times button[aria-pressed=true]{background:#5d341e;box-shadow:inset 0 0 0 1px #ffd37a}#times button:focus-visible{outline:3px solid #ffcf6b}
 @media(hover:hover){#times button:hover{background:#5d341e}}
-#times .sky{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,235,205,.25)}#times .sky button{justify-content:center}
-/* 날씨(assets/weather.js가 그림). 홈에서는 칠판과 책상 앞, 글 화면(.back)에서는 종이 뒤. 책을 펴면 글을 읽기 쉽게 거의 지움 */
-#weather{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:1;pointer-events:none;transition:opacity .4s}#weather.back{z-index:-1}
+#times .sky:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,235,205,.25)}#times .sky button{justify-content:center}
+/* 날씨(assets/weather.js가 그림). 홈의 칠판과 책상 앞에만 있음. 책을 펴면 글을 읽기 쉽게 거의 지움 */
+#weather{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:1;pointer-events:none;transition:opacity .4s}
 #room:has(.spread:not([hidden])) #weather{opacity:.12}
 /* 쌓인 눈: 분필 받침 위의 둥근 눈과, 책상 가장자리의 옅은 눈 */
 [data-sky=snow] .tray::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 2px);height:13px;pointer-events:none;background:linear-gradient(var(--snow),var(--snow) 55%,color-mix(in srgb,var(--snow) 86%,#5a7290));
