@@ -19,8 +19,8 @@
 #depth[aria-checked=false] .on{display:none}#board #depth:focus-visible{outline:3px solid #ffcf6b;outline-offset:3px}@media(hover:hover){#board #depth:hover{color:#ffe08a}}
 /* === 종이 태블릿 === 매끈한 가죽 커버를 씌운 태블릿. 모서리가 둥글고, 책등은 뒤에 붙은 단색 가죽띠
    두께 판(.ly)은 desk.js가 넣음. 앞 커버, 태블릿(.t), 뒤판, 책등(.s) 석 장. 평면에서는 책등 한 장(.mid)만 보임
-   --in: 커버 안감, --sp: 책등 색, --sg: 책등에 닿는 빛(desk.js), --ox/--oy: 편 태블릿의 그림자 방향(desk.js) */
-:is(.slot,.spread){--in:color-mix(in srgb,var(--c) 24%,#efe8dd);--sp:color-mix(in srgb,var(--c) 84%,#000)}
+   --in: 커버 안쪽 면(시간대를 따라가는 종이색보다 조금 어두운 회베이지), --sp: 책등 색, --sg: 책등에 닿는 빛(desk.js), --ox/--oy: 편 태블릿의 그림자 방향(desk.js) */
+:is(.slot,.spread){--in:color-mix(in srgb,var(--c) 5%,color-mix(in srgb,var(--paper) 88%,#7d6a52));--sp:color-mix(in srgb,var(--c) 84%,#000)}
 #books{gap:26px 36px}
 .book{padding:20px 14px;border-radius:10px;color:#e6cd92;font-weight:800;font-size:21px;background:linear-gradient(150deg,rgba(255,255,255,.07),transparent 45%,rgba(0,0,0,.08)),var(--c)!important}
 .book::before{content:"";position:absolute;top:5px;right:5px;bottom:5px;left:5px;border:1px dashed rgba(234,217,176,.72);border-radius:6px;pointer-events:none}
@@ -31,16 +31,15 @@
 .bk{position:absolute;top:0;right:0;bottom:0;left:0}
 .ly{display:none;position:absolute}
 .ly.s{top:7px;bottom:7px;width:14px;border-radius:3px;background:var(--sg,none),var(--sp);background-blend-mode:multiply,normal}.ly.mid{display:block}
-/* 편 태블릿: 왼쪽은 커버 안감과 메모지, 오른쪽은 커버 테두리까지 꽉 찬 종이 화면 */
+/* 편 태블릿: 왼쪽은 커버 안쪽 면(그림, 제목, 글 수를 가운데에 모음), 오른쪽은 커버 테두리까지 꽉 찬 종이 화면 */
 .spread{filter:drop-shadow(var(--ox,0) var(--oy,16px) 14px rgba(8,3,0,.55))}
 .spread::before{content:"";position:absolute;z-index:-1;top:4%;bottom:4%;left:calc(50% - 13px);width:26px;background:var(--sp)}
 .leaf{border:5px solid var(--c);border-radius:12px;-webkit-tap-highlight-color:transparent}
-.l .leaf{right:5px;justify-content:flex-start;padding:18px 26px 18px 18px;border:5px solid var(--c);border-radius:12px;background:var(--in);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
-.l .leaf svg{width:62%}.l .leaf div{width:100%}
-.l .leaf p{position:absolute;right:22%;bottom:13%;left:22%;padding:9px 12px;background:var(--memo);color:var(--ink);font-weight:700;text-align:center;box-shadow:0 1px 4px rgba(8,3,0,.35);transform:rotate(-2.5deg)}
+.l .leaf{right:5px;padding:16px 18px;border:5px solid var(--c);border-radius:12px;background:linear-gradient(90deg,rgba(50,30,12,0) 30%,rgba(50,30,12,.012) 60%,rgba(50,30,12,.05)),var(--in);background-clip:padding-box;box-shadow:none}
+.l .leaf svg{width:58%;flex:none}.l .leaf h2{margin:10px 0 0}.l .leaf p{margin:4px 0 0;font-size:16px}
 .r .leaf{left:5px;word-break:keep-all;padding:16px 22px;border:5px solid var(--c);border-radius:12px;background:var(--paper);background-clip:padding-box;box-shadow:none}
 .cover.book{left:5px}
-@media(max-width:600px){#books .book{padding:14px 11px 13px;font-size:18px}.l .leaf{padding:10px 14px 10px 8px}.l .leaf p{padding:6px 8px}.r .leaf{padding:8px 14px;border-width:4px}}
+@media(max-width:600px){#books .book{padding:14px 11px 13px;font-size:18px}.l .leaf{padding:8px 10px;border-width:4px}.l .leaf p{font-size:15px}.r .leaf{padding:8px 14px;border-width:4px}}
 /* 3D: 칠판 아래에서 앞으로 뻗어 나온 판(#plane)을 원근으로 봄. 기울기 --t는 desk.js가 정하고, 1400px과 -180px은 desk.js의 EYE, UP과 같은 값 */
 [data-depth=deep] :is(#desk,#spreads){perspective:1400px;perspective-origin:50% -180px}
 [data-depth=deep] #plane{transform:rotateX(var(--t,0deg));transform-origin:50% 0;transform-style:preserve-3d}
