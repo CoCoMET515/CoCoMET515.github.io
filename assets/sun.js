@@ -20,11 +20,11 @@ const PEAK=1.035,ROOM=.065,BULB=[1,.949,.87],AIR=[.75,.95,1],tone=v=>Math.min(1,
 /* v가 a와 b 사이면 1. 가리는 것이 멀수록 그림자 가장자리가 흐려짐(w) */
 const soft=(v,a,b,w)=>{const f=t=>t<=-w?0:t>=w?1:.5+t/w*(.75-.25*(t/w)**2);return f(v-a)*f(b-v)};
 /* 햇살과 그늘의 실제 색. 밝기(휘도)는 그대로 두고 색만 바꿈
-   sunlight: 5778K 태양 빛이 공기(레일리), 먼지(옹스트롬 0.1, 보통 맑은 날), 오존을 m만큼 지나고 남은 빛을 380~780nm에서 더해(CIE 1931) 화면 색으로 바꿈. 일출과 일몰에 약 2700K, 낮에 약 4500K
-   skylight: 하늘빛(CIE 주광)의 색. T는 색온도(K). 해가 6도면 7560K, 30도면 8900K, 76도면 9900K(맑은 하늘의 산란을 계산해 하늘 전체에서 오는 빛을 더한 값) */
+   sunlight: 5778K 태양 빛이 공기(레일리), 먼지(500nm 두께 0.1, 아주 맑은 날), 오존을 m만큼 지나고 남은 빛을 380~780nm에서 더해(CIE 1931) 화면 색으로 바꿈. 먼지와 오존 값은 NREL SPECTRL2 모델의 색에 맞춤
+   skylight: 하늘빛(CIE 주광)의 색. T는 색온도(K). 해가 6도면 10270K, 30도면 11020K, 76도면 11960K(같은 모델에 맞춤. 해가 진 뒤는 어림값) */
 const LUM=c=>.2126*c[0]+.7152*c[1]+.0722*c[2],fit=(c,to)=>{const k=LUM(to)/LUM(c);return c.map(v=>v*k)},
  toRGB=(x,y,z)=>[3.2406*x-1.5372*y-.4986*z,-.9689*x+1.8758*y+.0415*z,.0557*x-.204*y+1.057*z].map(v=>Math.max(0,v)),bell=(l,m,a,b)=>Math.exp(-.5*((l-m)*(l<m?a:b))**2),
- sunlight=m=>{let x=0,y=0,z=0;for(let l=380;l<=780;l+=5){const u=l/1000,e=u**-5/(Math.exp(14387.769/l/5.778)-1)*Math.exp(-m*(.008735*u**-4.08+.1*u**-1.3+.0375*Math.exp(-(((l-600)/62)**2))));
+ sunlight=m=>{let x=0,y=0,z=0;for(let l=380;l<=780;l+=5){const u=l/1000,e=u**-5/(Math.exp(14387.769/l/5.778)-1)*Math.exp(-m*(.008735*u**-4.08+.063*u**-1.3+.064*Math.exp(-(((l-600)/62)**2))));
   x+=e*(1.056*bell(l,599.8,.0264,.0323)+.362*bell(l,442,.0624,.0374)-.065*bell(l,501.1,.049,.0382));y+=e*(.821*bell(l,568.8,.0213,.0247)+.286*bell(l,530.9,.0613,.0322));z+=e*(1.217*bell(l,437,.0845,.0278)+.681*bell(l,459,.0385,.0725))}return toRGB(x,y,z)},
  skylight=T=>{const t=1e3/T,x=T<=7000?.244063+.09911*t+2.9678*t*t-4.607*t**3:.23704+.24748*t+1.9018*t*t-2.0064*t**3,y=-3*x*x+2.87*x-.275;return toRGB(x/y,1,(1-x-y)/y)};
 /* 화면 한계(1)를 넘은 색은 셋을 같은 비율로 줄임. 밝기는 실제와 달라도 색조는 실제 그대로 남음 */
@@ -57,10 +57,10 @@ function update(){
  const ex=Math.sin(az),wide=Math.max(.02,Math.abs(ex));
  SUN.al=al;SUN.side=ex<0?-1:1;SUN.tan=Math.tan(Math.max(al,.2)*rad)/wide;SUN.dz=-Math.cos(az)/wide;SUN.on=1-ease(al,1,5);
  SUN.sun=[0,0,0];
- /* 맑은 날 바깥의 빛(CIE 맑은 하늘 식, 단위 klx). dir: 해를 마주 본 면에 닿는 햇빛, dif: 하늘빛과 땅에서 되비친 빛.
+ /* 맑은 날 바깥의 빛(먼지가 아주 적은 날. SPECTRL2 모델에 맞춤, 단위 klx). dir: 해를 마주 본 면에 닿는 햇빛, dif: 하늘빛과 땅에서 되비친 빛.
     lv: 눈이 어두운 데 익는 정도를 흉내 낸 화면 밝기. 해를 마주 본 흰 면이 lv가 되게 맞추고, 햇빛과 그늘의 비는 실제 그대로 둠 */
- const up=Math.sin(Math.max(al,0)*rad),dir=al>-.8?127.5*Math.exp(-.21*Math.min(m,38))*ease(al,-.8,.8):0,dif=(.8+15.5*Math.sqrt(up))*1.1+.1*dir*up,lv=ease(al,-7,3)*.25+ease(al,-1,14)*.8,full=dir+dif,gray=v=>[v,v,v];
- SUN.amb=fit(skylight(al<6?mix(9000,7560,ease(al,-6,6)):7560+2750*(1-Math.exp((6-al)/37))),gray(lv*dif/full));
+ const up=Math.sin(Math.max(al,0)*rad),dir=al>-.8?125.2*Math.exp(-.192*Math.min(m,38))*ease(al,-.8,.8):0,dif=Math.max(.7,19.25*Math.sqrt(up)-2.15)*1.1+.1*dir*up,lv=ease(al,-7,3)*.25+ease(al,-1,14)*.8,full=dir+dif,gray=v=>[v,v,v];
+ SUN.amb=fit(skylight(al<6?mix(11500,10270,ease(al,-6,6)):10270+2800*(1-Math.exp((6-al)/77))),gray(lv*dif/full));
  if(lv*dir/full>.0005)SUN.sun=fit(sunlight(m),gray(lv*dir/full));
  const k=ease(al,-3,18),warm=(1-SUN.on)*(1-ease(al,0,20));
  for(const n in PAPER)root.style.setProperty(n,'rgb('+[0,1,2].map(i=>Math.round(mix(hex(PAPER[n][0],i),hex(PAPER[n][1],i),k)*(1-warm*[0,.012,.05][i])))+')');
