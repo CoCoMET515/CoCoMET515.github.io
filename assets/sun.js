@@ -27,8 +27,8 @@ const LUM=c=>.2126*c[0]+.7152*c[1]+.0722*c[2],fit=(c,to)=>{const k=LUM(to)/LUM(c
  sunlight=m=>{let x=0,y=0,z=0;for(let l=380;l<=780;l+=5){const u=l/1000,e=u**-5/(Math.exp(14387.769/l/5.778)-1)*Math.exp(-m*(.008735*u**-4.08+.1*u**-1.3+.0375*Math.exp(-(((l-600)/62)**2))));
   x+=e*(1.056*bell(l,599.8,.0264,.0323)+.362*bell(l,442,.0624,.0374)-.065*bell(l,501.1,.049,.0382));y+=e*(.821*bell(l,568.8,.0213,.0247)+.286*bell(l,530.9,.0613,.0322));z+=e*(1.217*bell(l,437,.0845,.0278)+.681*bell(l,459,.0385,.0725))}return toRGB(x,y,z)},
  skylight=T=>{const t=1e3/T,x=T<=7000?.244063+.09911*t+2.9678*t*t-4.607*t**3:.23704+.24748*t+1.9018*t*t-2.0064*t**3,y=-3*x*x+2.87*x-.275;return toRGB(x/y,1,(1-x-y)/y)};
-/* 화면 한계(1)를 넘은 색을 색조를 지키며 자름. 하나씩 자르면 주황이 연둣빛 노랑이 되므로, 가운데 값도 가장 큰 값을 따라 줄임 */
-const clip=c=>{const p=Math.max(...c),q=Math.min(...c),m=Math.min(1,q);return p>1?c.map(v=>p>q?m+(v-q)/(p-q)*(1-m):1):c};
+/* 화면 한계(1)를 넘은 색은 셋을 같은 비율로 줄임. 밝기는 실제와 달라도 색조는 실제 그대로 남음 */
+const clip=c=>{const p=Math.max(1,...c);return c.map(v=>v/p)};
 const SUN=window.SUN={mode:'auto',
  /* 그 자리(cm)에 햇빛이 드는 정도. x: 가운데에서 오른쪽으로, y: 책상에서의 높이, z: 칠판에서의 거리. 해 쪽으로 선을 그어 150cm 옆 창문(창 두 개, 창살)을 지나는지 봄 */
  beam(x,y,z){if(!SUN.sun[0])return 0;const t=150-SUN.side*x,Y=y+t*SUN.tan,Z=z+t*.28,w=.6+t*.014;return(soft(Y,6,72,w)+soft(Y,77,128,w))*(soft(Z,14,42,w)+soft(Z,46,74,w)+soft(Z,92,120,w)+soft(Z,124,152,w))},
