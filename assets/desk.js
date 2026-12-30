@@ -42,11 +42,11 @@ window.deskLayout=(D,P,B)=>{
        c: 면에서 조명이 있는 직선까지의 수직 거리, q: 점에서 그 직선까지 거리의 제곱 */
     line=(x,c,q)=>{const f=t=>t/Math.sqrt(t*t+q);return 6/5*.3*h*c/q*(f(W*.95-x)-f(W*.05-x))},
     /* 자리마다 전구 빛과 햇빛을 더한 화면 값. 햇빛은 칠판이 똑바로 선 교실이라 보고 셈(칠판에는 비스듬히 닿아 0.8배, 누운 면이면 1배) */
-    cm=h/30,onBoard=(x,y)=>{const u=x-X,v=y-py;return SUN.rgb(h*h*pz/(u*u+v*v+pz*pz)**1.5+line(x,G,G*G+(y+H)**2),SUN.beam(u/cm,-y/cm,0),u/cm,1,.8)},
+    cm=h/30,seeB=SUN.face(0,1),seeD=SUN.face(sin,cos),onBoard=(x,y)=>{const u=x-X,v=y-py;return SUN.rgb(h*h*pz/(u*u+v*v+pz*pz)**1.5+line(x,G,G*G+(y+H)**2),seeB&&seeB*SUN.beam(u/cm,-y/cm,0),u/cm,1,.8)},
     /* 책상에 닿는 전구 빛(bulb)과 직선 조명 빛(strip), 햇빛이 드는 정도(ray). z: 책상에서의 높이(태블릿 표지는 두께만큼 위)
        햇빛도 책상이 꺾인 각도대로 셈: 칠판에서 s만큼 간 곳은 칠판 아래 끝보다 s·cos만큼 아래, s·sin만큼 앞. 2D(T=0)에서는 칠판과 한 평면이라 창문 그림자가 칠판에서 책상으로 곧게 이어짐 */
     bulb=(x,s)=>(1+((x-X)/h)**2+((s-Y)/h)**2)**-1.5,strip=(x,s)=>line(x,sin*H+cos*G,(H+s*cos)**2+(G-s*sin)**2),
-    ray=(x,s,z=0)=>SUN.beam((x-X)/cm,(z*sin-s*cos)/cm,(s*sin+z*cos)/cm),tilt=.8+.2*sin,
+    ray=(x,s,z=0)=>seeD&&seeD*SUN.beam((x-X)/cm,(z*sin-s*cos)/cm,(s*sin+z*cos)/cm),tilt=.8+.2*sin,
     onDesk=(x,s,z=0)=>SUN.rgb(bulb(x,s)+strip(x,s),ray(x,s,z),(x-X)/cm,1,tilt),
     lit=p=>p[1]/255,sunny=SUN.sun[0]?1:0,
     layer=e=>{let c=e.querySelector('.lm');if(!c){c=document.createElement('canvas');c.className='lm';c.setAttribute('aria-hidden',true);e.append(c)}return c},
@@ -55,14 +55,14 @@ window.deskLayout=(D,P,B)=>{
      for(let j=0,o=0;j<k;j++)for(let i=0;i<n;i++){m.data.set(onDesk(x0+(i+.5)/n*pw,s0+(j+.5)/k*ph,z),o);m.data[o+3]=255;o+=4}
      g.putImageData(m,0,0);return c},
     /* 태블릿 그림자. 책상의 점마다 빛 쪽으로 선을 그어, 두께 d인 판(둥근 네모)에 막히는지 봄.
-       해: 해 쪽 방향(옆, 위 tan(해 높이), 앞 .28)을 책상 면에 세운 축으로 바꿔, 두께만큼 올라가는 동안 간 곳까지. 전구: 전구 높이에 대한 두께의 비만큼 전구 쪽으로 간 곳까지. 직선 조명: 다섯 점으로 나눔.
+       해: 해 쪽 방향(옆 1, 위 SUN.tan, 앞 SUN.dz)을 책상 면에 세운 축으로 바꿔, 두께만큼 올라가는 동안 간 곳까지(두께의 6배를 넘지 않게). 전구: 전구 높이에 대한 두께의 비만큼 전구 쪽으로 간 곳까지. 직선 조명: 다섯 점으로 나눔.
        하늘빛은 판이 하늘을 가리는 비율 (1-cosθ)/2만큼 줄어듦. 결과는 그림자가 없을 때와의 비(곱할 색) */
     shade=(mx,my,bw,bh,rot,d)=>{
      const co=Math.cos(rot),si=Math.sin(rot),R=10,hw=bw/2-R,hh=bh/2-R,
       sd=(px,py)=>{const a=px-mx,b=py-my,qx=Math.abs(a*co+b*si)-hw,qy=Math.abs(b*co-a*si)-hh;return Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0)-R},
       /* (px,py)에서 (vx,vy)까지 가는 선이 판에 얼마나 안 막히는지. 거리는 선 위에서 볼록이라 삼분 탐색. blur: 빛의 크기 때문에 번지는 정도 */
       pass=(px,py,vx,vy,blur)=>{if(sd(px,py)>Math.hypot(vx,vy)+.9+blur)return 1;let a=0,b=1;for(let i=0;i<9;i++){const u=a+(b-a)/3,v=b-(b-a)/3;if(sd(px+vx*u,py+vy*u)<sd(px+vx*v,py+vy*v))b=v;else a=u}const t=(a+b)/2,w=.9+blur*t,e=Math.max(-1,Math.min(1,sd(px+vx*t,py+vy*t)/w));return .5+e*(.75-.25*e*e)},
-      up=d/(SUN.tan*sin+.28*cos),sx=sunny?SUN.side*up:0,sy=sunny?(.28*sin-SUN.tan*cos)*up:0,sun=Math.hypot(sx,sy),hL=sin*H+cos*G,sL=sin*G-cos*H,XS=[.1,.3,.5,.7,.9].map(v=>v*W),
+      down=SUN.dz*sin-SUN.tan*cos,up=sunny&&seeD?Math.min(d/Math.max(.01,SUN.tan*sin+SUN.dz*cos),6*d/Math.hypot(1,down)):0,sx=SUN.side*up,sy=down*up,sun=Math.hypot(sx,sy),hL=sin*H+cos*G,sL=sin*G-cos*H,XS=[.1,.3,.5,.7,.9].map(v=>v*W),
       pad=14+Math.max(sun,SUN.on?d*3:0),x0=mx-bw/2-pad,y0=my-bh/2-pad,q=W<620?1.5:2,n=Math.ceil((bw+pad*2)/q),k=Math.ceil((bh+pad*2)/q),c=document.createElement('canvas'),g=c.getContext('2d');
      c.width=n;c.height=k;const m=g.createImageData(n,k);
      for(let j=0,o=0;j<k;j++)for(let i=0;i<n;i++,o+=4){const x=x0+(i+.5)*q,s=y0+(j+.5)*q,D=sd(x,s);m.data[o+3]=255;
