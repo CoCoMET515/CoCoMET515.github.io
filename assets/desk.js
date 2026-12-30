@@ -42,7 +42,7 @@ window.deskLayout=(D,P,B)=>{
        c: 면에서 조명이 있는 직선까지의 수직 거리, q: 점에서 그 직선까지 거리의 제곱 */
     line=(x,c,q)=>{const f=t=>t/Math.sqrt(t*t+q);return 6/5*.3*h*c/q*(f(W*.95-x)-f(W*.05-x))},
     /* 자리마다 전구 빛과 햇빛을 더한 화면 값. 햇빛은 칠판이 똑바로 선 교실이라 보고 셈(칠판에는 비스듬히 닿아 0.8배) */
-    cm=h/30,onBoard=(x,y)=>{const u=x-X,v=y-py;return SUN.rgb(h*h*pz/(u*u+v*v+pz*pz)**1.5+line(x,G,G*G+(y+H)**2),SUN.beam(u/cm,-y/cm,0)*.8,u/cm)},
+    cm=h/30,onBoard=(x,y)=>{const u=x-X,v=y-py;return SUN.rgb(h*h*pz/(u*u+v*v+pz*pz)**1.5+line(x,G,G*G+(y+H)**2),SUN.beam(u/cm,-y/cm,0),u/cm,1,.8)},
     /* 책상에 닿는 전구 빛(bulb)과 직선 조명 빛(strip). z: 책상에서의 높이(태블릿 표지는 두께만큼 위) */
     bulb=(x,s)=>(1+((x-X)/h)**2+((s-Y)/h)**2)**-1.5,strip=(x,s)=>line(x,sin*H+cos*G,(H+s*cos)**2+(G-s*sin)**2),
     onDesk=(x,s,z=0)=>SUN.rgb(bulb(x,s)+strip(x,s),SUN.beam((x-X)/cm,z/cm,s/cm),(x-X)/cm),

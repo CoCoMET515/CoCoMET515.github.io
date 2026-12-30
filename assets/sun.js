@@ -31,7 +31,8 @@ const SUN=window.SUN={mode:'auto',
  /* 그 자리(cm)에 햇빛이 드는 정도. x: 가운데에서 오른쪽으로, y: 책상에서의 높이, z: 칠판에서의 거리. 해 쪽으로 선을 그어 150cm 옆 창문(창 두 개, 창살)을 지나는지 봄 */
  beam(x,y,z){if(!SUN.sun[0])return 0;const t=150-SUN.side*x,Y=y+t*SUN.tan,Z=z+t*.28,w=.6+t*.014;return(soft(Y,6,72,w)+soft(Y,77,128,w))*(soft(Z,14,42,w)+soft(Z,46,74,w)+soft(Z,92,120,w)+soft(Z,124,152,w))},
  /* 화면 값(0~255 세 개). E: 전구 빛(5W 바로 아래가 1), b: 햇빛이 드는 정도, x: 가운데에서 몇 cm(창가가 조금 더 밝음), o: 하늘빛이 안 가려진 정도 */
- rgb(E,b,x,o=1){const g=1+.16*SUN.side*x/64;return[0,1,2].map(i=>255*tone(SUN.on*(PEAK*E*BULB[i]**2.2+ROOM*AIR[i]*o)+SUN.amb[i]*g*o+SUN.sun[i]*b))},
+ /* k: 햇빛을 비스듬히 받아 약해진 정도. 햇살은 빨강이 화면 한계(1)를 넘어 잘림. 그림자 가장자리만 붉어지지 않게, 그늘과 햇살의 화면 색을 먼저 정하고 그 사이를 b로 이음 */
+ rgb(E,b,x,o=1,k=1){const g=1+.16*SUN.side*x/64;return[0,1,2].map(i=>{const v=SUN.on*(PEAK*E*BULB[i]**2.2+ROOM*AIR[i]*o)+SUN.amb[i]*g*o,c=Math.min(1,v);return 255*tone(c+(Math.min(1,v+SUN.sun[i]*k)-c)*b)})},
  set(m){SUN.mode=NAME[m]?m:'auto';try{localStorage.setItem('blog-time',SUN.mode)}catch(e){}update()}};
 
 /* 종이색: 밤에는 낮 색에 전구 빛의 0.95배를 곱한 색. 해가 뜨면 낮 색으로 감. 화면 전체가 같은 색(태블릿처럼) */
