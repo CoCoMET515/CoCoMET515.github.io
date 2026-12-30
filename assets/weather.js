@@ -5,20 +5,21 @@ addEventListener('DOMContentLoaded',()=>{
 const c=document.createElement('canvas'),g=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)'),R=(a,b)=>a+Math.random()*(b-a);c.id='weather';c.setAttribute('aria-hidden',true);
 /* 눈송이와 구름 그늘은 미리 그려 둔 그림을 찍음 */
 const dot=(s,f)=>{const d=document.createElement('canvas'),q=d.getContext('2d'),e=q.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);d.width=d.height=s;f.forEach(([k,v])=>e.addColorStop(k,v));q.fillStyle=e;q.fillRect(0,0,s,s);return d},
- flake=dot(32,[[0,'#fff'],[.45,'rgba(255,255,255,.95)'],[1,'rgba(255,255,255,0)']]),shade=dot(256,[[0,'rgba(18,28,42,1)'],[.5,'rgba(18,28,42,.55)'],[1,'rgba(18,28,42,0)']]);
+ flake=dot(32,[[0,'#f4f4f1'],[.5,'rgba(244,244,241,.95)'],[1,'rgba(244,244,241,0)']]),shade=dot(256,[[0,'rgba(18,28,42,1)'],[.5,'rgba(18,28,42,.55)'],[1,'rgba(18,28,42,0)']]);
 const room=document.getElementById('room');if(!room)return;let W=0,H=0,kind='',P=[],raf=0,past=0;
 const settle=()=>{if(!c.parentElement)room.append(c);
- const w=c.clientWidth,h=c.clientHeight;if(w!==W||h!==H){const k=Math.min(1.5,devicePixelRatio||1);W=w;H=h;c.width=Math.round(W*k);c.height=Math.round(H*k);g.setTransform(k,0,0,k,0,0);fill()}};
+ const w=c.clientWidth,h=c.clientHeight;if(w!==W||h!==H){const k=Math.min(2,devicePixelRatio||1);W=w;H=h;c.width=Math.round(W*k);c.height=Math.round(H*k);g.setTransform(k,0,0,k,0,0);fill()}};
 /* z: 가까운 정도(0~1) */
-const fresh=(p,first)=>{p.z=Math.random()**1.4;p.x=R(-.05*W,1.12*W);p.y=first?R(-20,H):-R(10,kind==='rain'?H*.6:60);p.a=R(0,6.3);return p};
-function fill(){const n=kind==='rain'?Math.max(45,Math.min(130,W*H/8500)):kind==='snow'?Math.max(42,Math.min(120,W*H/7600)):kind==='cloud'?4:0;P=Array.from({length:Math.round(n)},(_,i)=>kind==='cloud'?{x:(i+R(.1,.9))/4,y:R(.1,.9),r:R(.38,.62)}:fresh({},true))}
+const fresh=(p,first)=>{p.z=Math.random()**1.4;p.x=R(-.05*W,1.12*W);p.y=first?R(-20,H):-R(10,kind==='rain'?H*.6:60);p.a=R(0,6.3);p.vx=R(-4,8);p.v=R(-2,2);return p};
+function fill(){const n=kind==='rain'?Math.max(45,Math.min(130,W*H/8500)):kind==='snow'?Math.max(40,Math.min(260,W*H*13e-5)):kind==='cloud'?4:0;P=Array.from({length:Math.round(n)},(_,i)=>kind==='cloud'?{x:(i+R(.1,.9))/4,y:R(.1,.9),r:R(.38,.62)}:fresh({},true))}
 function draw(t){raf=requestAnimationFrame(draw);const dt=Math.min(.05,(t-past)/1000);past=t;settle();if(!W)return;
  g.clearRect(0,0,W,H);const day=Math.min(1,(SUN.amb[1]||0)*1.25);
  if(kind==='rain'){
   /* 세 겹으로 나눠 그림. 먼 줄기는 짧고 옅고 느림 */
   const B=[[],[],[]];for(const p of P){const v=430+520*p.z;p.y+=v*dt;p.x-=v*.1*dt;if(p.y>H+40)fresh(p);else B[Math.min(2,p.z*3|0)].push(p)}
   g.lineCap='round';B.forEach((b,i)=>{g.strokeStyle=`rgba(216,230,242,${(.26+.13*i)*(.62+.38*day)})`;g.lineWidth=1+.4*i;g.beginPath();for(const p of b){const l=14+22*p.z;g.moveTo(p.x,p.y);g.lineTo(p.x+l*.1,p.y-l)}g.stroke()});}
- else if(kind==='snow')for(const p of P){const v=20+38*p.z;p.y+=v*dt;p.a+=dt*(.5+.5*p.z);p.x+=(Math.sin(p.a)*13-5)*dt;if(p.y>H+10){fresh(p);continue}const s=(3.4+6.2*p.z);g.globalAlpha=(.5+.42*p.z)*(.62+.38*day);g.drawImage(flake,p.x-s/2,p.y-s/2,s,s);g.globalAlpha=1}
+ /* 2026년 겨울 claude.ai 새 대화 화면의 눈처럼: 넓이 100만 px²에 130송이쯤, 지름 1.2~2.2px의 부드러운 점이 1초에 16~35px씩 거의 곧게 내려옴. 클수록 가까워 빠르고 또렷함 */
+ else if(kind==='snow')for(const p of P){p.y+=(18+15*p.z+p.v)*dt;p.a+=dt*.6;p.x+=(p.vx+Math.sin(p.a)*2)*dt;if(p.y>H+10){fresh(p);continue}const s=(1.24+p.z)/.72;g.globalAlpha=(.55+.4*p.z)*(.7+.3*day);g.drawImage(flake,p.x-s/2,p.y-s/2,s,s);g.globalAlpha=1}
  else for(const p of P){p.x+=dt*.011;const r=p.r*Math.max(W,H);if(p.x*W-r>W)p.x=-r/W;g.globalAlpha=.05+.1*day;g.drawImage(shade,p.x*W-r,p.y*H-r*.6,r*2,r*1.2);g.globalAlpha=1}}
 const go=()=>{const k=SUN.sky,on=k!=='clear'&&!still.matches&&!document.hidden;if(!on){cancelAnimationFrame(raf);raf=0;if(k==='clear'||still.matches){c.remove();kind='';W=H=0}return}
  if(kind!==k){kind=k;W=H=0}if(!raf){past=performance.now();raf=requestAnimationFrame(draw)}};
