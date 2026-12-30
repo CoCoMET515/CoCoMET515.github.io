@@ -34,20 +34,21 @@ window.deskLayout=(D,P,B)=>{
    P.style.height=L+'px';B.style.marginTop=(L-h)*.45+'px';D.style.setProperty('--t',T+'deg');D.style.height=Math.floor(H)+'px'},
   /* 전구 자리와, 책·칠판·분필 받침에 닿는 빛을 정함 */
   light(){
-   const W=D.clientWidth,h=Math.min(320,Math.max(160,W*.18+90)),X=W/2,Y=P.clientHeight*.44-h*.333;if(!W)return;
+   const W=D.clientWidth,h=SUN.lamp(),X=W/2,Y=P.clientHeight*.44-h*.333;if(!W)return;
    /* 칠판은 화면과 나란한 면이고 책상은 거기서 T도 기울어 앞으로 나옴. 그래서 3D를 끄면(T=0) 칠판과 책상이 한 평면이 되어 같은 식이 됨.
       py, pz: 칠판 아래 끝을 0으로 본 전구 자리(아래쪽, 앞쪽이 +). (x, y): 칠판 위의 점, (x, s): 책상 위의 점(s는 칠판에서 잰 거리) */
+   SUN.shelf={w:W/(h/30),h:board.clientHeight/(h/30)};
    const a=deep()?T*Math.PI/180:0,sin=Math.sin(a),cos=Math.cos(a),py=Y*cos-h*sin,pz=Y*sin+h*cos,H=board.clientHeight,G=25*h/30,
     /* 직선 조명: 1m당 6W(전구 5W가 기준 1). 위 나무판 밑, 칠판에서 G(25cm)만큼 앞에 칠판 너비의 90% 길이로 숨어 있음. 짧은 전구가 이어진 것으로 보고 끝에서 끝까지 더함(적분).
        c: 면에서 조명이 있는 직선까지의 수직 거리, q: 점에서 그 직선까지 거리의 제곱 */
     line=(x,c,q)=>{const f=t=>t/Math.sqrt(t*t+q);return 6/5*.3*h*c/q*(f(W*.95-x)-f(W*.05-x))},
-    /* 자리마다 전구 빛과 햇빛을 더한 화면 값. 햇빛은 칠판이 똑바로 선 교실이라 보고 셈(칠판에는 비스듬히 닿아 0.8배, 누운 면이면 1배) */
-    cm=h/30,seeB=SUN.face(0,1),seeD=SUN.face(sin,cos),onBoard=(x,y)=>{const u=x-X,v=y-py;return SUN.rgb(h*h*pz/(u*u+v*v+pz*pz)**1.5+line(x,G,G*G+(y+H)**2),seeB&&seeB*SUN.beam(u/cm,-y/cm,0),u/cm,1,.8)},
+    /* 자리마다 전구 빛과 햇빛을 더한 화면 값. 햇빛은 똑바로 선 칠판(seeB)과 거기서 꺾인 책상(seeD)이 해를 마주 보는 만큼 받음 */
+    cm=h/30,seeB=SUN.face(0,1),seeD=SUN.face(sin,cos),onBoard=(x,y)=>{const u=x-X,v=y-py;return SUN.rgb(h*h*pz/(u*u+v*v+pz*pz)**1.5+line(x,G,G*G+(y+H)**2),SUN.beam(u/cm,-y/cm,0),1,seeB)},
     /* 책상에 닿는 전구 빛(bulb)과 직선 조명 빛(strip), 햇빛이 드는 정도(ray). z: 책상에서의 높이(태블릿 표지는 두께만큼 위)
-       햇빛도 책상이 꺾인 각도대로 셈: 칠판에서 s만큼 간 곳은 칠판 아래 끝보다 s·cos만큼 아래, s·sin만큼 앞. 2D(T=0)에서는 칠판과 한 평면이라 창문 그림자가 칠판에서 책상으로 곧게 이어짐 */
+       햇빛도 책상이 꺾인 각도대로 셈: 칠판에서 s만큼 간 곳은 칠판 아래 끝보다 s·cos만큼 아래, s·sin만큼 앞. */
     bulb=(x,s)=>(1+((x-X)/h)**2+((s-Y)/h)**2)**-1.5,strip=(x,s)=>line(x,sin*H+cos*G,(H+s*cos)**2+(G-s*sin)**2),
-    ray=(x,s,z=0)=>seeD&&seeD*SUN.beam((x-X)/cm,(z*sin-s*cos)/cm,(s*sin+z*cos)/cm),tilt=.8+.2*sin,
-    onDesk=(x,s,z=0)=>SUN.rgb(bulb(x,s)+strip(x,s),ray(x,s,z),(x-X)/cm,1,tilt),
+    ray=(x,s,z=0)=>SUN.beam((x-X)/cm,(z*sin-s*cos)/cm,(s*sin+z*cos)/cm),
+    onDesk=(x,s,z=0)=>SUN.rgb(bulb(x,s)+strip(x,s),ray(x,s,z),1,seeD),
     lit=p=>p[1]/255,sunny=SUN.sun[0]?1:0,
     layer=e=>{let c=e.querySelector('.lm');if(!c){c=document.createElement('canvas');c.className='lm';c.setAttribute('aria-hidden',true);e.append(c)}return c},
     /* 빛 그림을 c에 그림. (x0, s0)에서 시작하는 pw×ph 크기, 가로 n칸 */
@@ -67,10 +68,10 @@ window.deskLayout=(D,P,B)=>{
      c.width=n;c.height=k;const m=g.createImageData(n,k);
      for(let j=0,o=0;j<k;j++)for(let i=0;i<n;i++,o+=4){const x=x0+(i+.5)*q,s=y0+(j+.5)*q,D=sd(x,s);m.data[o+3]=255;
       if(D<-3){m.data[o]=m.data[o+1]=m.data[o+2]=60;continue}
-      const D0=Math.max(0,D),u=(x-X)/cm,b=ray(x,s);let e=0,f=0;
+      const D0=Math.max(0,D),b=ray(x,s);let e=0,f=0;
       if(SUN.on){const v=bulb(x,s),z=d/h,w=strip(x,s);let a=0,t=0;for(const p of XS){const r=((p-x)**2+(sL-s)**2+hL*hL)**-1.5;t+=r;a+=r*pass(x,s,(p-x)*d/hL,(sL-s)*d/hL,W*.1*d/hL)}
        f=v+w;e=v*pass(x,s,(X-x)*z,(Y-s)*z,3*cm*z)+w*a/t}
-      const full=SUN.rgb(f,b,u,1,tilt),dim=SUN.rgb(e,b&&b*pass(x,s,sx,sy,1+sun*.05),u,1-.5*(1-D0/Math.hypot(D0,d)),tilt);
+      const full=SUN.rgb(f,b,1,seeD),dim=SUN.rgb(e,b&&b*pass(x,s,sx,sy,1+sun*.05),1-.5*(1-D0/Math.hypot(D0,d)),seeD);
       for(let i=0;i<3;i++)m.data[o+i]=255*Math.min(1,dim[i]/Math.max(1,full[i]))}
      g.putImageData(m,0,0);return{c,x:x0,y:y0,w:n*q,h:k*q}};
    const wd=P.querySelector('.wood'),base=cast(document.createElement('canvas'),wd.offsetLeft,0,wd.offsetWidth,P.clientHeight,sunny?260:96),shades=[];
