@@ -6,7 +6,7 @@ let saved;try{saved=localStorage.getItem('blog-depth')}catch(e){}
 root.dataset.depth=saved==='deep'?'deep':'flat';
 
 /* 불빛. 해와 전구의 세기, 색은 모두 assets/sun.js(window.SUN)에서 옴. 먼저 불러올 것.
-   전구: 갓 없는 둥근 전구가 책상 가운데에서 칠판 쪽으로 20cm 간 곳, 높이 h(30cm)에 있음. 사방으로 고르게 비추므로 빛의 양은, 바로 아래를 1로 보고
+   전구: 갓 없는 둥근 전구가 책상 가운데에서 칠판 쪽으로 10cm 간 곳, 높이 h(30cm)에 있음. 사방으로 고르게 비추므로 빛의 양은, 바로 아래를 1로 보고
    E = h²·cosβ/d² (d: 전구까지 거리, β: 면에 닿는 각). 책상에서는 1/(1+(r/h)²)^1.5가 됨 */
 /* 종이 태블릿: 책 자리(.slot)마다 커버 태블릿이 하나씩 놓임. 두께는 너비의 1.3/18.4(desk.css의 --d와 같은 비율) */
 const THICK=1.3/18.4;
@@ -34,7 +34,7 @@ window.deskLayout=(D,P,B)=>{
    P.style.height=L+'px';B.style.marginTop=(L-h)*.45+'px';D.style.setProperty('--t',T+'deg');D.style.height=Math.floor(H)+'px'},
   /* 전구 자리와, 책·칠판·분필 받침에 닿는 빛을 정함 */
   light(){
-   const W=D.clientWidth,h=Math.min(320,Math.max(160,W*.18+90)),X=W/2,Y=P.clientHeight*.44-h*.667;if(!W)return;
+   const W=D.clientWidth,h=Math.min(320,Math.max(160,W*.18+90)),X=W/2,Y=P.clientHeight*.44-h*.333;if(!W)return;
    /* 칠판은 화면과 나란한 면이고 책상은 거기서 T도 기울어 앞으로 나옴. 그래서 3D를 끄면(T=0) 칠판과 책상이 한 평면이 되어 같은 식이 됨.
       py, pz: 칠판 아래 끝을 0으로 본 전구 자리(아래쪽, 앞쪽이 +). (x, y): 칠판 위의 점, (x, s): 책상 위의 점(s는 칠판에서 잰 거리) */
    const a=deep()?T*Math.PI/180:0,sin=Math.sin(a),cos=Math.cos(a),py=Y*cos-h*sin,pz=Y*sin+h*cos,H=board.clientHeight,G=25*h/30,
