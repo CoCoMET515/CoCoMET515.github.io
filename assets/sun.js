@@ -34,7 +34,9 @@ const SUN=window.SUN={mode:'auto',
  beam(x,y,z){if(!SUN.sun[0])return 0;const t=150-SUN.side*x,Y=y+t*SUN.tan,Z=z+t*.28,w=.6+t*.014;return(soft(Y,6,72,w)+soft(Y,77,128,w))*(soft(Z,14,42,w)+soft(Z,46,74,w)+soft(Z,92,120,w)+soft(Z,124,152,w))},
  /* 화면 값(0~255 세 개). E: 전구 빛(5W 바로 아래가 1), b: 햇빛이 드는 정도, x: 가운데에서 몇 cm(창가가 조금 더 밝음), o: 하늘빛이 안 가려진 정도 */
  /* k: 햇빛을 비스듬히 받아 약해진 정도. 그림자 가장자리만 붉어지지 않게, 그늘과 햇살의 화면 색을 먼저 정하고 그 사이를 b로 이음 */
- rgb(E,b,x,o=1,k=1){const g=1+.16*SUN.side*x/64,v=[0,1,2].map(i=>SUN.on*(PEAK*E*BULB[i]**2.2+ROOM*AIR[i]*o)+SUN.amb[i]*g*o),c=clip(v),s=b?clip(v.map((w,i)=>w+SUN.sun[i]*k)):c;return c.map((w,i)=>255*tone(w+(s[i]-w)*b))},
+ rgb(E,b,x,o=1,k=1){const g=1+.16*SUN.side*x/64,v=[0,1,2].map(i=>SUN.on*(PEAK*E*BULB[i]**2.2+ROOM*AIR[i]*o)+SUN.amb[i]*g*o),c=clip(v);if(!SUN.sun[0])return c.map(w=>255*tone(w));
+  /* 둘 다 한계에 닿으면 햇살이 든 곳이 그늘보다 어두워질 수 있어, 그늘을 색조 그대로 줄여 햇살이 1.1배는 밝게 함(실제 차이가 그보다 작으면 실제만큼) */
+  const t=v.map((w,i)=>w+SUN.sun[i]*k),s=clip(t),d=Math.min(1,LUM(s)/LUM(c)/Math.min(1.1,LUM(t)/LUM(v)));return c.map((w,i)=>255*tone(w*d+(s[i]-w*d)*b))},
  set(m){SUN.mode=NAME[m]?m:'auto';try{localStorage.setItem('blog-time',SUN.mode)}catch(e){}update()}};
 
 /* 종이색: 밤에는 낮 색에 전구 빛의 0.95배를 곱한 색. 해가 뜨면 낮 색으로 감. 화면 전체가 같은 색(태블릿처럼) */
