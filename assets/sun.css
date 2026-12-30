@@ -8,7 +8,7 @@
 #times button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;height:auto;min-height:46px;margin:0;padding:4px 12px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;font-size:16px;font-weight:700;white-space:nowrap;cursor:pointer}
 #times small{color:#e0c8ab;font-size:14px;font-weight:400}#times button[aria-pressed=true]{background:#5d341e;box-shadow:inset 0 0 0 1px #ffd37a}#times button:focus-visible{outline:3px solid #ffcf6b}
 @media(hover:hover){#times button:hover{background:#5d341e}}
-#times>div:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:4px}#times>div>b{grid-column:1/-1;padding:4px 12px 0;color:#e0c8ab;font-size:14px;font-weight:400}#times button:not([value=auto]){justify-content:center}#times button[value=auto]{grid-column:1/-1}
+#times>div:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:4px}#times>div>b{grid-column:1/-1;padding:4px 12px 0;color:#e0c8ab;font-size:14px;font-weight:400}#times button:not(:has(small)){justify-content:center}#times button:has(small){grid-column:1/-1}
 #times .sky{margin-top:6px;padding-top:4px;border-top:1px solid rgba(255,235,205,.25)}#times .sky a{grid-column:1/-1;padding:8px 12px 6px;color:#e0c8ab;font-size:13px;font-weight:400;text-align:left;text-decoration:underline!important;text-underline-offset:3px}
 /* 시각 슬라이더 */
 #times .dial{grid-column:1/-1;display:block;margin:0;padding:4px 12px 2px;color:inherit;font-size:16px;font-weight:700}#times .dial span{display:flex;justify-content:space-between}#times output{font-variant-numeric:tabular-nums}

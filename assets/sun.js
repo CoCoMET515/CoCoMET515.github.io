@@ -1,6 +1,6 @@
 /* 시간대 불빛. 블로그(_includes/head/custom.html)와 편집 화면(edit.html)이 함께 씀. 고치면 두 곳의 ?v= 숫자를 올릴 것
    자동: 지금 서울의 해 높이대로. 낮·밤, 슬라이더로 정한 시각(자정부터 센 분): 스탠드 단추에서 고른 것(blog-time에 기억).
-   날씨: 자동(지금 서울의 날씨)·맑음·흐림·비·눈. 같은 단추에서 고름(blog-weather에 기억, 처음에는 자동). 칠판과 책상이 보이는 홈에만 넣고, 글과 목록 화면은 늘 맑음. 빛만 여기서 바꾸고, 떨어지는 비와 눈은 assets/weather.js가 그림
+   날씨: 자동(지금 서울의 날씨, '내 위치 날씨'를 켜면 그곳의 날씨)·맑음·흐림·비·눈. 같은 단추에서 고름(blog-weather에 기억, 처음에는 자동). 칠판과 책상이 보이는 홈에만 넣고, 글과 목록 화면은 늘 맑음. 빛만 여기서 바꾸고, 떨어지는 비와 눈은 assets/weather.js가 그림
    화면이 그려지기 전에 색이 정해지도록 <head>에서 부름. 책상과 칠판(assets/desk.js)은 window.SUN의 값을 쓰고, 바뀔 때마다 sunchange를 받아 다시 그림
    <html>에 붙이는 것 - data-lit: 빛을 계산하는 중, data-bulb: 전구가 켜짐, data-sky: 날씨, data-lamp: 종이가 누르스름하면 night, 거의 하야면 day(글 속 시뮬레이터 색도 이것을 따름) */
 {
@@ -73,16 +73,27 @@ const PAPER={'--paper':['f2e4cd','fffdf8'],'--memo':['f2e0c1','fff8ea'],'--rule'
 const home=()=>root.dataset.page?root.dataset.page==='home':!!document.getElementById('room')?.offsetHeight;
 /* 고른 시각: 이름이거나 분(0~1439). 옛 이름은 분으로 바꿈 */
 const mode=m=>NAME[m]?m:m==='dawn'||m==='dusk'?String(times()[m]):/^\d{1,4}$/.test(m)&&+m<1440?String(+m):'';
-/* 자동 날씨: 서울의 지금 날씨 번호(WMO)를 Open-Meteo에서 받음. 15분에 한 번만 묻고 blog-weather-now에 담아 둠. 3시간이 지난 것은 쓰지 않고, 모르면 맑음.
+/* 자동 날씨: 지금 날씨 번호(WMO)를 Open-Meteo에서 받음. 15분에 한 번만 묻고 blog-weather-now에 담아 둠. 3시간이 지난 것은 쓰지 않고, 모르면 맑음.
    번호: 0~2 맑음(구름 조금), 3 흐림, 45~48 안개, 51~67·80~82 비, 71~77·85~86 눈, 95~99 뇌우 */
-const FROM='https://api.open-meteo.com/v1/forecast?latitude=37.57&longitude=126.98&current=weather_code',
+const FROM=()=>{const[a,b]=(place||'37.57,126.98').split(',');return`https://api.open-meteo.com/v1/forecast?latitude=${a}&longitude=${b}&current=weather_code`},
  kind=n=>n>=71&&n<=77||n===85||n===86?'snow':n>=51?'rain':n>=3?'cloud':'clear';
 let live=null,asked=0,lost=false;
-const hear=s=>{try{const v=JSON.parse(s);if(v&&DULL[v.k]||v?.k==='clear')live=v}catch(e){}},real=()=>live&&Math.abs(Date.now()-live.at)<108e5?live.k:'';
+/* 내 위치: 단추를 눌렀을 때만 물어봄. 약 10km 단위로 뭉뚱그려(소수 한 자리) 이 기기의 blog-place에만 담고, 날씨를 물을 때만 보냄. 비어 있으면 서울 */
+let place='',finding=false,nope='';const spot=v=>/^-?\d{1,2}\.\d,-?\d{1,3}\.\d$/.test(v||'')?v:'';
+const hear=s=>{try{const v=JSON.parse(s);if(v&&DULL[v.k]||v?.k==='clear')live=v}catch(e){}},real=()=>live&&(live.p||'')===place&&Math.abs(Date.now()-live.at)<108e5?live.k:'';
 function ask(){
- if(SUN.pick!=='auto'||document.hidden||!home()||Date.now()-asked<3e5||live&&Math.abs(Date.now()-live.at)<9e5)return;asked=Date.now();
- fetch(FROM,{credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.json()).then(d=>{const n=d.current.weather_code;if(!Number.isFinite(n))throw 0;
-  live={k:kind(n),at:Date.now()};lost=false;try{localStorage.setItem('blog-weather-now',JSON.stringify(live))}catch(e){}update()}).catch(()=>{lost=true;mark()})}
+ if(SUN.pick!=='auto'||document.hidden||!home()||Date.now()-asked<3e5||real()&&Math.abs(Date.now()-live.at)<9e5)return;asked=Date.now();const p=place;
+ /* 이미 허용한 곳에서는 조용히 위치를 다시 봄(다시 묻지 않음) */
+ if(p)try{navigator.permissions.query({name:'geolocation'}).then(s=>{if(s.state==='granted'&&place)locate()}).catch(()=>{})}catch(e){}
+ fetch(FROM(),{credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.json()).then(d=>{const n=d.current.weather_code;if(!Number.isFinite(n))throw 0;if(p!==place)return;
+  live={k:kind(n),at:Date.now(),p};lost=false;try{localStorage.setItem('blog-weather-now',JSON.stringify(live))}catch(e){}update()}).catch(()=>{if(p===place){lost=true;mark()}})}
+function settle(v){if(v===place)return mark();place=v;asked=0;lost=false;try{v?localStorage.setItem('blog-place',v):localStorage.removeItem('blog-place')}catch(e){}update()}
+function locate(){
+ if(finding)return;if(!navigator.geolocation){nope='쓸 수 없음';return mark()}finding=true;nope='';mark();
+ navigator.geolocation.getCurrentPosition(p=>{finding=false;settle(p.coords.latitude.toFixed(1)+','+p.coords.longitude.toFixed(1))},
+  e=>{finding=false;if(!place)nope=e.code===1?'허용 안 됨':'못 찾음';mark()},{maximumAge:18e5,timeout:15e3})}
+/* 꺼져 있으면 위치를 물어 켜고, 켜져 있으면 끄고 담아 둔 위치를 지움 */
+function here(){if(finding)return;const on=place&&SUN.pick==='auto';SUN.setSky('auto');if(on)settle('');else if(!place)locate()}
 let last='';
 function update(){
  ask();SUN.sky=!home()?'clear':SUN.pick==='auto'?real()||'clear':SUN.pick;
@@ -121,8 +132,8 @@ function mark(){
  if(!lamp)return;const at=home(),t=times(),m=t[SUN.mode]??+SUN.mode,now=real(),$=q=>menu.querySelector(q);
  lamp.title='시간: '+(NAME[SUN.mode]||clock(m))+(at?', 날씨: '+SKIES[SUN.pick]:'');lamp.setAttribute('aria-label',lamp.title);$('.sky').hidden=!at;
  for(const b of menu.querySelectorAll('.hours button'))b.setAttribute('aria-pressed',b.value===SUN.mode);
- for(const b of menu.querySelectorAll('.sky button'))b.setAttribute('aria-pressed',b.value===SUN.pick);
- $('.hours small').textContent='지금 '+clock(t.auto);$('.sky small').textContent=now?'지금 '+SKIES[now]:SUN.pick!=='auto'?'서울 날씨':lost?'못 받아서 맑음':'받는 중';
+ for(const b of menu.querySelectorAll('.sky button'))b.setAttribute('aria-pressed',b.value==='here'?!!place&&SUN.pick==='auto':b.value===SUN.pick);
+ $('.hours small').textContent='지금 '+clock(t.auto);$('.sky small').textContent=(place?'내 위치 ':'서울 ')+(now?SKIES[now]:SUN.pick!=='auto'?'날씨':lost?'못 받음':'받는 중');$('[value=here] small').textContent=finding?'찾는 중':nope||(place?'켜짐':'꺼짐');
  dial.value=m;dial.setAttribute('aria-valuetext',clock(m));$('output').textContent=clock(m);
  /* 슬라이더 바탕: 밤, 해 뜰 때, 낮, 해 질 때의 하늘색 */
  const p=v=>(v/14.4).toFixed(1)+'%';dial.style.setProperty('--day',`linear-gradient(90deg,#1c2440 ${p(t.rise-50)},#e59a5b ${p(t.rise+10)},#a9cbe6 ${p(t.rise+100)},#a9cbe6 ${p(t.set-100)},#e59a5b ${p(t.set-10)},#1c2440 ${p(t.set+50)})`)}
@@ -138,6 +149,7 @@ addEventListener('DOMContentLoaded',()=>{
  /* 시각 슬라이더: 끄는 동안 글자는 바로, 빛은 조금씩 모아서 바꿈 */
  const row=document.createElement('label'),name=document.createElement('span');row.className='dial';name.append('시각',document.createElement('output'));dial=document.createElement('input');dial.type='range';dial.min=0;dial.max=1435;dial.step=5;row.append(name,dial);hours.append(row);
  let wait=0;dial.oninput=()=>{SUN.mode=dial.value;mark();wait||=setTimeout(()=>{wait=0;SUN.set(SUN.mode)},40)};
+ const mine=document.createElement('button');mine.type='button';mine.value='here';mine.append('내 위치 날씨',document.createElement('small'));mine.onclick=here;sky.querySelector('button').after(mine);
  const from=document.createElement('a');from.href='https://open-meteo.com/';from.target='_blank';from.rel='noopener';from.textContent='날씨 자료 Open-Meteo';sky.append(from);
  lamp.after(menu);lamp.onclick=()=>open(menu.hidden);mark();
  /* 편집 화면에서 글을 열고 닫을 때 */
@@ -148,7 +160,7 @@ addEventListener('DOMContentLoaded',()=>{
 let wait;addEventListener('resize',()=>{if(menu&&!menu.hidden)open(false);clearTimeout(wait);wait=setTimeout(()=>{if(size.split('x')[0]!=(root.clientWidth||innerWidth))wood()},120)});
 setInterval(()=>{if(!document.hidden)update()},6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
 /* 다른 탭에서 바꾼 것도 따라감 */
-addEventListener('storage',e=>{if(e.key==='blog-time'&&mode(e.newValue)){SUN.mode=mode(e.newValue);update()}if(e.key==='blog-weather-now'){hear(e.newValue);update()}if(e.key==='blog-weather'&&SKIES[e.newValue]){SUN.pick=e.newValue;update()}});
-let saved;try{saved=localStorage.getItem('blog-time')}catch(e){}if(mode(saved))SUN.mode=mode(saved);try{hear(localStorage.getItem('blog-weather-now'));saved=localStorage.getItem('blog-weather')}catch(e){saved=null}if(SKIES[saved])SUN.pick=saved;
+addEventListener('storage',e=>{if(e.key==='blog-time'&&mode(e.newValue)){SUN.mode=mode(e.newValue);update()}if(e.key==='blog-place'){place=spot(e.newValue);update()}if(e.key==='blog-weather-now'){hear(e.newValue);update()}if(e.key==='blog-weather'&&SKIES[e.newValue]){SUN.pick=e.newValue;update()}});
+let saved;try{saved=localStorage.getItem('blog-time')}catch(e){}if(mode(saved))SUN.mode=mode(saved);try{place=spot(localStorage.getItem('blog-place'));hear(localStorage.getItem('blog-weather-now'));saved=localStorage.getItem('blog-weather')}catch(e){saved=null}if(SKIES[saved])SUN.pick=saved;
 update();
 }
