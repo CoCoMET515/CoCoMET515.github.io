@@ -60,9 +60,9 @@ const SUN=window.SUN={mode:'auto',sky:'clear',pick:'auto',
  /* 전구 높이 30cm가 몇 픽셀인지. 책 너비를 어느 화면에서나 15cm로 봄 */
  lamp(){const s=document.querySelector('.slot');return 2*(s?.offsetWidth||(innerWidth>600?146:Math.min(124,innerWidth*.32)))},
  /* 그 자리(cm)에 햇빛이 드는 정도. x: 가운데에서 오른쪽으로, y: 칠판 아래 끝에서의 높이, z: 칠판에서의 거리.
-    창문과 벽이 없는 바깥이라 칠판 위 나무 선반(깊이 3cm)에, 해가 칠판 뒤에 있으면 칠판에 가릴 때만 그늘. shelf: 칠판 너비 w와 높이 h(cm). desk.js가 정함 */
- beam(x,y,z){if(!SUN.sun[0])return 0;const s=SUN.shelf;if(!s)return 1;let t=(s.h-y)/SUN.tan,w=.3+.006*Math.hypot(t,s.h-y,t*SUN.dz),a=soft(z+t*SUN.dz,-60,3,w)*soft(x+SUN.side*t,-s.w/2,s.w/2,w);
-  if(SUN.dz<0){const q=z/-SUN.dz;w=.3+.006*q*Math.hypot(1,SUN.tan,SUN.dz);a=soft(y+q*SUN.tan,-60,s.h+2,w)*soft(x+SUN.side*q,-s.w/2,s.w/2,w)}return 1-a},
+    창문과 벽이 없는 바깥이라 해가 칠판 뒤에 있어 칠판에 가릴 때만 그늘. 위 나무판 밑의 그림자는 계산하지 않고 .header의 box-shadow(custom.html)로만 그림. shelf: 칠판 너비 w와 높이 h(cm). desk.js가 정함 */
+ beam(x,y,z){if(!SUN.sun[0])return 0;const s=SUN.shelf;if(!s||SUN.dz>=0)return 1;
+  const q=z/-SUN.dz,w=.3+.006*q*Math.hypot(1,SUN.tan,SUN.dz);return 1-soft(y+q*SUN.tan,-60,s.h+2,w)*soft(x+SUN.side*q,-s.w/2,s.w/2,w)},
  /* 화면 값(0~255 세 개). E: 전구 빛(5W 바로 아래가 1), b: 햇빛이 드는 정도, o: 하늘빛이 안 가려진 정도,
     k: 햇빛을 비스듬히 받아 약해진 정도. 그림자 가장자리만 붉어지지 않게, 그늘과 햇살의 화면 색을 먼저 정하고 그 사이를 b로 이음 */
  rgb(E,b,o=1,k=1){const v=[0,1,2].map(i=>SUN.on*(PEAK*E*BULB[i]**2.2+ROOM*AIR[i]*o)+SUN.amb[i]*o),c=clip(v);if(!SUN.sun[0])return c.map(w=>255*tone(w));
