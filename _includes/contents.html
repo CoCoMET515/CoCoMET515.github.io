@@ -5,7 +5,7 @@
   <nav>
   {%- for cat in site.data.navigation.math -%}
     {%- assign _i = forloop.index0 | modulo: 6 -%}
-    <details open{% if cat.light %} data-light{% endif %} style="--c:{{ cat.color | default: _colors[_i] | escape }}"><summary><i>{% include book-art.html title=cat.title index=forloop.index0 %}</i><b>{{ cat.title | escape }}</b><small>{{ cat.children | size }}편</small></summary>
+    <details open style="--c:{{ _colors[_i] }}"><summary><i>{% include book-art.html title=cat.title index=forloop.index0 %}</i><b>{{ cat.title | escape }}</b><small>{{ cat.children | size }}편</small></summary>
     <ul>
     {%- assign _items = "" | split: "" -%}{%- if cat.children -%}{%- assign _items = cat.children | sort: "url" | reverse -%}{%- endif -%}
     {%- comment -%} 최신 글이 위로: 주소가 날짜로 시작하므로 주소의 역순 {%- endcomment -%}
@@ -21,7 +21,6 @@
   </nav>
 </dialog>
 <style>
-[data-light]{--ct:#3b2818;--cs:rgba(59,40,24,.5);--cd:color-mix(in srgb,var(--c) 38%,#2a1d14);--cw:#2a1d14}
 #contents{box-sizing:border-box;position:fixed;top:0;left:0;right:auto;bottom:auto;width:min(340px,88vw);height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--paper);color:var(--ink);box-shadow:6px 0 26px var(--sh);overflow:hidden}
 #contents[open]{display:flex;flex-direction:column;animation:contents .22s ease-out}
 @keyframes contents{from{transform:translateX(-100%)}}
@@ -34,7 +33,7 @@
 #contents details{border-bottom:1px solid var(--rule)}
 #contents summary{display:flex;align-items:center;gap:12px;min-height:64px;list-style:none;cursor:pointer}
 #contents summary::-webkit-details-marker{display:none}
-#contents summary i{flex:none;box-sizing:border-box;display:grid;place-items:center;width:34px;height:44px;padding:4px 3px 4px 7px;border-radius:2px 5px 5px 2px;background:linear-gradient(90deg,rgba(0,0,0,.28) 5px,transparent 5px),var(--c);color:var(--ct,#f6dfaa);box-shadow:2px 2px 0 var(--rule)}
+#contents summary i{flex:none;box-sizing:border-box;display:grid;place-items:center;width:34px;height:44px;padding:4px 3px 4px 7px;border-radius:2px 5px 5px 2px;background:linear-gradient(90deg,rgba(0,0,0,.28) 5px,transparent 5px),var(--c);color:#f6dfaa;box-shadow:2px 2px 0 var(--rule)}
 #contents summary svg{width:100%;height:auto;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round}
 #contents summary b{flex:1;font-size:17px;line-height:1.35}
 #contents small{flex:none;color:var(--soft);font-size:13px}
@@ -45,8 +44,8 @@
 #contents li a,#contents .none{display:flex;align-items:center;gap:10px;min-height:44px;box-sizing:border-box;padding:8px 10px 8px 26px;border-radius:0 8px 8px 0;color:var(--ink);font-size:16px;line-height:1.4;font-weight:400;text-decoration:none}
 #contents li span{flex:1}
 #contents li a:hover{background:rgba(150,100,40,.13)}
-#contents li a[aria-current]{background:var(--c);color:var(--cw,#fff);font-weight:700}
-#contents li a[aria-current] small{color:inherit}
+#contents li a[aria-current]{background:var(--c);color:#fff;font-weight:700}
+#contents li a[aria-current] small{color:#fff}
 #contents .none,#contents .empty{color:var(--soft)}
 #contents [hidden]{display:none !important}
 #contents :focus-visible{outline:3px solid #d08a1c;outline-offset:-3px}

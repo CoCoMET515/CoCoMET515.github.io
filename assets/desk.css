@@ -21,12 +21,10 @@
    두께 판(.ly)은 desk.js가 넣음. 앞 커버, 태블릿(.t), 뒤판, 책등(.s) 석 장. 평면에서는 책등 한 장(.mid)만 보임
    펼친 모습은 태블릿이 아니라 종이 두 장이 이어진 책이고, 모양은 index.html과 edit.html에 있음
    --sp: 책등 색, --sg: 책등에 닿는 빛(desk.js) */
-/* 밝은 색 공책(data-light): 표지 글씨와 바느질(--ct, --cs)은 짙은 갈색으로, 종이에 쓰는 공책 이름(--cd)은 어둡게. 목차(_includes/contents.html)에도 같은 줄이 있음 */
-[data-light]{--ct:#3b2818;--cs:rgba(59,40,24,.5);--cd:color-mix(in srgb,var(--c) 38%,#2a1d14);--cw:#2a1d14}
 .slot{--sp:color-mix(in srgb,var(--c) 84%,#000)}
 #books{gap:26px 36px}
-.book{padding:20px 14px;border-radius:10px;color:var(--ct,#e6cd92);font-weight:800;font-size:21px;background:linear-gradient(150deg,rgba(255,255,255,.07),transparent 45%,rgba(0,0,0,.08)),var(--c)!important}
-.book::before{content:"";position:absolute;top:5px;right:5px;bottom:5px;left:5px;border:1px dashed var(--cs,rgba(234,217,176,.72));border-radius:6px;pointer-events:none}
+.book{padding:20px 14px;border-radius:10px;color:#e6cd92;font-weight:800;font-size:21px;background:linear-gradient(150deg,rgba(255,255,255,.07),transparent 45%,rgba(0,0,0,.08)),var(--c)!important}
+.book::before{content:"";position:absolute;top:5px;right:5px;bottom:5px;left:5px;border:1px dashed rgba(234,217,176,.72);border-radius:6px;pointer-events:none}
 .book :is(svg,span){position:relative}.book svg{padding:4px 6px 0}.book span{padding-bottom:12px}
 .slot .book{position:relative;isolation:isolate;box-shadow:1px 2px 0 color-mix(in srgb,var(--c) 66%,#000)}
 /* 나무만큼 노란 햇빛을 그대로 곱하면 파란 가죽이 탁해져, 밝기는 두고 색은 조금만 물들임 */
