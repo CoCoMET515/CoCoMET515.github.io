@@ -706,7 +706,7 @@ document.addEventListener('visibilitychange',check);addEventListener('pageshow',
 function start(){run(async()=>{nav=(await loadNav()).d;render();try{localStorage.setItem('gh',token)}catch(e){}
  $('token').value='';$('login').hidden=true;$('app').hidden=$('mode').hidden=$('seek').hidden=$('out').hidden=$('toc').hidden=false;relay();say('');setTimeout(resume,0)})}
 $('in').onclick=()=>{token=$('token').value.trim();start()};
-$('out').onclick=()=>{keep();try{localStorage.removeItem('gh');localStorage.removeItem('gem')}catch(e){}dirty=false;location.reload()};
+$('out').onclick=async()=>{if(!await ask('로그아웃','정말 로그아웃하시겠습니까?\n다시 들어오려면 GitHub 토큰을 넣어야 해요.','로그아웃'))return;keep();try{localStorage.removeItem('gh');localStorage.removeItem('gem')}catch(e){}dirty=false;location.reload()};
 setMode(false);
 if(token)start();
 </script></body></html>

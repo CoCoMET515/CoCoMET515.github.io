@@ -725,7 +725,7 @@ function start(){run(async()=>{await enter();nav=(await loadNav()).d;
  if(!nav.bible)await changeNav((m,d)=>{if(!m.some(c=>c.kind==='bible'))m.unshift({title:'성경',kind:'bible',children:[]});d.bible=true});else render();try{localStorage.setItem('diary-gh',token)}catch(e){}
  $('token').value='';$('login').hidden=true;$('app').hidden=$('mode').hidden=$('seek').hidden=$('out').hidden=$('toc').hidden=false;relay();say('');bFlush();setTimeout(resume,0)})}
 $('in').onclick=()=>{token=$('token').value.trim();start()};
-$('out').onclick=()=>{keep();try{localStorage.setItem('diary-gh','-')}catch(e){}dirty=false;location.reload()};
+$('out').onclick=async()=>{if(!await ask('로그아웃','정말 로그아웃하시겠습니까?\n다시 들어오려면 GitHub 토큰을 넣어야 해요.','로그아웃'))return;keep();try{localStorage.setItem('diary-gh','-')}catch(e){}dirty=false;location.reload()};
 setMode(false);
 bEvents();
 if(token)start();
