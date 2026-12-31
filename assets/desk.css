@@ -36,19 +36,16 @@
 .ly.s{top:7px;bottom:7px;width:14px;border-radius:3px;background:var(--sg,none),var(--sp);background-blend-mode:multiply,normal}.ly.mid{display:block}
 .r .leaf{word-break:keep-all}
 @media(max-width:600px){#books .book{padding:14px 11px 13px;font-size:18px}}
-/* 새 공책(새 카테고리) 상자: 아직 비어 있는 책. 표지, 책등, 바느질, 글씨 자리와 기울기가 .book과 같음 */
-#addcat{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:0;min-height:0;padding:20px 14px;border:0;border-radius:10px;font-size:21px;font-weight:800;line-height:1.3;word-break:keep-all;transform:rotate(var(--r,0deg))}
-#addcat::before{content:"";position:absolute;top:5px;right:5px;bottom:5px;left:5px;border:1px dashed;border-radius:6px;opacity:.8;pointer-events:none}
-#addcat::after{content:"";position:absolute;top:7px;bottom:7px;left:-6px;width:6px;border-radius:3px 0 0 3px;background:inherit;filter:brightness(.8);pointer-events:none}
-#addcat b{flex:1;display:grid;place-items:center;font-size:52px}#addcat span{padding-bottom:12px}
-@media(max-width:600px){#addcat{padding:14px 11px 13px;font-size:18px}#addcat b{font-size:46px}}
+/* 새 공책(새 카테고리) 상자: 책의 실제 크기(표지에 책등 6px과 아래 가죽 두께 1px, 2px을 더한 것)와 같게 */
+#addcat{--bw:146px;width:calc(var(--bw) + 7px);height:calc(var(--bw)*4.15/3 + 2px);aspect-ratio:auto}
+@media(max-width:600px){#addcat{--bw:min(124px,32vw)}}
 /* 3D: 칠판 아래에서 앞으로 뻗어 나온 판(#plane)을 원근으로 봄. 기울기 --t는 desk.js가 정하고, 1400px과 -180px은 desk.js의 EYE, UP과 같은 값 */
 [data-depth=deep] :is(#desk,#spreads){perspective:1400px;perspective-origin:50% -180px}
 [data-depth=deep] #plane{transform:rotateX(var(--t,0deg));transform-origin:50% 0;transform-style:preserve-3d}
 [data-depth=deep] .wood{left:-15%;width:130%}
 [data-depth=deep] :is(#books,.bk){transform-style:preserve-3d}
 [data-depth=deep] .slot{--d:calc(146px*1.3/18.4);transform:translateZ(1px) rotate(var(--r));transform-style:preserve-3d}
-[data-depth=deep] #addcat{--d:calc(146px*1.3/18.4);transform:translateZ(1px) rotate(var(--r,0deg)) translateZ(var(--d))}
+[data-depth=deep] #addcat{transform:translateZ(1px)}
 [data-depth=deep] .bk{transition:transform .3s cubic-bezier(.2,.8,.3,1)}
 [data-depth=deep] .slot .bk .book{position:absolute;top:0;left:0;box-shadow:none;transform:translateZ(var(--d));transition:none}
 /* 판의 그늘은 필터 대신 검정을 덧칠함(휴대폰에서 끊기지 않게) */
@@ -58,5 +55,5 @@
 [data-depth=deep] .ly.s{top:9px;bottom:9px;border-radius:2px}
 @media(hover:hover){[data-depth=deep] .slot:hover .bk{transform:translateZ(34px) rotateX(-9deg)}}
 [data-depth=deep] .bk:has(:focus-visible){transform:translateZ(34px)}
-@media(max-width:600px){[data-depth=deep] :is(.slot,#addcat){--d:calc(min(124px,32vw)*1.3/18.4)}}
+@media(max-width:600px){[data-depth=deep] .slot{--d:calc(min(124px,32vw)*1.3/18.4)}}
 @media(prefers-reduced-motion:reduce){[data-depth] .bk{transition:none}}

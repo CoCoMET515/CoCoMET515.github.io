@@ -229,7 +229,7 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents,#find,#tagd))>div{disp
 #penc{display:block;width:100%;height:min(50vh,420px);margin:10px 0;box-sizing:border-box;border:1px solid var(--rule);border-radius:6px;background:#fff;touch-action:none;cursor:crosshair}
 #penm{margin:0 0 8px;min-height:1.6em}#penk:not([hidden]){display:block!important;margin-bottom:10px}#pen>div{flex-wrap:wrap}
 </style>
-<script src="/assets/turn.js?v=1"></script><link rel="stylesheet" href="/assets/type.css?v=4"><link rel="stylesheet" href="/assets/desk.css?v=17"><script src="/assets/desk.js?v=20"></script></head><body>
+<script src="/assets/turn.js?v=1"></script><link rel="stylesheet" href="/assets/type.css?v=4"><link rel="stylesheet" href="/assets/desk.css?v=18"><script src="/assets/desk.js?v=20"></script></head><body>
 <canvas id="woodlight" aria-hidden="true"></canvas><script>SUN.paint()</script>
 <header><div><button id="toc" aria-haspopup="dialog" aria-label="목차" title="목차" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 <div class="brand"><button id="home" title="처음 화면으로">EDIT</button></div>
@@ -485,7 +485,7 @@ function render(){const was=now,go=fn=>()=>{$('contents').close();fn()};still0()
   paint(d,color);d.open=!folded.includes(c.title);
   d.append(el('div','posts',...recentFirst(c.children).map(([p,j])=>{const x=btn(p.title,p.title,go(post(p,j)));x.className='post';x.dataset.at=i+':'+j;return x})));$('list').append(d)});
  filter();
- const a=btn('','새 카테고리 만들기',addCat);a.id='addcat';a.style.setProperty('--r',TILTS[nav.math.length%6]+'deg');a.append(el('b','','+'),el('span','','새 카테고리'));$('books').append(a);
+ const a=btn('','새 카테고리 만들기',addCat);a.id='addcat';a.append(el('b','','+'),'새 카테고리');$('books').append(a);
  $('recent').textContent='';if(latest)$('recent').append('최근 글 ',btn(latest.p.title,latest.p.title+' 수정',latest.go));
  mark();relay();if(was>=0&&was<books.length)lay(was)}
 function delCat(i){run(async()=>{const c=nav.math[i],n=c.children.length;
