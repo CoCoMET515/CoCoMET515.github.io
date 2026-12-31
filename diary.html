@@ -419,7 +419,7 @@ const el=(tag,cls,...kids)=>{const e=document.createElement(tag);if(cls)e.classN
 function artOf(title,i){const t=document.createElement('template');t.innerHTML=`<svg class="art" viewBox="0 0 100 80" aria-hidden="true">${ART[i%6]}</svg>`;return t.content.firstChild}
 /* 일기 날짜 형식: 26/12/31 목 */
 const today=u=>{const m=(u||'').match(/^\/(\d{4})\/(\d\d)\/(\d\d)\//),d=m?new Date(m[1],m[2]-1,m[3]):new Date(),p=n=>String(n).padStart(2,'0');return `${p(d.getFullYear()%100)}/${p(d.getMonth()+1)}/${p(d.getDate())} ${'일월화수목금토'[d.getDay()]}`};
-const dateOf=u=>{const m=(u||'').match(/^\/(\d{4})\/(\d\d)\/(\d\d)\//);return m?`${m[1]}. ${+m[2]}. ${+m[3]}.`:''};
+const dateOf=p=>/^\/\d{4}\/\d\d\/\d\d\//.test(p.url||'')&&today(p.url)!==p.title?today(p.url):''; /* 제목이 이미 날짜면 또 쓰지 않음 */
 /* 공책 편집 창: 이름과 색을 함께 바꿈. 저장을 눌러야 바뀜 */
 const editBook=i=>()=>{const c=nav.math[i],d=$('cold'),holy=c.kind==='bible',k=nav.math.slice(0,i).filter(x=>x.kind!=='bible').length;let now=colorOf(c,k),auto=!c.color;
  const mark=()=>{$('colg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===now));paint($('colp'),now)},pick=h=>{now=h;auto=false;mark()};
@@ -488,7 +488,7 @@ function render(){navKeep();const was0=$('list').children.length,was=now,go=fn=>
   /* 책 */
   const b=btn('',c.title,e=>{now===i?shut():unfold(i,e.detail===0)});b.className='book';b.setAttribute('aria-expanded',false);b.append(art(c.title,i),el('span','',c.title));books.push(b);
   const slot=el('div','slot',el('div','bk',b),...(holy?[bTails()]:[]));slot.onclick=e=>{if(e.target.closest('i')){e.stopPropagation();b.click()}};paint(slot,color);slot.style.setProperty('--r',TILTS[i%6]+'deg');slots.push(slot);$('books').append(slot);
-  const fr=btn('+ 새 일기 쓰기',c.title+'에 새 일기 쓰기',fresh);fr.className='new';const pages=()=>holy?bList():[fr,...recentFirst(c.children).map(([p,j])=>{const x=btn(p.title,p.title+' 수정',post(p,j)),d=dateOf(p.url);if(d)x.append(el('small','',d));return x})];
+  const fr=btn('+ 새 일기 쓰기',c.title+'에 새 일기 쓰기',fresh);fr.className='new';const pages=()=>holy?bList():[fr,...recentFirst(c.children).map(([p,j])=>{const x=btn(p.title,p.title+' 수정',post(p,j)),d=dateOf(p);if(d)x.append(el('small','',d));return x})];
   const cover=el('div','cover book',art(c.title,i),el('span','',c.title));cover.setAttribute('aria-hidden',true);
   const s=el('div','spread',el('div','half l',el('div','leaf',art(c.title,i),el('h2','',c.title,Object.assign(btn('','공책 편집',editBook(i)),{className:'pen',title:'이름과 색 바꾸기',innerHTML:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></svg>'})),el('p','',holy?'개역한글판':`일기 ${c.children.length}편`),el('div','acts',el('div','',...(holy?[]:[Object.assign(btn('','공책 삭제',()=>delCat(i)),{className:'bin',title:'삭제',innerHTML:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></svg>'})])))),cover),
    el('div','half r',el('div','leaf',...pages())));
