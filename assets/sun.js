@@ -78,9 +78,9 @@ const home=()=>root.dataset.page?root.dataset.page==='home':!!document.getElemen
 const watts=v=>/^\d{1,2}$/.test(v)&&+v<=15?+v:null;
 /* 고른 시각: 이름이거나 분(0~1439). 옛 이름은 분으로 바꿈 */
 const mode=m=>NAME[m]?m:m==='dawn'||m==='dusk'?String(times()[m]):/^\d{1,4}$/.test(m)&&+m<1440?String(+m):'';
-/* 자동 날씨: 지금 날씨 번호(WMO)와 구름 양(%)을 Open-Meteo에서 받음. 한국 기상청 모델(kma_seamless)을 먼저 쓰고, 값이 없으면 기본 모델(best_match)을 씀. 15분에 한 번만 묻고 blog-weather-now2에 담아 둠. 3시간이 지난 것은 쓰지 않고, 모르면 맑음.
+/* 자동 날씨: 지금 날씨 번호(WMO)와 구름 양(%)을 Open-Meteo에서 받음. 한국 기상청 모델(kma_seamless)을 먼저 쓰고, 값이 없으면 기본 모델(best_match)을 씀. 그 요청이 실패하면 모델을 정하지 않고 한 번 더 물음. 15분에 한 번만 묻고 blog-weather-now2에 담아 둠. 3시간이 지난 것은 쓰지 않고, 모르면 맑음.
    번호: 0~2 맑음(구름 조금. 다만 구름이 60% 이상이면 기상청의 '구름많음'처럼 흐림), 3 흐림, 45~48 안개, 51~67·80~82 비, 71~77·85~86 눈, 95~99 뇌우 */
-const FROM=()=>{const[a,b]=(place||'37.57,126.98').split(',');return`https://api.open-meteo.com/v1/forecast?latitude=${a}&longitude=${b}&current=weather_code,cloud_cover&models=kma_seamless,best_match`},
+const FROM=models=>{const[a,b]=(place||'37.57,126.98').split(',');return`https://api.open-meteo.com/v1/forecast?latitude=${a}&longitude=${b}&current=weather_code,cloud_cover${models}`},
  kind=(n,c)=>n>=71&&n<=77||n===85||n===86?'snow':n>=51?'rain':n>=3||c>=60?'cloud':'clear';
 let live=null,asked=0,lost=false;
 /* 내 위치: 단추를 눌렀을 때만 물어봄. 약 10km 단위로 뭉뚱그려(소수 한 자리) 이 기기의 blog-place에만 담고, 날씨를 물을 때만 보냄. 비어 있으면 서울 */
@@ -90,8 +90,9 @@ function ask(){
  if(SUN.pick!=='auto'||document.hidden||!home()||Date.now()-asked<3e5||real()&&Math.abs(Date.now()-live.at)<9e5)return;asked=Date.now();const p=place;
  /* 이미 허용한 곳에서는 조용히 위치를 다시 봄(다시 묻지 않음) */
  if(p)try{navigator.permissions.query({name:'geolocation'}).then(s=>{if(s.state==='granted'&&place)locate()}).catch(()=>{})}catch(e){}
- fetch(FROM(),{credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.json()).then(d=>{const from=['_kma_seamless','_best_match',''].find(m=>Number.isFinite(d.current['weather_code'+m]));if(from===undefined)throw 0;const n=d.current['weather_code'+from],c=d.current['cloud_cover'+from];if(p!==place)return;
-  live={k:kind(n,c),at:Date.now(),p};lost=false;try{localStorage.setItem('blog-weather-now2',JSON.stringify(live))}catch(e){}update()}).catch(()=>{if(p===place){lost=true;mark()}})}
+ const get=models=>fetch(FROM(models),{credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.json()).then(d=>{const m=['_kma_seamless','_best_match',''].find(m=>Number.isFinite(d.current['weather_code'+m]));if(m===undefined)throw 0;return kind(d.current['weather_code'+m],d.current['cloud_cover'+m])});
+ get('&models=kma_seamless,best_match').catch(()=>get('')).then(k=>{if(p!==place)return;
+  live={k,at:Date.now(),p};lost=false;try{localStorage.setItem('blog-weather-now2',JSON.stringify(live))}catch(e){}update()}).catch(()=>{if(p===place){lost=true;mark()}})}
 function settle(v){if(v===place)return mark();place=v;asked=0;lost=false;try{v?localStorage.setItem('blog-place',v):localStorage.removeItem('blog-place')}catch(e){}update()}
 function locate(){
  if(finding)return;if(!navigator.geolocation){nope='쓸 수 없음';return mark()}finding=true;nope='';mark();
