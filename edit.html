@@ -255,7 +255,7 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents,#find,#tagd))>div{disp
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.2.4/purify.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="/assets/chalk.js?v=1"></script>
-<script src="/assets/artifact.js?v=2"></script>
+<script src="/assets/artifact.js?v=3"></script>
 <script>
 const pageOf=d=>[...d.querySelectorAll('style')].map(x=>x.textContent).join('')+d.body.innerHTML.trim(),MINE=pageOf(document); /* 화면이 바뀌기 전의 이 페이지. 새 버전 확인에 씀 */
 const REPO='CoCoMET515/CoCoMET515.github.io',BRANCH='master',NAV='_data/navigation.yml';
@@ -506,11 +506,20 @@ const math=[];
  const box=document.createElement('div');box.innerHTML=DOMPurify.sanitize(html,{ADD_TAGS:['iframe']});
  box.querySelectorAll('iframe').forEach(f=>{if(!/^\/demos\/[\w-]+\.html(\?[\w=&-]*)?$/.test(f.getAttribute('src')||''))return f.remove();
   f.setAttribute('sandbox','allow-scripts allow-forms allow-modals allow-popups');
-  if(Date.now()-(fresh.get(f.getAttribute('src'))||0)<180000){const w=document.createElement('div');w.className='wait';w.textContent=`📎 ${f.title||'아티팩트'} — 올렸어요. 화면은 몇 분 뒤부터 보여요.`;f.replaceWith(w)}
-  else makeArtifact(f)});
+  const code=fresh.get(f.getAttribute('src'));
+  if(!code)return makeArtifact(f);
+  if(canShow(code)){f.srcdoc=code;return makeArtifact(f,code)}
+  const w=el('div','wait',`📎 ${f.title||'아티팩트'} — 올렸어요. 몇 분 뒤 여기에 저절로 나타나요.`);w.frame=f;f.replaceWith(w)});
  box.querySelectorAll('a').forEach(x=>{x.target='_blank';x.rel='noopener';x.onclick=e=>{if(!view||/^#|^$/.test(x.getAttribute('href')||''))e.preventDefault()}});
  return [...box.childNodes]}
-let blocks=[],active=null,live=true;const fresh=new Map();
+let blocks=[],active=null,live=true;
+/* fresh: 방금 올려서 아직 사이트에 없는 시뮬레이터(주소 → 코드). 사이트에 나타나면 지움.
+   canShow: 이 화면의 보안 설정(CSP)이 막는 것을 쓰지 않으면 코드를 바로 보여 줌. 막히는 것은 사이트에 나타날 때까지 기다림.
+   주소 뒤의 ?t=는 '아직 없음'이라는 답이 원래 주소에 기억되지 않게 함 */
+const fresh=new Map();
+const canShow=t=>!/(?:src|href)\s*=\s*["']?(?:https?:)?\/\/|url\(\s*["']?(?:https?:)?\/\/|["'(](?:data|blob):|type\s*=\s*["']?(?:module|importmap)|\b(?:eval|fetch|import|importScripts|Worker|Function|createObjectURL)\s*\(/.test(t.replace(/https:\/\/(?:cdnjs\.cloudflare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)/g,''));
+setInterval(async()=>{for(const src of document.hidden?[]:[...fresh.keys()])try{if(!(await fetch(src+'?t='+Date.now(),{method:'HEAD',cache:'no-store'})).ok)continue;
+ fresh.delete(src);document.querySelectorAll('.wait').forEach(w=>{if(w.frame?.getAttribute('src')===src){const f=w.frame;w.replaceWith(f);makeArtifact(f)}})}catch(e){}},15000);
 function splitBlocks(text){const out=[];let cur=[],fence=false,math=false;
  for(const l of text.replace(/\r/g,'').split('\n')){
   if(/^\s*```/.test(l))fence=!fence;else if(!fence&&(l.split('$$').length-1)%2)math=!math;
@@ -531,8 +540,9 @@ function fit(t){const y=scrollY;t.style.height='auto';t.style.height=t.scrollHei
 function shown(b){const d=document.createElement('div');d.className='blk';d.tabIndex=view?-1:0;d.append(...render1(b.s));
  d.onclick=()=>edit(b,d);d.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();edit(b,d)}};return d}
 function edit(b,d){if(view)return;const t=document.createElement('textarea');t.value=b.s;t.setAttribute('aria-label','문단 편집');d.replaceWith(t);active=t;
- t.oninput=()=>{b.s=t.value;sync();dirty=true;fit(t)};
- t.onblur=()=>{if(active===t)active=null;if(!t.isConnected)return;if(b.s.trim())t.replaceWith(shown(b));else{blocks=blocks.filter(x=>x!==b);t.remove()}};
+ t.placeholder='글을 쓰거나 시뮬레이터 HTML 코드를 붙여 넣으세요';
+ t.oninput=()=>{const was=b.s;b.s=t.value;sync();dirty=true;fit(t);codeIn(t,was,b)};
+ t.onblur=()=>{if(t.readOnly)return;if(active===t)active=null;if(!t.isConnected)return;if(b.s.trim())t.replaceWith(shown(b));else{blocks=blocks.filter(x=>x!==b);t.remove()}};
  fit(t);t.focus({preventScroll:true})}
 function addBlock(text){const b={s:text};blocks.push(b);const d=shown(b);$('view').lastChild.before(d);sync();edit(b,d)}
 function preview(){active=null;blocks=splitBlocks($('body').value).map(s=>({s}));
@@ -541,13 +551,13 @@ function preview(){active=null;blocks=splitBlocks($('body').value).map(s=>({s}))
  $('view').replaceChildren(...blocks.map(shown),add);memo()}
 function grow(){fit($('body'))}
 function tab(p){live=p;$('tabP').setAttribute('aria-pressed',p);$('tabE').setAttribute('aria-pressed',!p);$('body').hidden=p;$('view').hidden=!p;if(p)preview();else{$('view').textContent='';grow();memo()}}
-function changed(){dirty=true;grow();memo()}
+let rawWas='';function changed(){dirty=true;grow();memo()}
 $('tabE').onclick=()=>tab(false);$('tabP').onclick=()=>tab(true);
 document.querySelectorAll('[data-t]').forEach(b=>{b.onpointerdown=b.onmousedown=e=>e.preventDefault();b.onclick=()=>{
  let t=live?active:$('body');
  if(!t){addBlock(b.dataset.t.replace(/^\n|\n$/g,''));dirty=true;return}
  t.setRangeText(b.dataset.t,t.selectionStart,t.selectionEnd,'end');t.focus({preventScroll:true});t.dispatchEvent(new Event('input'))}});
-$('title').oninput=$('tags').oninput=()=>dirty=true;$('body').oninput=changed;
+$('title').oninput=$('tags').oninput=()=>dirty=true;$('body').onbeforeinput=()=>rawWas=$('body').value;$('body').oninput=()=>{changed();codeIn($('body'),rawWas)};
 const PAL=[['분수','\\frac{a}{b}','\\frac{#@}{#?}'],['제곱','x^{n}','#@^{#?}'],['아래 첨자','x_{n}','#@_{#?}'],['제곱근','\\sqrt{x}','\\sqrt{#0}'],['괄호','(x)','\\left(#0\\right)'],['미분','\\frac{dy}{dx}','\\frac{d#?}{d#?}'],['편미분','\\frac{\\partial f}{\\partial x}','\\frac{\\partial #?}{\\partial #?}'],['시간 미분','\\dot{x}','\\dot{#@}'],
  ['적분','\\int','\\int #?'],['정적분','\\int_a^b','\\int_{#?}^{#?} #?'],['선적분','\\oint','\\oint #?'],['합','\\sum','\\sum_{#?}^{#?} #?'],['극한','\\lim','\\lim_{#?\\to #?} #?'],['벡터','\\vec{v}','\\vec{#@}'],['굵은 글자','\\mathbf{F}','\\mathbf{#@}'],['행렬','\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}','\\begin{pmatrix}#?&#?\\\\#?&#?\\end{pmatrix}'],['전치','A^T','#@^{T}'],
  ...'sin cos tan ln alpha beta theta lambda mu xi eta pi phi omega Delta nabla partial infty cdot times pm le ge ne approx to Rightarrow'.split(' ').map(x=>[x,'\\'+x,'\\'+x+' '])];
@@ -585,10 +595,7 @@ $('eqok').onclick=()=>{let tex=tidy($('eqx').value);const inline=$('eqi').checke
  const out=inline?pre+`$${tex}$`+post:(head?head+'\n\n':'')+`$$${tex}$$`+(tail?'\n\n'+tail:'');
  $('eqd').close();
  if(!live){$('body').value=out;changed();return}
- const add=splitBlocks(out).map(s=>({s})),at=blocks.indexOf(b),view=$('view');
- if(at>=0){const old=view.children[at];blocks.splice(at,1);if(active===old)active=null;old.remove()}
- const i=at>=0?at:n>=0?Math.min(n,blocks.length):blocks.length;
- view.children[i].before(...add.map(shown));blocks.splice(i,0,...add);sync();dirty=true}
+ swapBlock(b,out,n)}
 $('eq').onpointerdown=$('eq').onmousedown=e=>e.preventDefault();$('eq').onclick=openEq;
 let strokes=[],stroke=null,penSeen=false,penJob=0,gem='';try{gem=localStorage.getItem('gem')||''}catch(e){}
 const penSay=t=>$('penm').textContent=t;
@@ -632,24 +639,50 @@ $('pengo').onclick=async()=>{if(!gem)return penKey(true);if(!strokes.length)retu
   else{$('pen').close();mf.focus();mf.insert(tex,{format:'latex',focus:true,selectionMode:'after'});$('eqx').value=tidy(mf.value);$('eqe').textContent='';return}}
  catch(e){if(job!==penJob)return;if(e.key)penKey(true);penSay(e.message)}
  $('pengo').disabled=false};
+/* 문단 b를 out으로 바꿈(여러 문단이면 나눔). b가 없으면 n번째 자리에 넣음 */
+function swapBlock(b,out,n=-1){const add=splitBlocks(out).map(s=>({s})),at=blocks.indexOf(b),view=$('view');
+ if(at>=0){const old=view.children[at];blocks.splice(at,1);if(active===old)active=null;old.remove()}
+ const i=at>=0?at:n>=0?Math.min(n,blocks.length):blocks.length;
+ view.children[i].before(...add.map(shown));blocks.splice(i,0,...add);sync();dirty=true}
 function insertBlock(text,after){const n=blocks.indexOf(after),at=n<0?blocks.length:n+1,b={s:text};
  $('view').children[at].before(shown(b));blocks.splice(at,0,b);sync();return b}
 /* 높이와 밤 색을 맞추는 코드를 넣음 */
 function withFrame(t){if(t.includes('/assets/demo-frame.js'))return t;const i=t.toLowerCase().lastIndexOf('</body>'),n=i<0?t.length:i;return t.slice(0,n)+'<script src="/assets/demo-frame.js"><\/script>\n'+t.slice(n)}
+/* 시뮬레이터 하나를 demos/에 올리고 본문에 넣을 iframe을 돌려줌 */
+async function putDemo(name,text,post){const slug=name.replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40).toLowerCase()||'artifact';
+ const path=`demos/${slug}-${Date.now().toString(36)}.html`,code=withFrame(text);await write(path,code);
+ if(cur!==post||$('ed').hidden)throw Error('글이 닫혀서 본문에는 넣지 못했어요. 글을 열고 다시 넣으세요.');
+ fresh.set('/'+path,code);
+ return `<iframe src="/${path}" title="${name.replace(/["<>&$`\n]/g,'')}" sandbox="allow-scripts allow-forms allow-modals allow-popups" width="100%" height="650" style="border:0"></iframe>`}
+const DONE='아티팩트를 넣었어요. 글을 저장하면 블로그에 반영돼요.';
 function addArtifacts(files,after){if(busy)return say('앞 작업이 끝난 뒤 다시 끌어다 놓으세요.');
  run(async()=>{const post=cur;
  if(files.some(f=>!/\.html?$/i.test(f.name)))return say('.html 파일만 넣을 수 있어요. 아티팩트를 HTML로 내려받아 주세요.');
  if(files.some(f=>f.size>5e6))return say('파일이 너무 커요. 5MB 이하만 넣을 수 있어요.');
  for(const f of files){say(`'${f.name}' 올리는 중…`,true);
-  const name=f.name.replace(/\.html?$/i,''),slug=name.replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40).toLowerCase()||'artifact';
-  const path=`demos/${slug}-${Date.now().toString(36)}.html`;await write(path,withFrame(await f.text()));
-  if(cur!==post||$('ed').hidden)throw Error('글이 닫혀서 본문에는 넣지 못했어요. 글을 열고 다시 끌어다 놓으세요.');
-  fresh.set('/'+path,Date.now());
-  const html=`<iframe src="/${path}" title="${name.replace(/["<>&$`]/g,'')}" sandbox="allow-scripts allow-forms allow-modals allow-popups" width="100%" height="650" style="border:0"></iframe>`;
+  const html=await putDemo(f.name.replace(/\.html?$/i,''),await f.text(),post);
   if(live)after=insertBlock(html,after)
   else{const t=$('body');t.setRangeText(`\n\n${html}\n\n`,t.selectionEnd,t.selectionEnd,'end');grow()}
   dirty=true}
- say('아티팩트를 넣었어요. 글을 저장하면 블로그에 반영돼요.')})}
+ say(DONE)})}
+/* 붙여 넣은 글이 시뮬레이터 코드인지: HTML 문서 전체이거나, 태그로 시작하고 <script>가 있는 조각, 또는 SVG */
+const isPage=t=>/^(?:<!--[\s\S]*?-->\s*)*(?:<!doctype html|<html[\s>])/i.test(t),isDemo=t=>isPage(t)?/<\/(?:html|body|script)>\s*$/i.test(t):/^<[a-z!]/i.test(t)&&/>$/.test(t)&&(/<script[\s>][\s\S]*<\/script>/i.test(t)||/^<svg[\s>][\s\S]*<\/svg>$/i.test(t));
+/* 본문에 시뮬레이터 코드를 붙여 넣으면 올리고 그 자리를 아티팩트로 바꿈. 휴대폰 키보드의 클립보드는 paste를 알리지 않아서, 입력 앞뒤를 견주어 한꺼번에 들어온 글을 찾음.
+   ``` 안에 넣은 코드는 글에 보여 주려는 것이므로 그대로 둠. 올리기에 실패하면 코드가 그 자리에 남음 */
+function codeIn(t,was,b){const now=t.value,end=t.selectionEnd,rest=now.length-end;if(now.length-was.length<30&&end<30)return;
+ let a=0;const max=Math.min(was.length-rest,end);while(a<max&&was[a]===now[a])a++;
+ const code=now.slice(a,end).trim(),pre=now.slice(0,a);if(code.length<30||(pre.match(/^\s*```/gm)||[]).length%2)return;
+ if(!isDemo(code)){if(/^import[^\n]*from\s*['"]react['"]/m.test(code)&&/export default/.test(code))say('React 코드는 아티팩트로 바꿀 수 없어요. Claude에게 HTML 파일 하나로 바꿔 달라고 한 뒤 그 코드를 붙여 넣으세요.',true);return}
+ if(busy)return say('앞 작업이 끝난 뒤 코드를 다시 붙여 넣으세요.');
+ if(new Blob([code]).size>5e6)return say('코드가 너무 커요. 5MB 이하만 넣을 수 있어요.');
+ t.readOnly=true;const post=cur;
+ run(async()=>{try{say('아티팩트로 올리는 중…',true);
+  const name=new DOMParser().parseFromString(code,'text/html').querySelector('head>title,body>title')?.textContent.trim()||'시뮬레이터';
+  const page=isPage(code)?code:`<!doctype html>\n<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${name.replace(/[<&]/g,'')}</title></head><body>\n${code}\n</body></html>\n`;
+  const html=await putDemo(name,page,post),put=x=>x.replace(code,()=>`\n\n${html}\n\n`);
+  if(live&&blocks.includes(b))swapBlock(b,put(b.s));
+  else{$('body').value=splitBlocks(put($('body').value)).join('\n\n');dirty=true;tab(live)}
+  say(DONE)}finally{t.readOnly=false}})}
 const hasFiles=e=>[...(e.dataTransfer?.types||[])].includes('Files');
 addEventListener('dragover',e=>{if(!hasFiles(e))return;e.preventDefault();const on=!view&&!$('ed').hidden&&$('ed').contains(e.target);
  e.dataTransfer.dropEffect=on?'copy':'none';$('ed').classList.toggle('drop',on)});

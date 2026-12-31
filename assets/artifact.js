@@ -1,6 +1,7 @@
 /* 시뮬레이터 iframe에 코드, 확대, 저장, 전체화면 버튼이 있는 틀을 씌움. 블로그 글과 편집 화면(edit.html)이 함께 씀.
+   given: 아직 사이트에 없는 시뮬레이터의 코드(편집 화면에서 방금 올린 것). 없으면 주소에서 읽음.
    고치면 두 곳의 ?v= 숫자를 올릴 것 */
-function makeArtifact(frame) {
+function makeArtifact(frame, given) {
   function make(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
   function button(text, fn) { var b = make('button', '', text); b.type = 'button'; b.onclick = fn; return b; }
   var src = frame.getAttribute('src'), code = null;
@@ -41,7 +42,7 @@ function makeArtifact(frame) {
       .then(function () { setTimeout(function () { copy.textContent = '복사'; }, 1500); });
   });
   var save = button('저장', function () {
-    var a = make('a'); a.href = src; a.download = name.textContent.replace(/[\\/:*?"<>|]/g, ' ').trim() + '.html';
+    var a = make('a'); a.href = given ? URL.createObjectURL(new Blob([given], { type: 'text/html' })) : src; a.download = name.textContent.replace(/[\\/:*?"<>|]/g, ' ').trim() + '.html';
     document.body.append(a); a.click(); a.remove();
   });
 
@@ -57,7 +58,7 @@ function makeArtifact(frame) {
   bar.append(name, tabs, zoom, copy, save, full);
   frame.before(box); stage.append(frame, pre); box.append(bar, stage); show(false);
 
-  fetch(src).then(function (r) { if (!r.ok) throw Error(r.status); return r.text(); }).then(function (t) {
+  (given ? Promise.resolve(given) : fetch(src).then(function (r) { if (!r.ok) throw Error(r.status); return r.text(); })).then(function (t) {
     code = t; pre.textContent = t;
     var title = new DOMParser().parseFromString(t, 'text/html').title.trim();
     if (title) name.textContent = title;
