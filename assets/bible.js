@@ -50,8 +50,17 @@ async function bOpen(b,c){
 /* 필기가 있는 장에는 목록에 ✎ 표시 */
 function bChapters(){const b=+$('bbook').value,c=bAt?.b===b?bAt.c:0;$('bchap').replaceChildren(...Array.from({length:BCH[b-1]},(_,i)=>{const o=new Option((i+1)+bUnit(b)+(bHas?.has(b+'-'+(i+1))?' ✎':''),i+1);o.selected=i+1===c;return o}))}
 async function bWhere(){if(bHas)return;try{const r=await gh('contents/bible?ref='+BRANCH);if(r.status===404){bHas=new Set();return}bHas=new Set((await ok(r)).map(x=>x.name.replace('.json','')));bChapters()}catch(e){}}
+/* 본문과 필기 칸 사이의 빨간 선. 좌우로 끌면 두 칸의 너비가 바뀌고, 이 기기에 기억함. 화살표 키로도 움직임 */
+let bSplit=53;try{bSplit=+localStorage.getItem('diary-bible-split')||53}catch(e){}
+function bLine(){const l=el('div','',el('i','')),z=$('bverses');l.id='bline';l.tabIndex=0;l.title='좌우로 끌어 너비 바꾸기';l.setAttribute('role','separator');l.setAttribute('aria-orientation','vertical');l.setAttribute('aria-label','본문과 필기 칸 나누는 선');
+ const set=p=>{bSplit=Math.max(25,Math.min(80,p));z.style.setProperty('--bx',bSplit+'%');l.setAttribute('aria-valuenow',Math.round(bSplit))},keepIt=()=>store('diary-bible-split',bSplit.toFixed(1));let gap=null;
+ l.onpointerdown=e=>{if(e.button>0)return;e.preventDefault();l.setPointerCapture(e.pointerId);const b=z.getBoundingClientRect();gap=e.clientX-b.left-b.width*bSplit/100;l.classList.add('on')};
+ l.onpointermove=e=>{if(gap===null)return;const b=z.getBoundingClientRect();set((e.clientX-gap-b.left)/b.width*100)};
+ l.onpointerup=l.onpointercancel=()=>{if(gap===null)return;gap=null;l.classList.remove('on');keepIt()};
+ l.onkeydown=e=>{const d={ArrowLeft:-2,ArrowRight:2}[e.key];if(!d)return;e.preventDefault();set(bSplit+d);keepIt()};
+ set(bSplit);return l}
 function bRows(){const v=bText.t[bAt.c-1];delete $('bverses').dataset.off;
- $('bverses').replaceChildren(...(v[0]?[el('p','btitle',v[0])]:[]),...v.slice(1).map((t,i)=>{const note=el('div','bn',el('div','bm')),r=el('div','bv',el('p','',el('sup','',''+(i+1)),t),note);r.dataset.v=i+1;note.title=(i+1)+'절 필기';return r}));bDraw()}
+ $('bverses').replaceChildren(bLine(),...(v[0]?[el('p','btitle',v[0])]:[]),...v.slice(1).map((t,i)=>{const note=el('div','bn',el('div','bm')),r=el('div','bv',el('p','',el('sup','',''+(i+1)),t),note);r.dataset.v=i+1;note.title=(i+1)+'절 필기';return r}));bDraw()}
 function bDraw(){if(!bAt)return;for(const r of $('bverses').querySelectorAll('.bv')){const m=r.querySelector('.bm');if(!m.querySelector('textarea'))m.textContent=bAt.cur.n[r.dataset.v]||''}}
 
 /* 필기: 절 옆 칸을 누르면 그 자리에서 씀 */

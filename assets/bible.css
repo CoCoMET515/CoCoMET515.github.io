@@ -7,7 +7,7 @@
 #bbar button,#bbar select{min-height:40px}#bbar select{padding:5px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--field);color:inherit;font:inherit;font-size:16px}
 #bbook{flex:0 1 150px;min-width:0}#bstat{flex:1;min-width:0;color:var(--soft);font-size:13px;line-height:1.35;text-align:right}
 .btitle{margin:0 0 12px;color:var(--soft);font-size:15px}
-.bv{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);border-bottom:1px solid var(--rule)}
+.bv{display:grid;grid-template-columns:var(--bx,53%) minmax(0,1fr);border-bottom:1px solid var(--rule)}
 .bv>p{margin:0;padding:9px 16px 9px 0;font-size:var(--bs,18px);line-height:1.75;word-break:keep-all;overflow-wrap:anywhere}
 .bv sup{margin-right:6px;color:var(--red);font-size:.68em;font-weight:700;line-height:0}
 .bn{position:relative;min-height:44px;border-left:2px solid #dfa79b;cursor:text}
@@ -19,3 +19,7 @@
 #list h3{margin:10px 0 2px 26px;color:var(--soft);font-size:14px}#list .bbooks button{min-height:42px;padding:6px 4px 6px 26px;font-size:16px;text-align:left}#list .bgo{display:block;padding-left:26px;color:var(--red);font-weight:700;text-align:left}
 @media(max-width:800px){#bible{padding:14px 8px 40px}#bsheet{padding:18px 12px 24px}#bbar{margin:-18px -12px 0;padding:8px 10px}#bbar button{padding-inline:9px}#btop{margin:12px 0}#bh{font-size:26px}.bv>p{padding-right:9px;line-height:1.65}.bm{padding-left:8px;font-size:15px}#bstat{font-size:12px}}
 @media(max-width:600px){.r .bbooks{grid-template-columns:minmax(0,1fr)}}
+/* 빨간 선을 잡는 자리. 세로로 밀면 화면이 그대로 내려가고, 가로로 끌면 선이 움직임 */
+#bverses{position:relative}#bline{position:absolute;z-index:2;top:0;bottom:0;left:var(--bx,53%);width:26px;margin-left:-12px;cursor:col-resize;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+#bline i{position:sticky;top:48vh;display:block;width:12px;height:46px;margin:12px auto 0;border-radius:6px;background:linear-gradient(90deg,transparent 4px,#fff8ea 4px 5px,transparent 5px 7px,#fff8ea 7px 8px,transparent 8px),#c9705f;box-shadow:0 1px 4px var(--sh)}
+#bline::before{content:"";position:absolute;top:0;bottom:0;left:12px;width:2px}#bline.on::before,#bline:focus-visible::before{background:var(--red)}#bline:focus-visible{outline:0}#bline:focus-visible i{outline:3px solid #2f5d8a}

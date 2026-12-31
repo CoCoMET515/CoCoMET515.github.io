@@ -49,7 +49,7 @@ full_width: true
 .half.l{z-index:1;transform-origin:100% 50%;transform-style:preserve-3d;cursor:pointer}
 .leaf,.cover{position:absolute;top:0;right:0;bottom:0;left:0;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .leaf{padding:16px 20px;border:8px solid var(--c);background:var(--paper)}
-.l .leaf{display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:0;border-radius:9px 0 0 9px;box-shadow:inset -26px 0 26px -22px rgba(70,40,10,.55);text-align:center;color:var(--c)}
+.l .leaf{display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:0;border-radius:9px 0 0 9px;box-shadow:inset -26px 0 26px -22px rgba(70,40,10,.55);text-align:center;color:var(--cd,var(--c))}
 .r .leaf{overflow-y:auto;border-left:0;border-radius:0 9px 9px 0;box-shadow:inset 26px 0 26px -22px rgba(70,40,10,.55)}
 .cover.book{width:auto;aspect-ratio:auto;transform:rotateY(180deg);box-shadow:none;transition:none}
 #desk .leaf h2{color:inherit}.leaf h2{margin:8px 0 4px;font-size:27px;line-height:1.25;overflow-wrap:anywhere}.leaf svg{width:78%}.leaf p{margin:0;color:var(--soft);font-size:15px}
@@ -61,7 +61,7 @@ full_width: true
 #books{gap:22px 20px;padding-top:36px}.slot{width:min(124px,32vw)}#books .book{padding:12px 8px 10px 20px;font-size:18px}.leaf{padding:8px 12px;border-width:6px}.leaf h2{font-size:21px}.leaf a{padding:9px 0;font-size:15px}.leaf small{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.book,.doodles *{animation:none !important;transition:none}}
 </style>
-<link rel="stylesheet" href="{{ '/assets/type.css' | relative_url }}?v=4"><link rel="stylesheet" href="{{ '/assets/desk.css' | relative_url }}?v=15">
+<link rel="stylesheet" href="{{ '/assets/type.css' | relative_url }}?v=4"><link rel="stylesheet" href="{{ '/assets/desk.css' | relative_url }}?v=16">
 <script src="{{ '/assets/desk.js' | relative_url }}?v=19"></script>
 
 {%- assign _colors = "#2f5d8a,#8a3b3b,#3d6b4f,#6a4c86,#8a6a2f,#3f4a56" | split: "," -%}
@@ -81,13 +81,13 @@ full_width: true
   <div id="books" role="group" aria-label="책 고르기">
   {%- for cat in site.data.navigation.math -%}
     {%- assign _i = forloop.index0 | modulo: 6 -%}
-    <div class="slot" style="--c:{{ _colors[_i] }};--r:{{ _tilts[_i] }}"><div class="bk"><button type="button" class="book" aria-expanded="false" data-draw="{% if cat.title contains '선형' or cat.title contains '행렬' %}lin{% elsif cat.title contains '미적' or cat.title contains '미분' or cat.title contains '해석' %}calc{% else %}wave{% endif %}">{% include book-art.html title=cat.title index=forloop.index0 %}<span>{{ cat.title | escape }}</span></button></div></div>
+    <div class="slot"{% if cat.light %} data-light{% endif %} style="--c:{{ cat.color | default: _colors[_i] | escape }};--r:{{ _tilts[_i] }}"><div class="bk"><button type="button" class="book" aria-expanded="false" data-draw="{% if cat.title contains '선형' or cat.title contains '행렬' %}lin{% elsif cat.title contains '미적' or cat.title contains '미분' or cat.title contains '해석' %}calc{% else %}wave{% endif %}">{% include book-art.html title=cat.title index=forloop.index0 %}<span>{{ cat.title | escape }}</span></button></div></div>
   {%- endfor -%}
   </div></div>
   <div id="spreads">
   {%- for cat in site.data.navigation.math -%}
     {%- assign _i = forloop.index0 | modulo: 6 -%}
-    <div class="spread" style="--c:{{ _colors[_i] }}" hidden>
+    <div class="spread"{% if cat.light %} data-light{% endif %} style="--c:{{ cat.color | default: _colors[_i] | escape }}" hidden>
       <div class="half l"><div class="leaf">{% include book-art.html title=cat.title index=forloop.index0 %}<div><h2>{{ cat.title | escape }}</h2><p>글 {{ cat.children | size }}편</p></div></div><div class="cover book" aria-hidden="true">{% include book-art.html title=cat.title index=forloop.index0 %}<span>{{ cat.title | escape }}</span></div></div>
       <div class="half r"><div class="leaf">
       {%- assign _items = "" | split: "" -%}{%- if cat.children -%}{%- assign _items = cat.children | sort: "url" | reverse -%}{%- endif -%}
