@@ -180,7 +180,9 @@ const direct='canvas' in document.currentScript.dataset;
 /* 글 화면의 나무를 비추는 빛 그림(--woodlight). 전구는 화면 가운데(위에서 46%) 위 30cm, SUN.post와트. 화면에 고정되고 나무에만 곱함(assets/sun.css). 햇빛은 홈의 2D 책상과 같은 밝기 */
 const pic=document.createElement('canvas');let size='';
 function wood(){
- const p=document.createElement('div');p.style.cssText='position:fixed;top:0;visibility:hidden;height:100vh;height:100lvh';root.append(p);const H=p.offsetHeight||innerHeight,W=root.clientWidth||innerWidth;p.remove();size=W+'x'+H;
+ const p=document.createElement('div');p.style.cssText='position:fixed;top:0;visibility:hidden;height:100vh;height:100lvh';root.append(p);const L=p.offsetHeight||innerHeight,H=Math.max(L,innerHeight),W=root.clientWidth||innerWidth;p.remove();size=W+'x'+H;
+ /* --ih: 아이패드가 화면 높이(100lvh)를 실제보다 짧게 셀 때(위에 주소 줄이 끼어든 때)만 진짜 높이. 책상과 빛이 화면 끝까지 닿게 함 */
+ root.style.setProperty('--ih',innerHeight>L+1?innerHeight+'px':'0px');
  const cm=SUN.lamp()/30,n=96,k=Math.max(8,Math.min(300,Math.round(n*H/W))),g=pic.getContext('2d');pic.width=n;pic.height=k;const d=g.createImageData(n,k);
  for(let j=0,o=0;j<k;j++)for(let i=0;i<n;i++,o+=4){const x=((i+.5)/n-.5)*W/cm,y=((j+.5)/k-.46)*H/cm;d.data.set(SUN.rgb(SUN.post/5*(1+(x*x+y*y)/900)**-1.5,1,1,SUN.face(0,1)),o);d.data[o+3]=255}
  g.putImageData(d,0,0);if(direct)SUN.paint();else root.style.setProperty('--woodlight','url('+pic.toDataURL()+')')}
@@ -237,7 +239,9 @@ addEventListener('DOMContentLoaded',()=>{
  addEventListener('pointerdown',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!lamp.contains(e.target))open(false)});
  addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){open(false);lamp.focus()}})});
 
-let wait;addEventListener('resize',()=>{if(menu&&!menu.hidden)open(false);clearTimeout(wait);wait=setTimeout(()=>{if(size.split('x')[0]!=(root.clientWidth||innerWidth))wood()},120)});
+let wait;addEventListener('resize',()=>{if(menu&&!menu.hidden)open(false);clearTimeout(wait);wait=setTimeout(()=>{if(size.split('x')[0]!=(root.clientWidth||innerWidth)||size.split('x')[1]<innerHeight){wood();dispatchEvent(new Event('sunchange'))}},120)});
+/* 나뭇결: 사파리가 그림을 받기 전 모습(민무늬)에 멈춰 있는 일이 있어, 그림이 준비되면 주소 끝에 #1을 붙여(같은 그림) 나무를 모두 다시 그리게 함 */
+addEventListener('DOMContentLoaded',()=>{const v=getComputedStyle(root).getPropertyValue('--wood').trim(),m=v.match(/url\(["']?([^"')]+)/);if(!m)return;const i=new Image();i.src=m[1];i.decode().then(()=>requestAnimationFrame(()=>{root.style.setProperty('--wood','url("'+m[1]+'#1")');if(direct)SUN.paint()})).catch(()=>{})});
 setInterval(()=>{if(!document.hidden)update()},6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
 /* 다른 탭에서 바꾼 것도 따라감 */
 addEventListener('storage',e=>{if(e.key==='blog-time'&&mode(e.newValue)){SUN.mode=mode(e.newValue);update()}if(e.key==='blog-watt'&&watts(e.newValue)!==null)SUN.setWatt(e.newValue);if(e.key==='blog-post-watt'&&watts(e.newValue)!==null)SUN.setPost(e.newValue);if(e.key==='blog-place'){place=spot(e.newValue);update()}if(e.key==='blog-weather-now7'){hear(e.newValue);update()}if(e.key==='blog-weather'&&SKIES[e.newValue]){SUN.pick=e.newValue;update()}});

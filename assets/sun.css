@@ -1,6 +1,6 @@
 /* 시간대 불빛(assets/sun.js)이 쓰는 모양. 블로그와 편집 화면이 함께 씀. 고치면 두 곳의 ?v= 숫자를 올릴 것 */
 /* 글 화면의 나무에 곱하는 빛. background-attachment:fixed는 아이패드에서 첫 화면만 어두워져서 쓰지 않음 */
-[data-lit] .page__main-inner::before,#woodlight{content:"";position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:var(--woodlight,none) 0 0/100% 100% no-repeat;mix-blend-mode:multiply}
+[data-lit] .page__main-inner::before,#woodlight{content:"";position:fixed;top:0;left:0;width:100%;height:100vh;height:max(100lvh,var(--ih,0px));z-index:-1;pointer-events:none;background:var(--woodlight,none) 0 0/100% 100% no-repeat;mix-blend-mode:multiply}
 [data-lit] .page__main-inner:not(:has(.artifact--full)),body:has(>#woodlight){isolation:isolate}
 /* 스탠드 단추와 시간대, 날씨 메뉴 */
 [data-bulb] #lamp .glow{fill:#ffd676;stroke:#ffd676}
