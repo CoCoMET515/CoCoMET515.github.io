@@ -185,7 +185,7 @@ function mark(){
  for(const b of menu.querySelectorAll('.sky button'))b.setAttribute('aria-pressed',b.value==='here'?!!place&&SUN.pick==='auto':b.value===SUN.pick);
  $('.hours small').textContent='지금 '+clock(t.auto);$('.sky small').textContent=(place?'내 위치 ':'서울 ')+(now?SKIES[now]:SUN.pick!=='auto'?'날씨':lost?'못 받음':'받는 중');$('[value=here] small').textContent=finding?'찾는 중':nope||(place?'켜짐':'꺼짐');
  dial.value=m;dial.setAttribute('aria-valuetext',clock(m));$('output').textContent=clock(m);
- const lit=SUN.on>.02;w=at?SUN.watt:SUN.post;knob.value=w;knob.disabled=!lit;knob.setAttribute('aria-label',(at?'책상':'글')+' 전구 밝기');knob.parentNode.title=(at?'책상':'글')+' 전구 밝기';knob.setAttribute('aria-valuetext',w+'와트');$('.watt output').textContent=(at?'책상 ':'글 ')+(lit?w?w+'W':'끔':'전구는 낮에 꺼져요');
+ const lit=SUN.on>.02,w=at?SUN.watt:SUN.post;knob.value=w;knob.disabled=!lit;knob.setAttribute('aria-label',(at?'책상':'글')+' 전구 밝기');knob.parentNode.title=(at?'책상':'글')+' 전구 밝기';knob.setAttribute('aria-valuetext',w+'와트');$('.watt output').textContent=(at?'책상 ':'글 ')+(lit?w?w+'W':'끔':'전구는 낮에 꺼져요');
  /* 슬라이더 바탕: 밤, 해 뜰 때, 낮, 해 질 때의 하늘색 */
  const p=v=>(v/14.4).toFixed(1)+'%';dial.style.setProperty('--day',`linear-gradient(90deg,#1c2440 ${p(t.rise-50)},#e59a5b ${p(t.rise+10)},#a9cbe6 ${p(t.rise+100)},#a9cbe6 ${p(t.set-100)},#e59a5b ${p(t.set-10)},#1c2440 ${p(t.set+50)})`)}
 function open(v){
