@@ -257,7 +257,8 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents,#find,#tagd))>div{disp
 <script src="/assets/chalk.js?v=1"></script>
 <script src="/assets/artifact.js?v=3"></script>
 <script>
-const pageOf=d=>[...d.querySelectorAll('style')].map(x=>x.textContent).join('')+d.body.innerHTML.trim(),MINE=pageOf(document); /* 화면이 바뀌기 전의 이 페이지. 새 버전 확인에 씀 */
+const pageOf=d=>{const c=d.body.cloneNode(true);c.querySelectorAll('canvas').forEach(x=>x.remove()); /* 캔버스는 그릴 때 크기가 적혀 코드가 같아도 달라 보이므로 뺌 */
+ return [...d.querySelectorAll('style')].map(x=>x.textContent).join('')+c.innerHTML.trim()},MINE=pageOf(document); /* 화면이 바뀌기 전의 이 페이지. 새 버전 확인에 씀 */
 const REPO='CoCoMET515/CoCoMET515.github.io',BRANCH='master',NAV='_data/navigation.yml';
 const $=i=>document.getElementById(i),say=(t,stay)=>{const m=$('msg');clearTimeout(say.t);m.textContent=t;m.classList.remove('off');if(!stay)say.t=setTimeout(()=>m.classList.add('off'),5000)};
 /* 안내를 누르면 닫힘. 화면 키보드가 화면을 밀어도 보이는 곳에 둠 */
