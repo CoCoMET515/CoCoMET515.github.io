@@ -19,6 +19,7 @@ window.deskLayout=(D,P,B)=>{
  let T=0; /* 책상 기울기(도). 판이 길수록 눕혀서 앞쪽 책이 화면을 넘지 않게 함 */
  const plane=()=>{const W=D.clientWidth;return new DOMMatrix().translateSelf(W/2,0).rotateAxisAngleSelf(1,0,0,T).translateSelf(-W/2,0)};
  const project=(x,y,z=0)=>{const p=plane().transformPoint(new DOMPoint(x,y,z)),ex=D.clientWidth/2,k=EYE/(EYE-p.z);return[ex+(p.x-ex)*k,UP+(p.y-UP)*k]};
+ let drawn=''; /* 마지막으로 그린 조건. 자리도 빛도 그대로면 다시 계산하지 않음 */
  const api={
   /* 책상 높이: 책이 다 놓이고, 편 책이 들어가고, 화면 아래까지 빈틈이 없을 만큼. foot은 바닥글 높이.
      clientHeight는 휴대폰 주소창이 접혀도 그대로라 스크롤할 때 책상이 흔들리지 않음 */
@@ -35,6 +36,8 @@ window.deskLayout=(D,P,B)=>{
   /* 전구 자리와, 책·칠판·분필 받침에 닿는 빛을 정함 */
   light(){
    const W=D.clientWidth,h=SUN.lamp(),h0=h,X=W/2,Y=P.clientHeight*.44-h*.333;if(!W)return;
+   const slots=[...B.querySelectorAll('.slot')],key=JSON.stringify([W,innerWidth,h,T,deep(),P.clientHeight,board.clientHeight,B.offsetLeft,B.offsetTop,slots.map(b=>[b.offsetLeft,b.offsetTop,b.offsetWidth,b.offsetHeight,b.style.getPropertyValue('--r'),b.querySelector('.tails')?.children.length]),SUN.on,SUN.watt,SUN.al,SUN.side,SUN.tan,SUN.dz,SUN.amb,SUN.sun]);
+   if(key===drawn&&slots.every(b=>b.querySelector('.book .lm')&&[...b.querySelectorAll('.tails span')].every(t=>t.querySelector('.lm'))))return;drawn=key;
    /* 칠판은 화면과 나란한 면이고 책상은 거기서 T도 기울어 앞으로 나옴. 그래서 3D를 끄면(T=0) 칠판과 책상이 한 평면이 되어 같은 식이 됨.
       py, pz: 칠판 아래 끝을 0으로 본 전구 자리(아래쪽, 앞쪽이 +). (x, y): 칠판 위의 점, (x, s): 책상 위의 점(s는 칠판에서 잰 거리) */
    SUN.shelf={w:W/(h/30),h:board.clientHeight/(h/30)};

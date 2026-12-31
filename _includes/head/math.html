@@ -1,0 +1,17 @@
+{%- comment -%} 수식: 글에 수식이 있을 때만 KaTeX(편집 앱과 같은 것)를 받아 그림. 전에는 모든 화면에서 MathJax(assets/mathjax)를 받았음(2026-12-31 바꿈) {%- endcomment -%}
+{%- assign _math = false -%}
+{%- if page.layout == 'article' -%}{%- if page.content contains '$' or page.content contains '\(' or page.content contains '\[' or page.content contains 'math/tex' -%}{%- assign _math = true -%}{%- endif -%}{%- endif -%}
+{%- if _math -%}
+<link rel="stylesheet" href="{{ '/assets/katex/katex.min.css' | relative_url }}">
+<style>.katex-display{overflow-x:auto;overflow-y:hidden;padding:.3em 0}.katex .nulldelimiter{width:.22em!important}</style>
+<script defer src="{{ '/assets/katex/katex.min.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/katex/auto-render.min.js' | relative_url }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  var body=document.querySelector('.article__content'),macros={'\\sb':'_'};if(!body||!window.renderMathInElement)return;
+  /* kramdown 옛 버전이 만드는 모양 */
+  body.querySelectorAll('script[type^="math/tex"]').forEach(function(s){var e=document.createElement('span');katex.render(s.textContent.replace(/^% <!\[CDATA\[|%\]\]>$/g,''),e,{displayMode:/display/.test(s.type),throwOnError:false,macros:macros});s.replaceWith(e)});
+  renderMathInElement(body,{throwOnError:false,macros:macros,delimiters:[{left:'$$',right:'$$',display:true},{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false},{left:'$',right:'$',display:false}]});
+});
+</script>
+{%- endif -%}

@@ -236,3 +236,7 @@ plugins:
   - jekyll-paginate
   - jekyll-sitemap
   - jemoji
+
+## => 내보내는 CSS에서 빈칸을 줄임
+sass:
+  style: compressed
