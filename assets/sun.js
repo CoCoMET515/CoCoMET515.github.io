@@ -158,8 +158,8 @@ function update(){
  const t=times()[SUN.mode]??+SUN.mode,[al,az0]=sunAt(t),az=az0-turn(az0),key=SUN.mode+SUN.sky+al.toFixed(2)+'/'+az.toFixed(3);if(key===last)return mark();last=key;
  const ex=Math.sin(az),wide=Math.max(.02,Math.abs(ex));
  SUN.al=al;SUN.side=ex<0?-1:1;SUN.tan=Math.tan(Math.max(al,.2)*rad)/wide;SUN.dz=-Math.cos(az)/wide;
- /* 전구는 해가 진 뒤부터 뜨기 전까지 켬(-0.833도: 해의 위쪽 끝이 지평선에 닿을 때) */
- SUN.on=al<-.833?1:0;
+ /* 전구는 서울의 가로등처럼 해가 지고 15분쯤 뒤부터 뜨기 15분쯤 전까지 켬(-3.5도) */
+ SUN.on=al<-3.5?1:0;
  SUN.sun=[0,0,0];
  /* dir: 해를 마주 본 면에 닿는 햇빛, soft3, dif: 서 있는 면에 오는 하늘빛(wall)과 땅에서 되비친 빛(klx).
     lv: 해를 마주 본 흰 면의 화면 밝기(view). 햇빛과 그늘의 비는 실제 그대로. 전구가 켜진 뒤에는 전구 바로 아래(5W, 30cm에서 0.4klx)를 1로 보고 하늘빛을 그 비율대로 더함(글씨가 바래지 않게 .4까지) */
