@@ -220,6 +220,10 @@ defaults:
     values:
       sitemap: false
   - scope:
+      path: diary.html
+    values:
+      sitemap: false
+  - scope:
       path: admin.html
     values:
       sitemap: false
