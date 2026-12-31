@@ -722,15 +722,21 @@ addEventListener('drop',e=>{if(!hasFiles(e))return;e.preventDefault();$('ed').cl
  const n=[...$('view').children].findIndex(x=>x.contains(e.target));addArtifacts([...e.dataTransfer.files],blocks[n])});
 onbeforeunload=()=>keep();
 /* 새 버전 확인: 열 때, 앱에 돌아올 때, 켜 둔 동안 5분마다 사이트의 페이지와 비교. 인터넷이 없으면 조용히 넘어감 */
-let skipped='',newest='';
+/* 휴대폰과 GitHub의 중간 서버가 옛 페이지를 잠시 들고 있어서, 주소 끝에 매번 다른 숫자(?u=)를 붙여 진짜 지금 것을 받음. 올린 시각이 이 페이지보다 나중일 때만 새 버전으로 봄(중간 서버가 옛것을 주거나 기기가 화면에 무엇을 끼워 넣어도 알림이 뜨지 않게).
+   앱을 막 열었고 아직 아무것도 누르지 않았으면 묻지 않고 바로 새 버전으로 바꿈(1분에 한 번까지만) */
+let skipped='',newest='',touched=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>touched=true,{once:true,capture:true});
+const renew=()=>location.replace(location.pathname+'?u='+Date.now());
+if(/^\?u=/.test(location.search)){history.replaceState(null,'',location.pathname);fetch(location.pathname,{cache:'reload'}).catch(()=>{})}
 async function check(){if(document.visibilityState==='hidden')return;
- try{const r=await fetch(location.pathname,{cache:'no-cache'});if(!r.ok)return;
-  newest=pageOf(new DOMParser().parseFromString(await r.text(),'text/html'));$('fresh').hidden=newest===MINE||newest===skipped}catch(e){}}
+ try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const at=Date.parse(r.headers.get('last-modified'));
+  newest=pageOf(new DOMParser().parseFromString(await r.text(),'text/html'));const old=newest!==MINE&&!(at<=Date.parse(document.lastModified));
+  if(old&&token&&!cur&&!busy&&!touched&&performance.now()<8000)try{if(Date.now()-(+sessionStorage.getItem('renewed')||0)>6e4){sessionStorage.setItem('renewed',Date.now());return renew()}}catch(e){}
+  $('fresh').hidden=!old||newest===skipped}catch(e){}}
 $('freshno').onclick=()=>{skipped=newest;$('fresh').hidden=true};
 $('freshgo').onclick=()=>{if(busy)return say('지금 하는 작업이 끝나면 다시 눌러 주세요.');
  keep();if(cur&&dirty&&!$('ed').hidden&&snap()!==last)return say('쓰던 글을 임시 저장하지 못했어요. 글을 먼저 저장해 주세요.');
- location.reload()};
-document.addEventListener('visibilitychange',check);addEventListener('pageshow',check);setInterval(check,300000);
+ renew()};
+document.addEventListener('visibilitychange',check);addEventListener('pageshow',e=>{if(e.persisted)check()});check();setInterval(check,300000);
 function start(){run(async()=>{nav=(await loadNav()).d;render();try{localStorage.setItem('gh',token)}catch(e){}
  $('token').value='';$('login').hidden=true;say('날씨와 시간을 맞추는 중…',true);await SUN.ready(); /* 날씨와 시간이 정해진 다음에 책상을 보여 줌 */
  $('app').hidden=$('mode').hidden=$('seek').hidden=$('out').hidden=$('toc').hidden=false;relay();say('');setTimeout(resume,0)})}
