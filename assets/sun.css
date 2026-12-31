@@ -13,7 +13,7 @@
 #times .sky{margin-top:4px;padding-top:4px;border-top:1px solid rgba(255,235,205,.25)}#times .sky a{grid-column:1/-1;padding:8px 12px 6px;color:#e0c8ab;font-size:13px;font-weight:400;text-align:left;text-decoration:underline!important;text-underline-offset:3px}
 /* 시각 슬라이더 */
 #times .dial{grid-column:1/-1;display:block;margin:0;padding:4px 12px 2px;color:inherit;font-size:16px;font-weight:700}#times .dial span{display:flex;align-items:center;justify-content:space-between}
-#times svg{flex:none;display:block;width:30px;height:30px;margin:0;color:#e6cd92;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#times output{font-variant-numeric:tabular-nums}
+#times svg{flex:none;display:block;width:30px;height:30px;margin:0;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#times output{font-variant-numeric:tabular-nums}
 #times input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;padding:0;border:0;background:none;cursor:pointer;touch-action:none}#times input:focus-visible{outline:3px solid #ffcf6b;outline-offset:-2px;border-radius:8px}
 #times input::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:var(--day);box-shadow:0 0 0 1px rgba(255,235,205,.3)}#times input::-moz-range-track{height:12px;border-radius:6px;background:var(--day);box-shadow:0 0 0 1px rgba(255,235,205,.3)}
 #times input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-8px;border:3px solid #3a2012;border-radius:50%;background:#ffd37a;box-shadow:0 0 0 1px #ffd37a}#times input::-moz-range-thumb{width:22px;height:22px;border:3px solid #3a2012;border-radius:50%;background:#ffd37a;box-shadow:0 0 0 1px #ffd37a}
