@@ -221,11 +221,10 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents,#find,#tagd))>div{disp
 #cold{width:min(430px,94vw);padding:18px}#cold h2{margin:0 0 12px;font-size:19px}
 #colt{display:flex;align-items:center;gap:18px;margin-bottom:12px}#colp.book{flex:none;position:relative;width:92px;padding:10px 8px;font-size:14px;box-shadow:3px 4px 8px var(--sh)}
 #colr{display:grid;flex:1;gap:8px;min-width:0}#colr input{display:block;width:100%;height:42px;margin:2px 0 0}#colr #colc{padding:3px;cursor:pointer}#colh:focus{outline:0}#colp span{max-width:100%;overflow:hidden}
-#colg{display:grid!important;grid-template-columns:repeat(6,1fr);gap:6px 4px!important;margin-bottom:14px}
+#colg{display:grid!important;grid-template-columns:repeat(4,1fr);gap:6px 4px!important;margin-bottom:14px}
 #colg button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:44px;padding:5px 0 4px;border:2px solid transparent;border-radius:9px;background:none;font-size:11.5px;line-height:1.2;white-space:nowrap}
 #colg i{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(60,30,10,.28)}#colg [aria-pressed=true]{border-color:var(--accent);background:var(--field);font-weight:700}
 #col0{margin-right:auto}#colok{background:var(--accent);border-color:var(--accent);color:#fff}
-@media(max-width:420px){#colg{grid-template-columns:repeat(5,1fr)}}
 #eqd{width:min(680px,94vw);box-sizing:border-box}#eqd math-field{display:block;font-size:24px;border:1px solid var(--rule);border-radius:6px;padding:8px;margin:10px 0}
 #eqp{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:4px}#eqp button{padding:4px 9px;min-width:40px;font-size:14px}
 #eqf{display:block!important}#eqkb{display:block!important;position:relative;height:0}#eqd math-field::part(menu-toggle){display:none}
@@ -394,9 +393,9 @@ async function changeNav(fn){const n=await loadNav();fn(n.d.math);await write(NA
 async function run(fn){if(busy)return;busy=true;say('처리 중…',true);try{await fn()}catch(e){say(e.message,true)}busy=false}
 function btn(label,name,fn){const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-label',name);b.onclick=fn;return b}
 /* 공책 색. 정하지 않은 공책은 COLORS를 순서대로 씀. 정한 색은 목록(NAV)의 color에, 밝은 색이면 light: true도 함께 적음(블로그 홈과 목차가 읽음).
-   FOLIO: 애플 스마트 폴리오의 색 견본과 비슷한 색 */
+   OLD: 일기장의 처음 책 색 중 BASIC에 없는 것. 고르는 목록은 이 여덟 가지(애플 폴리오 색은 뺌. 이미 고른 색은 그대로 남음) */
 const BASIC=[['파랑','#2f5d8a'],['빨강','#8a3b3b'],['초록','#3d6b4f'],['보라','#6a4c86'],['황토','#8a6a2f'],['먹색','#3f4a56']],
- FOLIO=[['화이트','#f4f4f2'],['블랙','#2f3133'],['차콜','#666a6b'],['데님','#89a4b4'],['스카이','#aacfef'],['네이비','#3a465a'],['바이올렛','#cccce6'],['세이지','#b9bb9d'],['토프','#908777'],['워터멜론','#e8556c'],['레모네이드','#ffe473']];
+ OLD=[['남색','#33476b'],['장미','#9a5a6c']];
 const isLight=h=>{const [r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return r*.2126+g*.7152+b*.0722>.174};
 const colorOf=(c,i)=>/^#[0-9a-f]{6}$/i.test(c.color||'')?c.color:COLORS[i%6],paint=(e,h)=>{e.style.setProperty('--c',h);e.toggleAttribute('data-light',isLight(h))};
 const COLORS=BASIC.map(x=>x[1]),TILTS=[-3,2,-1,2,-2,1];
@@ -413,7 +412,7 @@ const dateOf=u=>{const m=(u||'').match(/^\/(\d{4})\/(\d\d)\/(\d\d)\//);return m?
 const editBook=i=>()=>{const c=nav.math[i],d=$('cold');let now=colorOf(c,i),auto=!c.color;
  const mark=()=>{$('colg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===now));paint($('colp'),now)},pick=h=>{now=h;auto=false;mark()};
  $('colp').replaceChildren(art(c.title,i),el('span','',c.title));$('coln').value=c.title;$('coln').oninput=()=>$('colp').lastChild.textContent=$('coln').value||c.title;$('coln').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('colok').click()}};$('colc').value=now;$('colc').oninput=()=>pick($('colc').value);
- $('colg').replaceChildren(...[...BASIC,...FOLIO].map(([n,h])=>{const b=btn('',n,()=>{pick(h);$('colc').value=h});b.dataset.c=h;const s=el('i','');s.style.background=h;b.append(s,n);return b}));
+ $('colg').replaceChildren(...[...BASIC,...OLD].map(([n,h])=>{const b=btn('',n,()=>{pick(h);$('colc').value=h});b.dataset.c=h;const s=el('i','');s.style.background=h;b.append(s,n);return b}));
  $('col0').onclick=()=>{now=COLORS[i%6];auto=true;$('colc').value=now;mark()};$('colno').onclick=()=>d.close();
  $('colok').onclick=()=>{if(busy)return say('지금 하는 작업이 끝나면 다시 눌러 주세요.');const title=$('coln').value.trim()||c.title;d.close();if(title===c.title&&(auto?!c.color:now===c.color))return;
   run(async()=>{await changeNav(m=>{if(m[i]?.title!==c.title)throw Error('다른 곳에서 카테고리가 바뀌었어요. 새로고침한 뒤 다시 시도하세요.');m[i].title=title;delete m[i].color;delete m[i].light;if(!auto){m[i].color=now;if(isLight(now))m[i].light=true}});say('저장했어요. 블로그에는 몇 분 뒤 반영돼요.')})};
