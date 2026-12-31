@@ -63,7 +63,7 @@ const ease=x=>x*x*(3-2*x),pt=i=>ease(Math.max(0,Math.min(1,s-i)));
 function now(){const D=[1+(1/K.g[0]-1)*pt(1),1+(1/K.g[1]-1)*pt(1),1-pt(1)];return mul(part(K.V,pt(2)),mul([[D[0],0,0],[0,D[1],0],[0,0,D[2]]],part(tr(K.U),pt(0))))}
 const C1='#c8560f',C2='#23805a',C3='#8238b3',RED='#c0271a',DOT=[];for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)for(let k=-2;k<=2;k++)DOT.push([i/2,j/2,k/2]);
 function draw(){
- const d=Math.min(2,devicePixelRatio||1),W=c.clientWidth,H=c.clientHeight,g=c.getContext('2d'),z=Math.min(W/4.5,H/4.4),M=now(),soft=getComputedStyle(document.documentElement).getPropertyValue('--soft');if(!W)return;
+ const d=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight,g=c.getContext('2d'),z=Math.min(W/4.5,H/4.4),M=now(),soft=getComputedStyle(document.documentElement).getPropertyValue('--soft');if(!W)return;
  const w=Math.round(W*d),hh=Math.round(H*d);if(c.width!==w||c.height!==hh){c.width=w;c.height=hh}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);g.lineCap=g.lineJoin='round';
  const pr=([x,y,t])=>{const X=x*Math.cos(az)-y*Math.sin(az),Y=x*Math.sin(az)+y*Math.cos(az);return[W/2+X*z,H/2-(t*Math.cos(el)+Y*Math.sin(el))*z]};
  const line=(a,b,col,w,dash=[])=>{g.setLineDash(dash);g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(...pr(a));g.lineTo(...pr(b));g.stroke();g.setLineDash([])};

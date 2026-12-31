@@ -136,7 +136,7 @@ header :focus-visible,#desk :focus-visible,#board :focus-visible{outline:3px sol
 @media(max-width:1130px){#memo{display:none}}
 /* 본문: 블로그 글과 같은 글자 크기와 간격 */
 #view{width:100%;min-height:50vh;line-height:1.8;overflow-wrap:break-word}#view img{max-width:100%}
-.blk{margin:0 -10px;padding:1px 10px;border-radius:6px;cursor:text}/* 문단마다 스크롤 칸을 만들면 휴대폰이 느려져 넘칠 수 있는 것에만 둠 */.blk:where(:has(.katex,table,pre,img):not(:has(.artifact))){overflow-x:auto;overflow-y:hidden}.blk:focus{background:var(--memo)}
+.blk{margin:0 -10px;padding:1px 10px;border-radius:6px;cursor:text;overflow-x:auto;overflow-y:hidden}.blk:focus{background:var(--memo)}
 @media(hover:hover){.blk:hover{background:var(--memo)}}
 .blk>*{margin:.5rem 0}.blk h1,.blk h2,.blk h3,.blk h4{margin:1.5rem 0 .5rem;line-height:1.3;font-weight:700}
 .blk h1{font-size:2.5rem}.blk h2{font-size:1.9rem}.blk h3{font-size:1.5rem}.blk h4{font-size:1.2rem}.blk h1,.blk h2{padding-bottom:.25rem;border-bottom:1px solid var(--rule)}
@@ -286,7 +286,7 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents,#find,#tagd))>div{disp
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.2.4/purify.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="/assets/chalk.js?v=1"></script>
-<script src="/assets/artifact.js?v=4"></script>
+<script src="/assets/artifact.js?v=3"></script>
 <script src="/assets/bible.js?v=8"></script>
 <script>
 const pageOf=d=>{const c=d.body.cloneNode(true);c.querySelectorAll('canvas').forEach(x=>x.remove()); /* 캔버스는 그릴 때 크기가 적혀 코드가 같아도 달라 보이므로 뺌 */
@@ -579,7 +579,7 @@ const math=[];
  const html=marked.parse(asTyped(src),{breaks:true}).replace(/@@M(\d+)@@/g,(a,n)=>katex.renderToString(math[n][0],{displayMode:math[n][1],throwOnError:false,macros:{'\\sb':'_'}}));
  const box=document.createElement('div');box.innerHTML=DOMPurify.sanitize(html,{ADD_TAGS:['iframe']});
  box.querySelectorAll('iframe').forEach(f=>{if(!/^\/demos\/[\w-]+\.html(\?[\w=&-]*)?$/.test(f.getAttribute('src')||''))return f.remove();
-  f.setAttribute('sandbox','allow-scripts allow-forms allow-modals allow-popups');f.loading='lazy'; /* 화면 가까이 왔을 때 불러옴 */
+  f.setAttribute('sandbox','allow-scripts allow-forms allow-modals allow-popups');
   const src=f.getAttribute('src').replace(/\?.*/,''),code=fresh.get(src);
   if(code&&canShow(code)){f.srcdoc=code;return makeArtifact(f,code)}
   const w=el('div','wait',`📎 ${f.title||'아티팩트'} — `+(code?'인터넷에서 다른 파일을 불러오는 아티팩트라 여기서는 보여 줄 수 없어요.':'불러오는 중…'));w.frame=f;f.replaceWith(w);if(!code)fetchDemo(src)});
@@ -607,11 +607,11 @@ function memo(){const list=[];(live?blocks.map(b=>b.s):splitBlocks($('body').val
  const seen={};heads=list.map(([n])=>[n,seen[n]=(seen[n]??-1)+1]);
  $('memo').hidden=!list.length;$('memo').replaceChildren(...list.map(([n,h,t],k)=>{const b=btn(t,t+'(으)로 가기',()=>{if(!live)tab(true);const x=headAt(k);if(!x)return;clearTimeout(going);going=setTimeout(()=>going=0,900);here(k);scrollTo({top:x.getBoundingClientRect().top+scrollY-gap(),behavior:still()?'auto':'smooth'})});b.className='h'+h;return b}));here()}
 /* 지금 읽는 제목을 차례에 표시. 누른 직후에는 다 갈 때까지 누른 제목을 그대로 둠 */
-let heads=[],going=0,lit=-1,look1=0;const gap=()=>72+(view?0:$('stick').offsetHeight);
+let heads=[],going=0;const gap=()=>72+(view?0:$('stick').offsetHeight);
 function headAt(k){const d=$('view').children[heads[k][0]];return d&&(d.querySelectorAll('h1,h2,h3')[heads[k][1]]||d)}
 function here(k){if($('ed').hidden)return;if(k===undefined){if(going)return;k=0;if(live)heads.forEach((h,i)=>{const x=headAt(i);if(x&&x.getBoundingClientRect().top<=gap()+18)k=i});else k=-1}
- if(k===lit&&$('memo').children[k]?.hasAttribute('aria-current'))return;lit=k;[...$('memo').children].forEach((b,i)=>{if(i===k)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')})}
-addEventListener('scroll',()=>{look1||=requestAnimationFrame(()=>{look1=0;here()})},{passive:true});
+ [...$('memo').children].forEach((b,i)=>{if(i===k)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')})}
+addEventListener('scroll',()=>here(),{passive:true});
 function fit(t){const y=scrollY;t.style.height='auto';t.style.height=t.scrollHeight+4+'px';scrollTo(scrollX,y)}
 function shown(b){const d=document.createElement('div');d.className='blk';d.tabIndex=view?-1:0;d.append(...render1(b.s));
  d.onclick=()=>edit(b,d);d.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();edit(b,d)}};return d}

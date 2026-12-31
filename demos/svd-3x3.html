@@ -127,7 +127,7 @@ function ocean(f){ // f=0 깊은 파랑 → 1 흰색
   return`rgb(${m.map(Math.round)})`;
 }
 function draw(){
-  const dpr=Math.min(2,devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;
+  const dpr=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
   if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
   ctx.clearRect(0,0,cv.width,cv.height);
   const M=cur();

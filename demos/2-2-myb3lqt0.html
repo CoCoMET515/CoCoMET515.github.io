@@ -131,7 +131,7 @@ function arrow(x,y,c){
 }
 function draw(){
   if(!W)return;
-  const dpr=Math.min(2,devicePixelRatio||1);g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,W);
+  const dpr=devicePixelRatio||1;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,W);
   if(inv)return drawInv();
   const M=mid(t),step=R>40?10:R>16?5:R>9?2:1,k=Math.floor(R/step)*step;
   for(let i=-k;i<=k;i+=step){line(i,-R,i,R,css('--grid'),1);line(-R,i,R,i,css('--grid'),1)}
@@ -236,7 +236,7 @@ $('toI').onclick=()=>run(0);$('toA').onclick=()=>run(1);$('toB').onclick=()=>run
 $('in').onclick=()=>{R=Math.max(1.5,R/1.3);draw()};$('out').onclick=()=>{R=Math.min(100,R*1.3);draw()};$('home').onclick=()=>{R=HOME;draw()};
 cv.onclick=e=>{const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,M=inv===2?mid(Math.min(t,1)):inv?[1,0,0,1]:mid(t);let m=30,h=null;
   for(const p of pts){const q=go(M,p),d=Math.hypot(X(q[0])-x,Y(q[1])-y);if(d<m){m=d;h=p}}if(h){pick=h;draw()}};
-const ro=new ResizeObserver(()=>{W=cv.clientWidth;const p=Math.min(2,devicePixelRatio||1);cv.width=cv.height=Math.round(W*p);draw()});ro.observe(cv);
+const ro=new ResizeObserver(()=>{W=cv.clientWidth;const p=devicePixelRatio||1;cv.width=cv.height=Math.round(W*p);draw()});ro.observe(cv);
 const mo=new MutationObserver(draw);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({v:ids.map(i=>$(i).value),t,R,pick,inv}));
