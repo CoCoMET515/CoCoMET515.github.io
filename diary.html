@@ -5,7 +5,7 @@
 <title>DIARY</title>
 <!-- 일기장 앱. edit.html에서 갈라져 나옴. 일기는 이 사이트가 아니라 비공개 저장소(아래 REPO)에 저장됨 -->
 <!-- 시간대(blog-time) 설정은 블로그와 함께 씀 -->
-<script src="/assets/sun.js?v=24" data-canvas></script><script src="/assets/weather.js?v=2"></script><link rel="stylesheet" href="/assets/sun.css?v=6">
+<script src="/assets/sun.js?v=25" data-canvas></script><script src="/assets/weather.js?v=2"></script><link rel="stylesheet" href="/assets/sun.css?v=6">
 <link rel="icon" href="/assets/diary-icon.svg?v=1" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/diary-icon.png?v=1">
 <link rel="manifest" href="/assets/diary.webmanifest">
@@ -791,14 +791,16 @@ const after=()=>{bFlush();bMarksLoad();setTimeout(resume,0)};
 /* 지난번 공책 목록(diary-nav, 이 기기에만 두고 로그아웃하면 지움)이 있으면 책상부터 보여 주고 뒤에서 확인함. 그 사이 누른 것은 run이 확인이 끝날 때까지 기다림 */
 const navKeep=()=>store('diary-nav',JSON.stringify(nav));
 function start(){let old=null;try{old=JSON.parse(localStorage.getItem('diary-nav'))}catch(e){}
- if(!old?.bible||!Array.isArray(old.math))return run(async()=>{nav=await check1();if(!nav.bible)await bibleIn();else render();store('diary-gh',token);$('token').value='';opened(true);relay();say('');after()});
- const was=JSON.stringify(old);nav=old;render();opened(true);relay();
+ if(!old?.bible||!Array.isArray(old.math))return run(async()=>{nav=await check1();if(!nav.bible)await bibleIn();else render();store('diary-gh',token);$('token').value='';$('login').hidden=true;say('날씨와 시간을 맞추는 중…',true);await SUN.ready();opened(true);relay();say('');after()});
+ const was=JSON.stringify(old);nav=old;render();$('login').hidden=true;let ok=true;
+ /* 날씨와 시간이 정해진 다음에 책상을 보여 줌. 빨리 끝나면 알림 없이 바로 나옴 */
+ const slow=setTimeout(()=>say('날씨와 시간을 맞추는 중…',true),400),shown=SUN.ready().then(()=>{clearTimeout(slow);if(!ok)return;opened(true);relay();say('')});
  const job=synced=(async()=>{const d=await check1();if(JSON.stringify(d)===was)return false;
   document.querySelectorAll('dialog[open]').forEach(x=>x.close());const t=cur&&nav.math[cur.i]?.title,i=d.math.findIndex(c=>c.title===t);if(cur&&i>=0)cur.i=i;nav=d;render();return true})();
- job.then(()=>{synced=null;store('diary-gh',token);after()},e=>{synced=null;keep();dirty=false;$('ed').hidden=true;bClose();opened(false);say(e.message==='Failed to fetch'?'인터넷에 연결되지 않았어요. 연결한 뒤 앱을 다시 열어 주세요.':e.message,true)})}
+ job.then(()=>{synced=null;store('diary-gh',token);shown.then(after)},e=>{ok=false;clearTimeout(slow);synced=null;keep();dirty=false;$('ed').hidden=true;bClose();opened(false);say(e.message==='Failed to fetch'?'인터넷에 연결되지 않았어요. 연결한 뒤 앱을 다시 열어 주세요.':e.message,true)})}
 $('in').onclick=()=>{token=$('token').value.trim();start()};
 $('out').onclick=async()=>{if(!await ask('로그아웃','정말 로그아웃하시겠습니까?\n다시 들어오려면 GitHub 토큰을 넣어야 해요.','로그아웃'))return;keep();try{localStorage.setItem('diary-gh','-');localStorage.removeItem('diary-nav')}catch(e){}await bForget();dirty=false;location.reload()};
 setMode(false);
 bEvents();
-if(token)start();
+if(token){SUN.ready();start()} /* 날씨는 공책 목록과 함께 미리 물음 */
 </script></body></html>
