@@ -28,6 +28,28 @@ function bSave(a=bAt){clearTimeout(bTimer);if(!a?.ready||bSame(a.cur,a.base))ret
    if(a===bAt)bShow('저장됨 '+new Date().toLocaleTimeString());return}
   catch(e){if(n>1||!/오류 (409|422)/.test(e.message)){if(a===bAt)bShow('이 기기에만 담음. 인터넷이 되면 다시 저장해요.');say('필기를 저장소에 올리지 못해 이 기기에만 담아 뒀어요. '+e.message);return}
    const h=await bRead(a.b,a.c).catch(()=>null);if(!h)continue;a.cur=bMerge(a.base,a.cur,h.data);a.base=h.data;a.sha=h.sha;if(a===bAt)bDraw()}}})}
+/* 책갈피: 실제 성경의 가름끈처럼 여섯 가닥. 끈마다 {b,c,v,t}. b가 0이면 빼 둔 끈, t는 바꾼 시각(기기끼리는 끈마다 나중 것이 이김).
+   이 기기의 diary-marks와 저장소의 bible/marks.json에 둠 */
+const BABBR='창,출,레,민,신,수,삿,룻,삼상,삼하,왕상,왕하,대상,대하,스,느,에,욥,시,잠,전,아,사,렘,애,겔,단,호,욜,암,옵,욘,미,나,합,습,학,슥,말,마,막,눅,요,행,롬,고전,고후,갈,엡,빌,골,살전,살후,딤전,딤후,딛,몬,히,약,벧전,벧후,요일,요이,요삼,유,계'.split(','),
+ BRIB=[['빨간','#b3261e'],['금색','#c1912c'],['초록','#3d7a52'],['파란','#2f5d8a'],['보라','#75519a'],['분홍','#c4637f']];
+let bMarks=BRIB.map(()=>({b:0,t:0}));try{const m=JSON.parse(localStorage.getItem('diary-marks'));if(Array.isArray(m))bMarks=bMarks.map((x,i)=>m[i]||x)}catch(e){}
+const bRow=v=>$('bverses').querySelector(`.bv[data-v="${v}"]`),bNewer=(x,y)=>BRIB.map((_,i)=>(y[i]?.t||0)>(x[i]?.t||0)?y[i]:x[i]||{b:0,t:0});
+/* 책상에 놓인 성경 아래로 삐져나온 끈 */
+const bTails=()=>el('div','tails',...bMarks.flatMap((m,i)=>{if(!m.b)return[];const s=el('span','');s.style.setProperty('--k',BRIB[i][1]);s.style.setProperty('--n',i);return[s]}));
+function bMarksSave(){store('diary-marks',JSON.stringify(bMarks));bRibbons();
+ bChain=bChain.then(async()=>{for(let n=0;n<3;n++)try{const r=await gh('contents/bible/marks.json?ref='+BRANCH);let sha,his=[];if(r.status!==404){const j=await ok(r);sha=j.sha;his=JSON.parse(atob(j.content.replace(/\s/g,'')))}
+   const m=bNewer(bMarks,his);if(!bSame(m,his)&&m.some(x=>x.t))await write('bible/marks.json',JSON.stringify(m),sha);
+   if(!bSame(m,bMarks)){bMarks=m;store('diary-marks',JSON.stringify(m));bRibbons();if($('bible').hidden&&$('ed').hidden)render()}return}
+  catch(e){if(!/오류 (409|422)/.test(e.message))return}})}
+const bMarksLoad=()=>bMarksSave();
+const bName=m=>bTitle(m.b,m.c)+(m.v>1?` ${m.v}절`:'');
+function bRibbon(i,go){const m=bMarks[i],[n,k]=BRIB[i],b=btn(m.b?BABBR[m.b-1]+' '+m.c:'',n+' 책갈피: '+(m.b?bName(m):'비어 있음. 누르면 여기에 꽂음'),go);b.className='rib'+(m.b?'':' free');b.style.setProperty('--k',k);b.title=b.getAttribute('aria-label');return b}
+/* 지금 보고 있는 절 */
+const bHere=()=>{const y=$('bbar').getBoundingClientRect().bottom+14;return+([...$('bverses').querySelectorAll('.bv')].find(r=>r.getBoundingClientRect().bottom>y)?.dataset.v||1)};
+function bRibbons(){$('bribs').replaceChildren(...BRIB.map(([n],i)=>bRibbon(i,()=>{if(!bAt)return;const m=bMarks[i],put=()=>{bMarks[i]={b:bAt.b,c:bAt.c,v:bHere(),t:Date.now()};bMarksSave();say(bName(bMarks[i])+'에 '+n+' 책갈피를 꽂았어요.')};
+ if(!m.b)return put();const d=$('bmk'),same=m.b===bAt.b&&m.c===bAt.c;$('bmkt').textContent=n+' 책갈피';$('bmkm').textContent=bName(m)+'에 꽂혀 있어요.';
+ $('bmkgo').onclick=()=>{d.close();if(same)bRow(m.v)?.scrollIntoView({behavior:still()?'auto':'smooth'});else bOpen(m.b,m.c,m.v)};$('bmkhere').onclick=()=>{d.close();put()};
+ $('bmkout').onclick=()=>{d.close();bMarks[i]={b:0,t:Date.now()};bMarksSave();say(n+' 책갈피를 뺐어요.')};d.onclick=e=>{if(e.target===d)d.close()};d.showModal();$('bmkgo').focus()})))}
 /* 저장소에 못 올리고 이 기기에만 남은 필기를 앱을 열 때 마저 올림 */
 function bFlush(){let keys=[];try{keys=Object.keys(localStorage).filter(k=>k.startsWith('diary-bible:'))}catch(e){}
  for(const k of keys)bChain=bChain.then(async()=>{const [b,c]=k.slice(12).split('-').map(Number);if(bAt?.b===b&&bAt.c===c)return;
@@ -36,13 +58,13 @@ setInterval(()=>{if(bAt?.ready&&!bSame(bAt.cur,bAt.base)&&!document.activeElemen
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){document.activeElement?.closest?.('#bverses')&&document.activeElement.blur();bSave()}});
 
 /* 장 열기. 본문을 먼저 보여 주고, 필기는 받는 대로 얹음 */
-async function bOpen(b,c){
+async function bOpen(b,c,v){
  if(!$('ed').hidden)$('close').click();if(bAt)await bBlur();bSave();
  const a=bAt={b,c,cur:bBlank(),base:bBlank(),ready:false},gen=++bGen;store('diary-bible',JSON.stringify({b,c}));
- $('bible').hidden=false;$('bbook').value=b;bChapters();$('bh').textContent=bTitle(b,c);$('bprev').disabled=b===1&&c===1;$('bnext').disabled=b===66&&c===22;bShow('불러오는 중…');scrollTo(0,0);
+ $('bible').hidden=false;$('bbook').value=b;bChapters();bRibbons();$('bh').textContent=bTitle(b,c);$('bprev').disabled=b===1&&c===1;$('bnext').disabled=b===66&&c===22;bShow('불러오는 중…');scrollTo(0,0);
  try{if(bText?.b!==b){const r=await fetch(`/assets/bible/${b}.json`);if(!r.ok)throw Error('본문을 불러오지 못했어요.');const t=await r.json();if(gen!==bGen)return;bText={b,t}}}
  catch(e){if(gen===bGen){$('bverses').replaceChildren();bShow('본문을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.')}return}
- bRows();
+ bRows();if(v>1)bRow(v)?.scrollIntoView();
  let keep=null;try{keep=JSON.parse(localStorage.getItem(bKey(b,c)))}catch(e){}
  try{const h=await bChain.then(()=>bRead(b,c));if(gen!==bGen)return;a.sha=h.sha;a.base=h.data;a.cur=keep?bMerge(keep.base,keep.cur,h.data):bCopy(h.data);a.ready=true;bShow('');bDraw();if(keep)bSave()}
  catch(e){if(gen!==bGen)return;bShow('필기를 불러오지 못했어요. '+e.message);$('bverses').dataset.off='1'}
@@ -52,12 +74,13 @@ function bChapters(){const b=+$('bbook').value,c=bAt?.b===b?bAt.c:0;$('bchap').r
 async function bWhere(){if(bHas)return;try{const r=await gh('contents/bible?ref='+BRANCH);if(r.status===404){bHas=new Set();return}bHas=new Set((await ok(r)).map(x=>x.name.replace('.json','')));bChapters()}catch(e){}}
 /* 본문과 필기 칸 사이의 빨간 선. 좌우로 끌면 두 칸의 너비가 바뀌고, 이 기기에 기억함. 화살표 키로도 움직임 */
 let bSplit=53;try{bSplit=+localStorage.getItem('diary-bible-split')||53}catch(e){}
-function bLine(){const l=el('div','',el('i','')),z=$('bverses');l.id='bline';l.tabIndex=0;l.title='좌우로 끌어 너비 바꾸기';l.setAttribute('role','separator');l.setAttribute('aria-orientation','vertical');l.setAttribute('aria-label','본문과 필기 칸 나누는 선');
- const set=p=>{bSplit=Math.max(25,Math.min(80,p));z.style.setProperty('--bx',bSplit+'%');l.setAttribute('aria-valuenow',Math.round(bSplit))},keepIt=()=>store('diary-bible-split',bSplit.toFixed(1));let gap=null;
- l.onpointerdown=e=>{if(e.button>0)return;e.preventDefault();l.setPointerCapture(e.pointerId);const b=z.getBoundingClientRect();gap=e.clientX-b.left-b.width*bSplit/100;l.classList.add('on')};
+function bLine(){const l=el('div',''),z=$('bverses');l.id='bline';l.tabIndex=0;l.title='좌우로 끌어 너비 바꾸기';l.setAttribute('role','separator');l.setAttribute('aria-orientation','vertical');l.setAttribute('aria-label','본문과 필기 칸 나누는 선');
+ /* 88%를 넘겨 밀면 오른쪽 끝에 붙고 필기 칸이 접힘. 선을 다시 왼쪽으로 끌면 펴짐 */
+ const set=p=>{bSplit=p>88?100:Math.max(25,p);z.classList.toggle('fold',bSplit===100);z.style.setProperty('--bx',bSplit+'%');l.setAttribute('aria-valuenow',Math.round(bSplit))},keepIt=()=>store('diary-bible-split',bSplit.toFixed(1));let gap=null;
+ l.onpointerdown=e=>{if(e.button>0)return;e.preventDefault();l.setPointerCapture(e.pointerId);if(z.contains(document.activeElement))document.activeElement.blur();const b=z.getBoundingClientRect();gap=e.clientX-b.left-b.width*bSplit/100;l.classList.add('on')};
  l.onpointermove=e=>{if(gap===null)return;const b=z.getBoundingClientRect();set((e.clientX-gap-b.left)/b.width*100)};
  l.onpointerup=l.onpointercancel=()=>{if(gap===null)return;gap=null;l.classList.remove('on');keepIt()};
- l.onkeydown=e=>{const d={ArrowLeft:-2,ArrowRight:2}[e.key];if(!d)return;e.preventDefault();set(bSplit+d);keepIt()};
+ l.onkeydown=e=>{const d={ArrowLeft:-2,ArrowRight:2}[e.key];if(!d)return;e.preventDefault();set(bSplit===100&&d<0?86:bSplit+d);keepIt()};
  set(bSplit);return l}
 function bRows(){const v=bText.t[bAt.c-1];delete $('bverses').dataset.off;
  $('bverses').replaceChildren(bLine(),...(v[0]?[el('p','btitle',v[0])]:[]),...v.slice(1).map((t,i)=>{const note=el('div','bn',el('div','bm')),r=el('div','bv',el('p','',el('sup','',''+(i+1)),t),note);r.dataset.v=i+1;note.title=(i+1)+'절 필기';return r}));bDraw()}
@@ -79,6 +102,6 @@ function bEvents(){const z=$('bverses');
   $('bclose').onclick=bClose}
 function bClose(){if($('bible').hidden)return;bBlur();bSave();bAt=null;bGen++;$('bible').hidden=true;render();scrollTo(0,0)}
 /* 책상에 놓인 성경의 오른쪽 면과 목차: 책 목록 */
-function bList(){const l=bLast(),go=(b,c)=>()=>{bWhere();bOpen(b,c)};
- return[...(l?[Object.assign(btn('이어 읽기: '+bTitle(l.b,l.c),'이어 읽기 '+bTitle(l.b,l.c),()=>{const x=bLast()||l;go(x.b,x.c)()}),{className:'bgo'})]:[]),
+function bList(){const l=bLast(),go=(b,c,v)=>()=>{bWhere();bOpen(b,c,v)},ribs=bMarks.flatMap((m,i)=>m.b?[bRibbon(i,go(m.b,m.c,m.v))]:[]);
+ return[...(l?[Object.assign(btn('이어 읽기: '+bTitle(l.b,l.c),'이어 읽기 '+bTitle(l.b,l.c),()=>{const x=bLast()||l;go(x.b,x.c)()}),{className:'bgo'})]:[]),...(ribs.length?[el('div','ribs',...ribs)]:[]),
   ...[['구약',0,39],['신약',39,66]].flatMap(([t,x,y])=>[el('h3','',t),el('div','bbooks',...BNAMES.slice(x,y).map((n,i)=>btn(n,n+' 열기',go(x+i+1,1))))])]}

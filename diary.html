@@ -230,7 +230,7 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents,#find,#tagd))>div{disp
 #penc{display:block;width:100%;height:min(50vh,420px);margin:10px 0;box-sizing:border-box;border:1px solid var(--rule);border-radius:6px;background:#fff;touch-action:none;cursor:crosshair}
 #penm{margin:0 0 8px;min-height:1.6em}#penk:not([hidden]){display:block!important;margin-bottom:10px}#pen>div{flex-wrap:wrap}
 </style>
-<script src="/assets/turn.js?v=1"></script><link rel="stylesheet" href="/assets/type.css?v=4"><link rel="stylesheet" href="/assets/desk.css?v=16"><link rel="stylesheet" href="/assets/bible.css?v=3"><script src="/assets/desk.js?v=19"></script></head><body>
+<script src="/assets/turn.js?v=1"></script><link rel="stylesheet" href="/assets/type.css?v=4"><link rel="stylesheet" href="/assets/desk.css?v=16"><link rel="stylesheet" href="/assets/bible.css?v=4"><script src="/assets/desk.js?v=19"></script></head><body>
 <canvas id="woodlight" aria-hidden="true"></canvas><script>SUN.paint()</script>
 <header><div><button id="toc" aria-haspopup="dialog" aria-label="목차" title="목차" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 <div class="brand"><button id="home" title="처음 화면으로">DIARY</button></div>
@@ -246,7 +246,7 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents,#find,#tagd))>div{disp
 <div id="stick"><div class="bar" id="tools"><button data-t="&#10;# 대제목&#10;"># 대제목</button><button data-t="&#10;## 중제목&#10;">## 중제목</button><button data-t="&#10;### 소제목&#10;">### 소제목</button><button data-t="**굵은 글씨**">굵게</button><button data-t="&#10;- 항목&#10;">목록</button><button id="eq">수식 편집기</button></div>
 <div class="bar"><div class="tabs"><button id="tabP">보면서<span> 쓰기</span></button><button id="tabE">원문<span> 보기</span></button></div><span id="auto" role="status"></span><button id="close">닫기</button><button id="save">저장</button></div></div>
 <div id="panes"><textarea id="body" aria-label="본문"></textarea><div id="view" hidden></div></div><div id="foot"><span></span><button id="del">일기 삭제</button></div></div><nav id="memo" aria-label="글 차례" hidden></nav></section>
-<section id="bible" hidden><div id="bsheet"><div id="bbar"><div class="bar"><button id="bprev" aria-label="이전 장">‹</button><select id="bbook" aria-label="성경 책"></select><select id="bchap" aria-label="장"></select><button id="bnext" aria-label="다음 장">›</button><button id="bclose">닫기</button></div></div>
+<section id="bible" hidden><div id="bsheet"><div id="bbar"><div class="bar"><button id="bprev" aria-label="이전 장">‹</button><select id="bbook" aria-label="성경 책"></select><select id="bchap" aria-label="장"></select><button id="bnext" aria-label="다음 장">›</button><button id="bclose">닫기</button></div><div id="bribs" role="group" aria-label="책갈피"></div></div>
 <div id="btop"><h1 id="bh"></h1><span id="bstat" role="status"></span><button id="bless" aria-label="본문 글자 작게">가−</button><button id="bbig" aria-label="본문 글자 크게">가+</button></div><div id="bverses"></div><button id="bmore">다음 장 읽기</button><p id="bfrom">성경전서 개역한글판(대한성서공회, 1961)</p></div></section>
 <div id="room"><section id="board"><div class="in"><div><h1 id="big">DIARY</h1><p id="recent"></p><button type="button" id="depth" role="switch" aria-checked="false" aria-label="3D로 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5 19 4.5l1 15-15.5.5z"/><path class="on" d="m8 12 4 4.5L21 4"/></svg>3D로 보기</button></div>
 <div id="chalk"><canvas id="cv" tabindex="0" role="img"></canvas><p id="cap"></p></div>
@@ -259,6 +259,7 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents,#find,#tagd))>div{disp
 <dialog id="tagd" aria-label="태그별 글"><div class="top"><b>태그</b><button id="tagx" aria-label="태그 닫기">✕</button></div><div id="tagl"></div><div id="tagr"></div></dialog>
 <dialog id="dlg"><b id="dt"></b><p id="dm"></p><input id="dn" aria-label="이름" hidden><div><button id="no"></button><button id="ok"></button></div></dialog>
 <dialog id="cold" aria-labelledby="colh"><h2 id="colh" tabindex="-1">공책 편집</h2><section id="colt"><div id="colp" class="book" aria-hidden="true"></div><div id="colr"><label id="coll">이름<input id="coln" autocomplete="off"></label><label>색 직접 고르기<input type="color" id="colc"></label></div></section><div id="colg" role="group" aria-label="색"></div><div><button id="col0">기본색으로</button><button id="colno">취소</button><button id="colok">저장</button></div></dialog>
+<dialog id="bmk" aria-labelledby="bmkt"><b id="bmkt"></b><p id="bmkm"></p><div><button id="bmkout">빼기</button><button id="bmkhere">여기로 옮기기</button><button id="bmkgo">펴기</button></div></dialog>
 <dialog id="eqd" aria-label="수식 편집기"><b>수식 편집기</b> <button id="eqpen">✍ 손으로 쓰기</button><div id="eqf"></div><div id="eqkb"></div><div id="eqp"></div>
 <label>LaTeX 코드<textarea id="eqx" spellcheck="false"></textarea></label>
 <div id="eqo"><label><input type="radio" name="eqk" id="eqb"> 가운데 따로</label><label><input type="radio" name="eqk" id="eqi"> 문장 속</label><label id="eqn">번호 <input id="eqt" placeholder="없음"></label></div>
@@ -272,7 +273,7 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents,#find,#tagd))>div{disp
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="/assets/chalk.js?v=1"></script>
 <script src="/assets/artifact.js?v=3"></script>
-<script src="/assets/bible.js?v=3"></script>
+<script src="/assets/bible.js?v=4"></script>
 <script>
 const pageOf=d=>{const c=d.body.cloneNode(true);c.querySelectorAll('canvas').forEach(x=>x.remove()); /* 캔버스는 그릴 때 크기가 적혀 코드가 같아도 달라 보이므로 뺌 */
  return [...d.querySelectorAll('style')].map(x=>x.textContent).join('')+c.innerHTML.trim()},MINE=pageOf(document); /* 화면이 바뀌기 전의 이 페이지. 새 버전 확인에 씀 */
@@ -397,7 +398,7 @@ function btn(label,name,fn){const b=document.createElement('button');b.textConte
 /* 공책 색. 정하지 않은 공책은 COLORS를 순서대로 씀. 정한 색은 목록(NAV)의 color에, 밝은 색이면 light: true도 함께 적음(블로그 홈과 목차가 읽음).
    FOLIO: 애플 스마트 폴리오의 색 견본과 비슷한 색 */
 const BASIC=[['빨강','#8a3b3b'],['남색','#33476b'],['초록','#3d6b4f'],['황토','#8a6a2f'],['보라','#6a4c86'],['장미','#9a5a6c']],
- LEATHER='#5f3519', /* 성경의 기본색: 갈색 가죽 */
+ LEATHER='#5d4038', /* 성경의 기본색: 갈색 가죽 */
  BLOG=[['파랑','#2f5d8a'],['먹색','#3f4a56'],['가죽',LEATHER]], /* 블로그의 기본색 중 BASIC에 없는 것 */
  FOLIO=[['화이트','#f4f4f2'],['블랙','#2f3133'],['차콜','#666a6b'],['데님','#89a4b4'],['스카이','#aacfef'],['네이비','#3a465a'],['바이올렛','#cccce6'],['세이지','#b9bb9d'],['토프','#908777'],['워터멜론','#e8556c'],['레모네이드','#ffe473']];
 const isLight=h=>{const [r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return r*.2126+g*.7152+b*.0722>.174};
@@ -482,7 +483,7 @@ function render(){const was0=$('list').children.length,was=now,go=fn=>()=>{$('co
   c.children.forEach((p,j)=>{if(p.url&&(!latest||p.url.slice(0,11)>=latest.p.url.slice(0,11)))latest={p,go:post(p,j)}});
   /* 책 */
   const b=btn('',c.title,e=>{now===i?shut():unfold(i,e.detail===0)});b.className='book';b.setAttribute('aria-expanded',false);b.append(art(c.title,i),el('span','',c.title));books.push(b);
-  const slot=el('div','slot',el('div','bk',b));slot.onclick=e=>{if(e.target.closest('i')){e.stopPropagation();b.click()}};paint(slot,color);slot.style.setProperty('--r',TILTS[i%6]+'deg');slots.push(slot);$('books').append(slot);
+  const slot=el('div','slot',el('div','bk',b),...(holy?[bTails()]:[]));slot.onclick=e=>{if(e.target.closest('i')){e.stopPropagation();b.click()}};paint(slot,color);slot.style.setProperty('--r',TILTS[i%6]+'deg');slots.push(slot);$('books').append(slot);
   const fr=btn('+ 새 일기 쓰기',c.title+'에 새 일기 쓰기',fresh);fr.className='new';const pages=()=>holy?bList():[fr,...recentFirst(c.children).map(([p,j])=>{const x=btn(p.title,p.title+' 수정',post(p,j)),d=dateOf(p.url);if(d)x.append(el('small','',d));return x})];
   const cover=el('div','cover book',art(c.title,i),el('span','',c.title));cover.setAttribute('aria-hidden',true);
   const s=el('div','spread',el('div','half l',el('div','leaf',art(c.title,i),el('h2','',c.title,Object.assign(btn('','공책 편집',editBook(i)),{className:'pen',title:'이름과 색 바꾸기',innerHTML:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></svg>'})),el('p','',holy?'개역한글판':`일기 ${c.children.length}편`),el('div','acts',el('div','',...(holy?[]:[Object.assign(btn('','공책 삭제',()=>delCat(i)),{className:'bin',title:'삭제',innerHTML:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></svg>'})])))),cover),
@@ -753,7 +754,7 @@ async function enter(){const r=await fetch('https://api.github.com/repos/'+REPO,
 function start(){run(async()=>{await enter();nav=(await loadNav()).d;
  /* 성경을 첫 번째에 놓음(한 번만). 책 이름은 바꿀 수 있으므로 kind로 알아봄 */
  if(!nav.bible)await changeNav((m,d)=>{if(!m.some(c=>c.kind==='bible'))m.unshift({title:'성경',kind:'bible',children:[]});d.bible=true});else render();try{localStorage.setItem('diary-gh',token)}catch(e){}
- $('token').value='';$('login').hidden=true;$('app').hidden=$('mode').hidden=$('seek').hidden=$('out').hidden=$('toc').hidden=false;relay();say('');bFlush();setTimeout(resume,0)})}
+ $('token').value='';$('login').hidden=true;$('app').hidden=$('mode').hidden=$('seek').hidden=$('out').hidden=$('toc').hidden=false;relay();say('');bFlush();bMarksLoad();setTimeout(resume,0)})}
 $('in').onclick=()=>{token=$('token').value.trim();start()};
 $('out').onclick=async()=>{if(!await ask('로그아웃','정말 로그아웃하시겠습니까?\n다시 들어오려면 GitHub 토큰을 넣어야 해요.','로그아웃'))return;keep();try{localStorage.setItem('diary-gh','-')}catch(e){}dirty=false;location.reload()};
 setMode(false);
