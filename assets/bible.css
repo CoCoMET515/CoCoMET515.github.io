@@ -34,3 +34,6 @@
 .tails{position:absolute;z-index:-1;left:20%;right:12%;bottom:-13px;height:26px;pointer-events:none}.tails span{position:absolute;bottom:0;left:calc(var(--n)*16%);width:8px;height:calc(22px + var(--n)*.6px);background:linear-gradient(rgba(0,0,0,.4),transparent 80%),var(--k);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 4px),0 100%)}
 #bmkout{margin-right:auto}#bmkgo{background:var(--accent);border-color:var(--accent);color:#fff}
 #bbar .ribadd{flex:none;width:30px;min-width:30px;height:24px;min-height:24px;margin:0 0 12px;padding:0;border:1px dashed currentColor;border-radius:4px;background:none;font-size:16px;line-height:1;opacity:.6;position:relative}#bbar .ribadd::after{content:'';position:absolute;inset:-6px -8px -12px -3px}
+
+/* 소제목과 번역본 고르기 */
+.bsub{display:block;margin:4px 0;color:var(--soft);font-size:.82em;font-weight:700;line-height:1.5}#bname{margin:0 0 8px}#bfrom button{min-height:40px;font-size:14px}

@@ -61,14 +61,48 @@ function bFlush(){let keys=[];try{keys=Object.keys(localStorage).filter(k=>k.sta
 setInterval(()=>{if(bAt?.ready&&!bSame(bAt.cur,bAt.base)&&!document.activeElement?.closest?.('#bverses'))bSave()},30000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){document.activeElement?.closest?.('#bverses')&&document.activeElement.blur();bSave()}});
 
+/* 내 성경 파일(개역개정 등): 저작권이 있는 본문은 이 공개 사이트에 두지 않음. 앱에서 넣은 파일은 비공개 저장소의 bible-text.json에만 저장하고,
+   기기마다 IndexedDB(diary-text)에 책별로 담아 두고 씀(로그아웃하면 지움). 모양은 assets/bible/과 같고, 소제목은 절 안에 <…>로 들어 있음 */
+const BFILE='bible-text.json';let bOwn=localStorage.getItem('diary-bible-own')!=='0',bAsked=null,bMine='';
+const bDb=(mode,go)=>new Promise((yes,no)=>{const o=indexedDB.open('diary-text',1);o.onupgradeneeded=()=>o.result.createObjectStore('t');o.onerror=()=>no(o.error);
+ o.onsuccess=()=>{const t=o.result.transaction('t',mode),r=go(t.objectStore('t'));t.oncomplete=()=>{o.result.close();yes(r?.result)};t.onerror=t.onabort=()=>{o.result.close();no(t.error)}}});
+const bPut=d=>bDb('readwrite',s=>{s.clear();d.books.forEach((x,i)=>s.put(x,i+1));s.put(d.name,'name')}),bForget=()=>bDb('readwrite',s=>s.clear()).catch(()=>{});
+/* 한 줄에 한 절(창1:1 …)인 텍스트를 읽음. 책이 바뀌는 곳에 줄바꿈이 없거나, 두 절이 묶였거나(18-19), 나뉜 절의 뒷부분에 번호가 없는 것도 맞춤 */
+function bParse(text,name){
+ const ab=[...BABBR].sort((x,y)=>y.length-x.length).join('|'),books=BCH.map(n=>Array.from({length:n},()=>[''])),fail=t=>{throw Error(t)};let at=null,lead='';
+ for(const l of text.replace(/^\uFEFF/,'').replace(new RegExp(`([^\\s(,;])((?:${ab})1:1\\s)`,'g'),'$1\n$2').split(/\r?\n/)){
+  if(!l.trim())continue;const m=l.match(new RegExp(`^\\s*(${ab})\\s*(\\d+):(?:(\\d+)(?:-(\\d+))?)?\\s*(.*)$`));if(!m)fail('읽을 수 없는 줄이 있어요: '+l.slice(0,30));
+  const b=BABBR.indexOf(m[1]),ch=books[b][m[2]-1]||fail('없는 장이 있어요: '+l.slice(0,30)),t=m[5].trim();
+  if(!m[3]){if(/^제.권$/.test(t))lead=`<${t}> `;else if(at&&at.ch===ch)ch[at.v]+=' '+t.replace(/^([^<]+?)\s*(<[^>]*>)\s*/,'$2 $1 ');else fail('절 번호가 없는 줄이 있어요: '+l.slice(0,30));continue}
+  const v=+m[3];if(v>176)fail('절 번호가 이상해요: '+l.slice(0,30));ch[v]=lead+t;lead='';at={ch,v};for(let k=v+1;k<=Math.min(+m[4]||0,176);k++)ch[k]=`(${v}절에 함께 있음)`}
+ books.forEach((x,b)=>x.forEach((ch,c)=>{if(ch.length<2)fail(BNAMES[b]+' '+(c+1)+'장이 파일에 없어요.');for(let v=1;v<ch.length;v++)ch[v]=ch[v]||'(없음)'}));
+ return{name:/개역\s*개정/.test(name)?'성경전서 개역개정판(대한성서공회)':name.replace(/\.[^.]*$/,''),books}}
+async function bImport(f){bShow('파일을 읽는 중…');
+ try{const u=await f.arrayBuffer();let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(u)}catch(e){t=new TextDecoder('euc-kr').decode(u)}
+  const d=bParse(t,f.name.normalize('NFC'));bShow('비공개 저장소에 저장하는 중…');
+  const r=await gh(`contents/${BFILE}?ref=${BRANCH}`),sha=r.status===404?undefined:(await ok(r)).sha;await write(BFILE,JSON.stringify(d),sha);
+  await bPut(d).catch(()=>{});bAsked=Promise.resolve(d);bUse(true);say('성경 본문을 바꿨어요. 나만 볼 수 있는 저장소에 저장했어요.')}
+ catch(e){bShow('');say('성경 파일을 넣지 못했어요. '+e.message,true)}}
+/* 이 기기에 없으면 비공개 저장소에서 한 번 받아 옴. 넣은 파일이 없으면 null */
+const bFetchOwn=()=>bAsked||=(async()=>{const r=await gh(`contents/${BFILE}?ref=${BRANCH}`);if(r.status===404)return null;const j=await ok(r),t=j.content||(await ok(await gh('git/blobs/'+j.sha))).content;
+ const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),x=>x.charCodeAt(0))));await bPut(d).catch(()=>{});return d})().catch(e=>{bAsked=null;throw e});
+async function bGet(b){if(bOwn){let t=null;try{t=await bDb('readonly',s=>s.get(b));if(t)bMine=await bDb('readonly',s=>s.get('name'))}catch(e){}
+  if(!t){try{const d=await bFetchOwn();if(d){t=d.books[b-1];bMine=d.name}}catch(e){say('내 성경 파일을 받지 못해 개역한글로 보여 줘요. '+e.message)}}
+  if(t)return{b,t,own:true}}
+ const r=await fetch(`/assets/bible/${b}.json`);if(!r.ok)throw Error('본문을 불러오지 못했어요.');return{b,t:await r.json()}}
+async function bUse(own){bOwn=own;store('diary-bible-own',own?'1':'0');bText=null;if(bAt){const v=bHere();await bBlur();bOpen(bAt.b,bAt.c,v)}}
+function bFrom(){const own=!!bText?.own;$('bname').textContent=own?bMine:'성경전서 개역한글판(대한성서공회, 1961)';$('bswap').hidden=!own&&bOwn;$('bswap').textContent=own?'개역한글로 보기':'내 성경으로 보기';$('bput').textContent=own?'파일 바꾸기':'내 성경 파일 넣기'}
+/* 소제목 <…>은 따로 한 줄로 */
+const bParts=t=>t.split(/(<[^>]*>)/).map(x=>x.trim()).filter(Boolean).map(x=>x[0]==='<'?el('span','bsub',x.slice(1,-1)):x);
+
 /* 장 열기. 본문을 먼저 보여 주고, 필기는 받는 대로 얹음 */
 async function bOpen(b,c,v){
  if(!$('ed').hidden)$('close').click();if(bAt)await bBlur();bSave();
  const a=bAt={b,c,cur:bBlank(),base:bBlank(),ready:false},gen=++bGen;store('diary-bible',JSON.stringify({b,c}));
  $('bible').hidden=false;$('bbook').value=b;bChapters();bRibbons();$('bh').textContent=bTitle(b,c);$('bprev').disabled=b===1&&c===1;$('bnext').disabled=b===66&&c===22;bShow('불러오는 중…');scrollTo(0,0);
- try{if(bText?.b!==b){const r=await fetch(`/assets/bible/${b}.json`);if(!r.ok)throw Error('본문을 불러오지 못했어요.');const t=await r.json();if(gen!==bGen)return;bText={b,t}}}
+ try{if(bText?.b!==b){const t=await bGet(b);if(gen!==bGen)return;bText=t}}
  catch(e){if(gen===bGen){$('bverses').replaceChildren();bShow('본문을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.')}return}
- bRows();if(v>1)bRow(v)?.scrollIntoView();
+ bFrom();bRows();if(v>1)bRow(v)?.scrollIntoView();
  let keep=null;try{keep=JSON.parse(localStorage.getItem(bKey(b,c)))}catch(e){}
  try{const h=await bChain.then(()=>bRead(b,c));if(gen!==bGen)return;a.sha=h.sha;a.base=h.data;a.cur=keep?bMerge(keep.base,keep.cur,h.data):bCopy(h.data);a.ready=true;bShow('');bDraw();if(keep)bSave()}
  catch(e){if(gen!==bGen)return;bShow('필기를 불러오지 못했어요. '+e.message);$('bverses').dataset.off='1'}
@@ -87,7 +121,7 @@ function bLine(){const l=el('div',''),z=$('bverses');l.id='bline';l.tabIndex=0;l
  l.onkeydown=e=>{const d={ArrowLeft:-2,ArrowRight:2}[e.key];if(!d)return;e.preventDefault();set(bSplit===100&&d<0?86:bSplit+d);keepIt()};
  set(bSplit);return l}
 function bRows(){const v=bText.t[bAt.c-1];delete $('bverses').dataset.off;
- $('bverses').replaceChildren(bLine(),...(v[0]?[el('p','btitle',v[0])]:[]),...v.slice(1).map((t,i)=>{const note=el('div','bn',el('div','bm')),r=el('div','bv',el('p','',el('sup','',''+(i+1)),t),note);r.dataset.v=i+1;note.title=(i+1)+'절 필기';return r}));bDraw()}
+ $('bverses').replaceChildren(bLine(),...(v[0]?[el('p','btitle',v[0])]:[]),...v.slice(1).map((t,i)=>{const note=el('div','bn',el('div','bm')),x=bParts(t),n=x.findIndex(y=>typeof y==='string'),r=el('div','bv',el('p','',...x.slice(0,n),el('sup','',''+(i+1)),...x.slice(n)),note);r.dataset.v=i+1;note.title=(i+1)+'절 필기';return r}));bDraw()}
 function bDraw(){if(!bAt)return;for(const r of $('bverses').querySelectorAll('.bv')){const m=r.querySelector('.bm');if(!m.querySelector('textarea'))m.textContent=bAt.cur.n[r.dataset.v]||''}}
 
 /* 필기: 절 옆 칸을 누르면 그 자리에서 씀 */
@@ -103,6 +137,7 @@ function bEvents(){const z=$('bverses');
  $('bbook').onchange=()=>bOpen(+$('bbook').value,1);$('bchap').onchange=()=>bOpen(+$('bbook').value,+$('bchap').value);
  const step=d=>{let{b,c}=bAt;c+=d;if(c<1){b--;c=BCH[b-1]}else if(c>BCH[b-1]){b++;c=1}bOpen(b,c)};$('bprev').onclick=()=>step(-1);$('bnext').onclick=$('bmore').onclick=()=>step(1);
  let size=18;try{size=+localStorage.getItem('diary-bible-size')||18}catch(e){}const zoom=d=>{size=Math.max(14,Math.min(30,size+d));$('bible').style.setProperty('--bs',size+'px');store('diary-bible-size',size)};zoom(0);$('bless').onclick=()=>zoom(-2);$('bbig').onclick=()=>zoom(2);
+ $('bswap').onclick=()=>bUse(!bText?.own);$('bput').onclick=()=>$('bfile').click();$('bfile').onchange=()=>{const f=$('bfile').files[0];$('bfile').value='';if(f)bImport(f)};
   $('bclose').onclick=bClose}
 function bClose(){if($('bible').hidden)return;bBlur();bSave();bAt=null;bGen++;$('bible').hidden=true;render();scrollTo(0,0)}
 /* 책상에 놓인 성경의 오른쪽 면과 목차: 책 목록 */

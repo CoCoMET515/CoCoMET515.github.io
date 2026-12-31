@@ -239,7 +239,7 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents,#find,#tagd))>div{disp
 #penc{display:block;width:100%;height:min(50vh,420px);margin:10px 0;box-sizing:border-box;border:1px solid var(--rule);border-radius:6px;background:#fff;touch-action:none;cursor:crosshair}
 #penm{margin:0 0 8px;min-height:1.6em}#penk:not([hidden]){display:block!important;margin-bottom:10px}#pen>div{flex-wrap:wrap}
 </style>
-<script src="/assets/turn.js?v=1"></script><link rel="stylesheet" href="/assets/type.css?v=4"><link rel="stylesheet" href="/assets/desk.css?v=16"><link rel="stylesheet" href="/assets/bible.css?v=5"><script src="/assets/desk.js?v=19"></script></head><body>
+<script src="/assets/turn.js?v=1"></script><link rel="stylesheet" href="/assets/type.css?v=4"><link rel="stylesheet" href="/assets/desk.css?v=16"><link rel="stylesheet" href="/assets/bible.css?v=6"><script src="/assets/desk.js?v=19"></script></head><body>
 <canvas id="woodlight" aria-hidden="true"></canvas><script>SUN.paint()</script>
 <header><div><button id="toc" aria-haspopup="dialog" aria-label="목차" title="목차" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 <div class="brand"><button id="home" title="처음 화면으로">DIARY</button></div>
@@ -256,7 +256,7 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents,#find,#tagd))>div{disp
 <div class="bar"><div class="tabs"><button id="tabP">보면서<span> 쓰기</span></button><button id="tabE">원문<span> 보기</span></button></div><span id="auto" role="status"></span><button id="close">닫기</button><button id="save">저장</button></div></div>
 <div id="panes"><textarea id="body" aria-label="본문"></textarea><div id="view" hidden></div></div><div id="foot"><span></span><button id="del">일기 삭제</button></div></div><nav id="memo" aria-label="글 차례" hidden></nav></section>
 <section id="bible" hidden><div id="bsheet"><div id="bbar"><div class="bar"><button id="bprev" aria-label="이전 장">‹</button><select id="bbook" aria-label="성경 책"></select><select id="bchap" aria-label="장"></select><button id="bnext" aria-label="다음 장">›</button><button id="bclose">닫기</button></div><div id="bribs" role="group" aria-label="책갈피"></div></div>
-<div id="btop"><h1 id="bh"></h1><span id="bstat" role="status"></span><button id="bless" aria-label="본문 글자 작게">가−</button><button id="bbig" aria-label="본문 글자 크게">가+</button></div><div id="bverses"></div><button id="bmore">다음 장 읽기</button><p id="bfrom">성경전서 개역한글판(대한성서공회, 1961)</p></div></section>
+<div id="btop"><h1 id="bh"></h1><span id="bstat" role="status"></span><button id="bless" aria-label="본문 글자 작게">가−</button><button id="bbig" aria-label="본문 글자 크게">가+</button></div><div id="bverses"></div><button id="bmore">다음 장 읽기</button><div id="bfrom"><p id="bname">성경전서 개역한글판(대한성서공회, 1961)</p><button id="bswap" hidden></button> <button id="bput">내 성경 파일 넣기</button><input type="file" id="bfile" accept=".txt,text/plain" aria-label="성경 텍스트 파일" hidden></div></div></section>
 <div id="room"><section id="board"><div class="in"><div><h1 id="big">DIARY</h1><p id="recent"></p><button type="button" id="depth" role="switch" aria-checked="false" aria-label="3D로 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5 19 4.5l1 15-15.5.5z"/><path class="on" d="m8 12 4 4.5L21 4"/></svg>3D로 보기</button></div>
 <div id="chalk"><canvas id="cv" tabindex="0" role="img"></canvas><p id="cap"></p></div>
 <svg class="doodle plane" viewBox="0 0 150 90" aria-hidden="true"><path d="M6 80C34 84 62 74 60 54 58 38 38 42 42 57 47 74 82 62 98 44" stroke-dasharray="5 7"/><path d="m103 38 40-30-14 47-11-13zM118 42l25-34M118 42l-2 13 7-7"/></svg>
@@ -282,7 +282,7 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents,#find,#tagd))>div{disp
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="/assets/chalk.js?v=1"></script>
 <script src="/assets/artifact.js?v=3"></script>
-<script src="/assets/bible.js?v=5"></script>
+<script src="/assets/bible.js?v=6"></script>
 <script>
 const pageOf=d=>{const c=d.body.cloneNode(true);c.querySelectorAll('canvas').forEach(x=>x.remove()); /* 캔버스는 그릴 때 크기가 적혀 코드가 같아도 달라 보이므로 뺌 */
  return [...d.querySelectorAll('style')].map(x=>x.textContent).join('')+c.innerHTML.trim()},MINE=pageOf(document); /* 화면이 바뀌기 전의 이 페이지. 새 버전 확인에 씀 */
@@ -797,7 +797,7 @@ function start(){let old=null;try{old=JSON.parse(localStorage.getItem('diary-nav
   document.querySelectorAll('dialog[open]').forEach(x=>x.close());const t=cur&&nav.math[cur.i]?.title,i=d.math.findIndex(c=>c.title===t);if(cur&&i>=0)cur.i=i;nav=d;render();return true})();
  job.then(()=>{synced=null;store('diary-gh',token);after()},e=>{synced=null;keep();dirty=false;$('ed').hidden=true;bClose();opened(false);say(e.message==='Failed to fetch'?'인터넷에 연결되지 않았어요. 연결한 뒤 앱을 다시 열어 주세요.':e.message,true)})}
 $('in').onclick=()=>{token=$('token').value.trim();start()};
-$('out').onclick=async()=>{if(!await ask('로그아웃','정말 로그아웃하시겠습니까?\n다시 들어오려면 GitHub 토큰을 넣어야 해요.','로그아웃'))return;keep();try{localStorage.setItem('diary-gh','-');localStorage.removeItem('diary-nav')}catch(e){}dirty=false;location.reload()};
+$('out').onclick=async()=>{if(!await ask('로그아웃','정말 로그아웃하시겠습니까?\n다시 들어오려면 GitHub 토큰을 넣어야 해요.','로그아웃'))return;keep();try{localStorage.setItem('diary-gh','-');localStorage.removeItem('diary-nav')}catch(e){}await bForget();dirty=false;location.reload()};
 setMode(false);
 bEvents();
 if(token)start();
