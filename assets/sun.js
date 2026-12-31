@@ -12,6 +12,9 @@ const sunAt=m=>{const g=2*Math.PI/365*(day()-1+(m/60-21)/24),eq=229.18*(.000075+
  de=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g),ha=((m+eq+4*126.98-540)/4-180)*rad,la=37.57*rad;
  return[Math.asin(Math.sin(la)*Math.sin(de)+Math.cos(la)*Math.cos(de)*Math.cos(ha))/rad,Math.atan2(-Math.cos(de)*Math.sin(ha),Math.cos(la)*Math.sin(de)-Math.sin(la)*Math.cos(de)*Math.cos(ha))]};
 const cross=(a,b)=>{const up=sunAt(b)[0]>sunAt(a)[0];for(let i=0;i<20;i++){const m=(a+b)/2;if((sunAt(m)[0]>-.833)===up)b=m;else a=m}return a};
+/* 칠판이 남쪽에서 서쪽으로 돌아간 각도(라디안). 춘분부터 추분까지(해가 정동보다 북쪽에서 뜰 때)는 남쪽만 보면 낮에 해가 칠판 뒤로 가 버림. 그래서 칠판을 옆으로 늘린 선이 오전에는 해가 뜬 자리, 해가 정남을 지난 뒤에는 해가 질 자리를 가리키게 함
+   (뜨고 짐은 해의 위쪽 끝이 지평선에 닿을 때). 나머지 반년은 남쪽을 봄 */
+const turn=az=>{const r=sunAt(cross(180,720))[1];if(r>=Math.PI/2)return 0;return Math.sin(az)>=0?r-Math.PI/2:sunAt(cross(780,1300))[1]+Math.PI/2};
 /* rise, set: 해 뜨고 지는 시각. dawn, dusk: 전에 있던 일출·일몰 단추의 시각(예전에 고른 사람의 기억을 시각으로 바꿀 때만 씀) */
 const snap=v=>Math.round(v/5)*5,times=()=>{const r=cross(180,720),s=cross(780,1300);return{rise:r,set:s,auto:now(),dawn:snap(r+40),day:snap((r+s)/2),dusk:snap(s-40),night:1260}};
 const NAME={auto:'자동',day:'낮',night:'밤'},SKIES={auto:'자동',clear:'맑음',cloud:'흐림',rain:'비',snow:'눈'},
@@ -78,7 +81,7 @@ const SUN=window.SUN={mode:'auto',sky:'clear',pick:'auto',
  /* 전구 밝기(W). watt: 홈 책상의 둥근 전구, post: 글 화면의 나무를 비추는 전구(종이와 글, 시뮬레이터는 그대로). 둘은 따로 담아 둠 */
  watt:5,setWatt(v){SUN.watt=watts(v)??5;try{localStorage.setItem('blog-watt',SUN.watt)}catch(e){}mark();dispatchEvent(new Event('sunchange'))},
  post:15,setPost(v){SUN.post=watts(v)??15;try{localStorage.setItem('blog-post-watt',SUN.post)}catch(e){}wood();mark()},
- /* 칠판은 남쪽을 봄. 그래서 오른쪽이 동쪽이고, 해는 아침에 오른쪽, 한낮에 등 뒤, 저녁에 왼쪽에 있음.
+ /* 칠판은 남쪽을 봄(봄과 여름에는 turn만큼 돌아감). 해는 아침에 오른쪽, 한낮에 등 뒤, 저녁에 왼쪽에 있음.
     side: 해가 있는 쪽(1 오른쪽, -1 왼쪽), 해 쪽으로 옆으로 1cm 갈 때 tan만큼 위로, dz만큼 칠판에서 멀어짐(해가 칠판 뒤에 있으면 -)
     face: 방향이 (0, ny, nz)인 면이 해를 마주 보는 정도(코사인. 등지면 0) */
  face(ny,nz){return Math.max(0,(ny*SUN.tan+nz*SUN.dz)/Math.hypot(1,SUN.tan,SUN.dz))},
@@ -152,7 +155,7 @@ function here(){if(finding)return;const on=place&&SUN.pick==='auto';SUN.setSky('
 let last='';
 function update(){
  ask();SUN.sky=!home()?'clear':SUN.pick==='auto'?real()||(live&&Math.abs(Date.now()-live.at)<108e5?live.k:'clear'):SUN.pick; /* 자리가 바뀌어 새로 받는 동안에는 앞의 날씨를 그대로 둠 */
- const t=times()[SUN.mode]??+SUN.mode,[al,az]=sunAt(t),key=SUN.mode+SUN.sky+al.toFixed(2)+'/'+az.toFixed(3);if(key===last)return mark();last=key;
+ const t=times()[SUN.mode]??+SUN.mode,[al,az0]=sunAt(t),az=az0-turn(az0),key=SUN.mode+SUN.sky+al.toFixed(2)+'/'+az.toFixed(3);if(key===last)return mark();last=key;
  const ex=Math.sin(az),wide=Math.max(.02,Math.abs(ex));
  SUN.al=al;SUN.side=ex<0?-1:1;SUN.tan=Math.tan(Math.max(al,.2)*rad)/wide;SUN.dz=-Math.cos(az)/wide;
  /* 전구는 해가 진 뒤부터 뜨기 전까지 켬(-0.833도: 해의 위쪽 끝이 지평선에 닿을 때) */
