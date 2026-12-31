@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>적분인자와 3D 곡면 패밀리 시뮬레이터</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Inter & Noto Sans KR) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Three.js & OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        body {
+            font-family: 'Noto Sans KR', 'Inter', sans-serif;
+            background-color: #0b0f19;
+            color: #e2e8f0;
+            overflow: hidden;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #1e293b;
+            border-radius: 999px;
+            border: 1px solid #334155;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #38bdf8;
+            cursor: pointer;
+            -webkit-appearance: none;
+            margin-top: -6px;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+            transition: transform 0.1s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col lg:flex-row bg-[#0b0f19] text-slate-200 select-none">
+
+    <!-- Main 3D Viewport -->
+    <div class="relative flex-1 h-[55vh] lg:h-full w-full overflow-hidden">
+        <div id="canvas-container" class="w-full h-full"></div>
+
+        <!-- Top Left Title Overlay -->
+        <div class="absolute top-4 left-4 pointer-events-none max-w-md">
+            <div class="bg-slate-900/85 backdrop-blur-md border border-slate-700/70 rounded-2xl p-3.5 shadow-xl">
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse"></span>
+                    <h1 class="text-sm sm:text-base font-bold text-white tracking-tight">적분인자와 3D 곡면 패밀리</h1>
+                </div>
+                <p id="overlay-subtitle" class="text-xs text-slate-300 leading-relaxed">
+                    공통 등고선(<span class="font-mono text-sky-300">du = 0</span>)은 그대로 유지된 채, 적분인자 <span class="font-mono text-amber-300">μ(x, y)</span>에 따라 3D 지형이 달라집니다.
+                </p>
+            </div>
+        </div>
+
+        <!-- Side-by-Side Labels (visible in compare mode) -->
+        <div id="compare-labels" class="pointer-events-none absolute top-4 right-4 flex flex-col sm:flex-row gap-2">
+            <div class="bg-sky-950/85 border border-sky-500/50 rounded-xl px-3 py-1.5 text-xs backdrop-blur-md shadow-lg">
+                <div class="font-bold text-sky-300" id="lbl-comp-left-title">왼쪽: μ₁ = 1</div>
+                <div class="font-mono text-[11px] text-sky-100" id="lbl-comp-left-eq">z = 0.5(x² + y²)</div>
+            </div>
+            <div class="bg-rose-950/85 border border-rose-500/50 rounded-xl px-3 py-1.5 text-xs backdrop-blur-md shadow-lg">
+                <div class="font-bold text-rose-300" id="lbl-comp-right-title">오른쪽: μ₂ = 1/r²</div>
+                <div class="font-mono text-[11px] text-rose-100" id="lbl-comp-right-eq">z = ln(r)</div>
+            </div>
+        </div>
+
+        <!-- Camera Hint (Bottom Right) -->
+        <div class="hidden sm:flex absolute bottom-4 right-4 pointer-events-none bg-slate-900/75 backdrop-blur-sm border border-slate-700/50 rounded-xl px-3 py-1.5 text-[11px] text-slate-400 gap-3">
+            <span>🖱 드래그: 회전</span>
+            <span>🔍 휠: 확대/축소</span>
+            <span>⇧ 우클릭: 이동</span>
+        </div>
+
+        <!-- Reset View Button (Bottom Left) -->
+        <button id="btn-reset-view" class="absolute bottom-4 left-4 bg-slate-900/85 hover:bg-slate-800 border border-slate-700/80 text-slate-200 px-3 py-1.5 rounded-xl text-xs font-medium backdrop-blur-md shadow-lg transition-colors flex items-center gap-1.5">
+            <span>↺</span>
+            <span>시점 초기화</span>
+        </button>
+    </div>
+
+    <!-- Right Control Panel -->
+    <aside class="w-full lg:w-[400px] xl:w-[420px] h-[45vh] lg:h-full bg-slate-900/95 border-t lg:border-t-0 lg:border-l border-slate-800 flex flex-col overflow-y-auto p-4 gap-3.5 z-10 shadow-2xl">
+
+        <!-- 1. Differential Equation Family Selector -->
+        <div class="bg-slate-950/75 border border-slate-800 rounded-2xl p-3 flex flex-col gap-2">
+            <label class="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                미분방정식 패밀리 선택
+            </label>
+            <div class="grid grid-cols-2 gap-1.5">
+                <button id="btn-fam-circle" class="py-2 px-2.5 rounded-xl text-xs font-semibold border transition-all border-amber-500/60 bg-amber-500/15 text-amber-200 shadow-sm">
+                    원형 등고선<br>
+                    <span class="font-mono text-[10px] opacity-85">x dx + y dy = 0</span>
+                </button>
+                <button id="btn-fam-hyper" class="py-2 px-2.5 rounded-xl text-xs font-semibold border transition-all border-slate-700 bg-slate-900 text-slate-400 hover:text-white">
+                    쌍곡선 등고선<br>
+                    <span class="font-mono text-[10px] opacity-85">y dx + x dy = 0</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 2. View Mode Toggle (Single vs Side-by-Side) -->
+        <div class="bg-slate-950/75 border border-slate-800 rounded-2xl p-3 flex flex-col gap-2">
+            <label class="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                보기 모드
+            </label>
+            <div class="grid grid-cols-2 gap-1.5">
+                <button id="btn-view-single" class="py-2 px-2.5 rounded-xl text-xs font-semibold border transition-all border-slate-700 bg-slate-900 text-slate-400 hover:text-white">
+                    단일 곡면 보기
+                </button>
+                <button id="btn-view-compare" class="py-2 px-2.5 rounded-xl text-xs font-semibold border transition-all border-emerald-500/60 bg-emerald-500/15 text-emerald-200 shadow-sm">
+                    나란히 비교
+                </button>
+            </div>
+        </div>
+
+        <!-- 3. Integrating Factor Selectors -->
+        <div class="bg-slate-950/75 border border-slate-800 rounded-2xl p-3.5 flex flex-col gap-3">
+            <div>
+                <div class="flex items-center justify-between mb-1.5">
+                    <span id="lbl-sel1" class="text-xs font-semibold text-sky-300">왼쪽 적분인자 μ₁</span>
+                </div>
+                <div id="pills-factor-1" class="grid grid-cols-2 gap-1.5"></div>
+            </div>
+
+            <div id="factor-2-wrap">
+                <div class="flex items-center justify-between mb-1.5 pt-1 border-t border-slate-800/80">
+                    <span class="text-xs font-semibold text-rose-300">오른쪽 적분인자 μ₂</span>
+                </div>
+                <div id="pills-factor-2" class="grid grid-cols-2 gap-1.5"></div>
+            </div>
+        </div>
+
+        <!-- 4. Real-time Formula Display -->
+        <div class="grid grid-cols-1 gap-2">
+            <div class="bg-sky-950/35 border border-sky-500/35 rounded-xl p-2.5">
+                <div class="flex items-center justify-between mb-0.5">
+                    <span id="card1-name" class="text-[11px] font-bold text-sky-300">μ₁ = 1 (포물면 / 그릇 모양)</span>
+                </div>
+                <div id="card1-formula" class="font-mono text-xs text-slate-100">z = 0.5(x² + y²)</div>
+            </div>
+            <div id="card2-wrap" class="bg-rose-950/35 border border-rose-500/35 rounded-xl p-2.5">
+                <div class="flex items-center justify-between mb-0.5">
+                    <span id="card2-name" class="text-[11px] font-bold text-rose-300">μ₂ = 1/r² (로그 깔때기)</span>
+                </div>
+                <div id="card2-formula" class="font-mono text-xs text-slate-100">z = ln(r)</div>
+            </div>
+        </div>
+
+        <!-- 5. Display Controls -->
+        <div class="bg-slate-950/65 border border-slate-800 rounded-2xl p-3.5 flex flex-col gap-3">
+            <!-- Contour Checkbox -->
+            <label class="flex items-center justify-between cursor-pointer bg-slate-900/90 border border-slate-700/70 rounded-xl px-3 py-2.5 hover:border-slate-600 transition-colors">
+                <div>
+                    <div class="text-xs font-semibold text-slate-200">등고선 표시 (<span class="font-mono text-sky-300">du = 0</span>)</div>
+                    <div class="text-[10px] text-slate-400">곡면 위 &amp; 바닥 평면에 동시 투영</div>
+                </div>
+                <input type="checkbox" id="chk-contours" checked class="w-4 h-4 accent-sky-400 rounded cursor-pointer">
+            </label>
+
+            <!-- Height Clamping Slider -->
+            <div>
+                <div class="flex justify-between text-xs mb-1">
+                    <span class="text-slate-300">최대 높이 클램핑 (<span class="font-mono text-rose-300">|z| max</span>)</span>
+                    <span id="lbl-clamp" class="font-mono text-slate-400">±3.5</span>
+                </div>
+                <input type="range" id="slider-clamp" min="1.5" max="6.0" step="0.5" value="3.5">
+                <p class="text-[10px] text-slate-500 mt-1">
+                    특이점(<span class="font-mono">ln r, ln|xy|, 1/xy</span>)에서 ±∞로 발산하는 구간을 위 값으로 잘라 부드럽게 표시합니다.
+                </p>
+            </div>
+        </div>
+
+        <!-- Concept Summary -->
+        <div class="bg-slate-900/65 border border-slate-800/80 rounded-xl p-3 text-[11px] text-slate-400 leading-relaxed">
+            <p class="text-slate-200 font-semibold mb-1">💡 왜 등고선이 똑같을까?</p>
+            <p>
+                0이 아닌 적분인자 <span class="font-mono text-amber-300">μ(x, y)</span>를 곱해도 변화량이 0이 되는 조건(<span class="font-mono">μ·du = 0 ⇔ du = 0</span>)은 바뀌지 않습니다. 따라서 바닥 평면의 등고선 무늬는 완벽히 같고, 3차원 높이 눈금만 새로 매겨집니다.
+            </p>
+        </div>
+    </aside>
+
+    <script>
+        // ==========================================
+        // 1. Mathematical Families & Factor Config
+        // ==========================================
+        const FAMILIES = {
+            circle: {
+                id: 'circle',
+                label: '원형 등고선',
+                deq: 'x dx + y dy = 0',
+                contourDesc: '동심원 (x² + y² = C)',
+                factors: [
+                    {
+                        id: 'c_1',
+                        short: 'μ = 1',
+                        name: '포물면 (그릇 모양)',
+                        eq: 'z = 0.5(x² + y²)',
+                        eval: (x, y) => 0.5 * (x * x + y * y)
+                    },
+                    {
+                        id: 'c_inv_r',
+                        short: 'μ = 1/r',
+                        name: '원뿔 (고깔모자)',
+                        eq: 'z = r = √(x² + y²)',
+                        eval: (x, y) => Math.sqrt(x * x + y * y)
+                    },
+                    {
+                        id: 'c_inv_r2',
+                        short: 'μ = 1/r²',
+                        name: '로그 깔때기',
+                        eq: 'z = ln(r)',
+                        eval: (x, y) => {
+                            const r = Math.max(0.06, Math.sqrt(x * x + y * y));
+                            return Math.log(r);
+                        }
+                    },
+                    {
+                        id: 'c_gauss',
+                        short: 'μ = e⁻ʳ²',
+                        name: '가우시안 종 곡면',
+                        eq: 'z = -0.5 e^(-(x²+y²))',
+                        eval: (x, y) => -0.5 * Math.exp(-(x * x + y * y)) * 4.0 // Scaled slightly for visual clarity
+                    }
+                ]
+            },
+            hyper: {
+                id: 'hyper',
+                label: '쌍곡선 등고선',
+                deq: 'y dx + x dy = 0',
+                contourDesc: '직각쌍곡선 (xy = C)',
+                factors: [
+                    {
+                        id: 'h_1',
+                        short: 'μ = 1',
+                        name: '말안장 (쌍곡포물면)',
+                        eq: 'z = x · y',
+                        eval: (x, y) => x * y
+                    },
+                    {
+                        id: 'h_inv_xy',
+                        short: 'μ = 1/(xy)',
+                        name: '십자 협곡',
+                        eq: 'z = ln|xy|',
+                        eval: (x, y) => {
+                            const v = Math.max(0.03, Math.abs(x * y));
+                            return Math.log(v);
+                        }
+                    },
+                    {
+                        id: 'h_inv_xy2',
+                        short: 'μ = -1/(xy)²',
+                        name: '찢어지는 기둥',
+                        eq: 'z = 1 / (xy)',
+                        eval: (x, y) => {
+                            const v = x * y;
+                            if (Math.abs(v) < 0.08) return v >= 0 ? 10 : -10;
+                            return 1.0 / v;
+                        }
+                    }
+                ]
+            }
+        };
+
+        // ==========================================
+        // 2. Application State
+        // ==========================================
+        const state = {
+            family: 'circle',      // 'circle' | 'hyper'
+            viewMode: 'compare',   // 'single' | 'compare'
+            factor1: 'c_1',
+            factor2: 'c_inv_r2',
+            showContours: true,
+            clampZ: 3.5
+        };
+
+        const COMPARE_OFFSET_X = 3.85;
+        const DOMAIN = 2.4;
+        const FLOOR_Y = -2.2;
+        const Z_SCALE = 0.65;
+
+        // ==========================================
+        // 3. Three.js Scene Setup
+        // ==========================================
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0b0f19);
+
+        const camera = new THREE.PerspectiveCamera(
+            44,
+            container.clientWidth / container.clientHeight,
+            0.1,
+            150
+        );
+        camera.position.set(0, 7.6, 13.8);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.06;
+        controls.minDistance = 3;
+        controls.maxDistance = 36;
+
+        // Lighting
+        scene.add(new THREE.AmbientLight(0xffffff, 0.58));
+        const dl1 = new THREE.DirectionalLight(0x38bdf8, 0.85);
+        dl1.position.set(10, 14, 10);
+        scene.add(dl1);
+        const dl2 = new THREE.DirectionalLight(0xf43f5e, 0.55);
+        dl2.position.set(-10, -4, -10);
+        scene.add(dl2);
+
+        const root1 = new THREE.Group();
+        const root2 = new THREE.Group();
+        scene.add(root1);
+        scene.add(root2);
+
+        function mathToThree(mx, my, mz) {
+            return new THREE.Vector3(mx, mz * Z_SCALE, -my);
+        }
+
+        function clearGroup(group) {
+            while (group.children.length > 0) {
+                const obj = group.children[0];
+                if (obj.geometry) obj.geometry.dispose();
+                if (obj.material) {
+                    if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
+                    else obj.material.dispose();
+                }
+                group.remove(obj);
+            }
+        }
+
+        function heightColor(val, minVal, maxVal, hueA, hueB) {
+            const t = Math.max(0, Math.min(1, (val - minVal) / (maxVal - minVal || 1)));
+            const c = new THREE.Color();
+            c.setHSL(hueA + t * (hueB - hueA), 0.84, 0.56);
+            return c;
+        }
+
+        // ==========================================
+        // 4. Surface & Projected Contour Builder
+        // ==========================================
+        function getFactorObj(familyId, factorId) {
+            const fam = FAMILIES[familyId];
+            return fam.factors.find(f => f.id === factorId) || fam.factors[0];
+        }
+
+        function buildSurfaceGroup(targetGroup, familyId, factorId, hueStart, hueEnd) {
+            clearGroup(targetGroup);
+
+            const factor = getFactorObj(familyId, factorId);
+            const clamp = state.clampZ;
+
+            // Floor Reference Plane (z = FLOOR_Y)
+            const floorGrid = new THREE.GridHelper(DOMAIN * 2.1, 10, 0x334155, 0x1e293b);
+            floorGrid.position.y = FLOOR_Y;
+            targetGroup.add(floorGrid);
+
+            // Axes
+            const makeAxis = (p1, p2, col) => {
+                const g = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+                targetGroup.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color: col })));
+            };
+            makeAxis(new THREE.Vector3(-DOMAIN - 0.3, FLOOR_Y, 0), new THREE.Vector3(DOMAIN + 0.3, FLOOR_Y, 0), 0xef4444);
+            makeAxis(new THREE.Vector3(0, FLOOR_Y, -DOMAIN - 0.3), new THREE.Vector3(0, FLOOR_Y, DOMAIN + 0.3), 0x22c55e);
+            makeAxis(new THREE.Vector3(0, FLOOR_Y, 0), new THREE.Vector3(0, clamp * Z_SCALE + 0.4, 0), 0x38bdf8);
+
+            // Surface Mesh (Square grid)
+            const segs = 72;
+            const positions = [];
+            const colors = [];
+            const indices = [];
+            const zCache = [];
+
+            for (let i = 0; i <= segs; i++) {
+                const mx = -DOMAIN + (i / segs) * (DOMAIN * 2);
+                const rowZ = [];
+                for (let j = 0; j <= segs; j++) {
+                    const my = -DOMAIN + (j / segs) * (DOMAIN * 2);
+                    let rawZ = factor.eval(mx, my);
+                    const zVal = Math.max(-clamp, Math.min(clamp, rawZ));
+                    rowZ.push(zVal);
+
+                    const p = mathToThree(mx, my, zVal);
+                    positions.push(p.x, p.y, p.z);
+
+                    const c = heightColor(zVal, -clamp * 0.85, clamp * 0.85, hueStart, hueEnd);
+                    colors.push(c.r, c.g, c.b);
+                }
+                zCache.push(rowZ);
+            }
+
+            const rowLen = segs + 1;
+            for (let i = 0; i < segs; i++) {
+                for (let j = 0; j < segs; j++) {
+                    // Prevent ugly stretched triangles across the 1/(xy) asymptote jump
+                    const zA = zCache[i][j];
+                    const zB = zCache[i + 1][j];
+                    const zC = zCache[i][j + 1];
+                    const zD = zCache[i + 1][j + 1];
+                    const maxDiff = Math.max(
+                        Math.abs(zA - zB), Math.abs(zA - zC),
+                        Math.abs(zA - zD), Math.abs(zB - zC)
+                    );
+                    if (factorId === 'h_inv_xy2' && maxDiff > clamp * 1.1) continue;
+
+                    const a = i * rowLen + j;
+                    const b = a + 1;
+                    const c = (i + 1) * rowLen + j;
+                    const d = c + 1;
+                    indices.push(a, c, d, a, d, b);
+                }
+            }
+
+            const geom = new THREE.BufferGeometry();
+            geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+            geom.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+            geom.setIndex(indices);
+            geom.computeVertexNormals();
+
+            const mat = new THREE.MeshStandardMaterial({
+                vertexColors: true,
+                side: THREE.DoubleSide,
+                transparent: true,
+                opacity: 0.86,
+                roughness: 0.32,
+                metalness: 0.12
+            });
+            targetGroup.add(new THREE.Mesh(geom, mat));
+
+            // Identical 2D Contour Lines (projected BOTH on floor AND on 3D surface)
+            if (state.showContours) {
+                const surfLineMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 });
+                const floorLineMat = new THREE.LineBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.78 });
+
+                if (familyId === 'circle') {
+                    const radii = [0.45, 0.9, 1.35, 1.8, 2.25];
+                    const steps = 96;
+                    radii.forEach(r => {
+                        const surfPts = [];
+                        const floorPts = [];
+                        for (let k = 0; k <= steps; k++) {
+                            const th = (k / steps) * Math.PI * 2;
+                            const mx = r * Math.cos(th);
+                            const my = r * Math.sin(th);
+                            const zVal = Math.max(-clamp, Math.min(clamp, factor.eval(mx, my)));
+                            surfPts.push(mathToThree(mx, my, zVal + 0.03));
+                            floorPts.push(new THREE.Vector3(mx, FLOOR_Y + 0.02, -my));
+                        }
+                        targetGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(surfPts), surfLineMat));
+                        targetGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(floorPts), floorLineMat));
+                    });
+                } else {
+                    // Hyperbola branches: xy = C
+                    const cVals = [-2.0, -1.0, -0.45, 0.45, 1.0, 2.0];
+                    const steps = 70;
+                    cVals.forEach(C => {
+                        [-1, 1].forEach(sign => {
+                            const surfPts = [];
+                            const floorPts = [];
+                            const xStart = Math.max(0.08, Math.abs(C) / DOMAIN);
+                            const xEnd = DOMAIN;
+                            if (xStart >= xEnd) return;
+
+                            for (let k = 0; k <= steps; k++) {
+                                const mx = sign * (xStart + (k / steps) * (xEnd - xStart));
+                                const my = C / mx;
+                                if (Math.abs(my) > DOMAIN) continue;
+                                const zVal = Math.max(-clamp, Math.min(clamp, factor.eval(mx, my)));
+                                surfPts.push(mathToThree(mx, my, zVal + 0.03));
+                                floorPts.push(new THREE.Vector3(mx, FLOOR_Y + 0.02, -my));
+                            }
+                            if (surfPts.length > 1) {
+                                targetGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(surfPts), surfLineMat));
+                                targetGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(floorPts), floorLineMat));
+                            }
+                        });
+                    });
+                }
+            }
+        }
+
+        // ==========================================
+        // 5. Render Scene & Sync UI
+        // ==========================================
+        function renderPills() {
+            const fam = FAMILIES[state.family];
+            const wrap1 = document.getElementById('pills-factor-1');
+            const wrap2 = document.getElementById('pills-factor-2');
+            wrap1.innerHTML = '';
+            wrap2.innerHTML = '';
+
+            fam.factors.forEach(f => {
+                // Pill for factor 1
+                const b1 = document.createElement('button');
+                const active1 = state.factor1 === f.id;
+                b1.className = active1
+                    ? 'py-1.5 px-2 rounded-lg text-[11px] font-semibold border border-sky-500/70 bg-sky-500/20 text-sky-200 text-left'
+                    : 'py-1.5 px-2 rounded-lg text-[11px] font-medium border border-slate-700 bg-slate-900 text-slate-400 hover:text-white text-left';
+                b1.innerHTML = `<div class="font-mono">${f.short}</div><div class="text-[10px] opacity-80 truncate">${f.name}</div>`;
+                b1.addEventListener('click', () => {
+                    state.factor1 = f.id;
+                    updateAll();
+                });
+                wrap1.appendChild(b1);
+
+                // Pill for factor 2
+                const b2 = document.createElement('button');
+                const active2 = state.factor2 === f.id;
+                b2.className = active2
+                    ? 'py-1.5 px-2 rounded-lg text-[11px] font-semibold border border-rose-500/70 bg-rose-500/20 text-rose-200 text-left'
+                    : 'py-1.5 px-2 rounded-lg text-[11px] font-medium border border-slate-700 bg-slate-900 text-slate-400 hover:text-white text-left';
+                b2.innerHTML = `<div class="font-mono">${f.short}</div><div class="text-[10px] opacity-80 truncate">${f.name}</div>`;
+                b2.addEventListener('click', () => {
+                    state.factor2 = f.id;
+                    updateAll();
+                });
+                wrap2.appendChild(b2);
+            });
+        }
+
+        function updateAll() {
+            const fam = FAMILIES[state.family];
+            const f1 = getFactorObj(state.family, state.factor1);
+            const f2 = getFactorObj(state.family, state.factor2);
+
+            // Rebuild 3D meshes
+            buildSurfaceGroup(root1, state.family, state.factor1, 0.62, 0.08);
+            buildSurfaceGroup(root2, state.family, state.factor2, 0.54, 0.94);
+
+            // Layout single vs compare
+            const compareLabels = document.getElementById('compare-labels');
+            const factor2Wrap = document.getElementById('factor-2-wrap');
+            const card2Wrap = document.getElementById('card2-wrap');
+            const lblSel1 = document.getElementById('lbl-sel1');
+
+            if (state.viewMode === 'single') {
+                root1.visible = true;
+                root2.visible = false;
+                root1.position.set(0, 0, 0);
+                compareLabels.classList.add('hidden');
+                factor2Wrap.classList.add('hidden');
+                card2Wrap.classList.add('hidden');
+                lblSel1.textContent = '적분인자 μ 선택';
+            } else {
+                root1.visible = true;
+                root2.visible = true;
+                root1.position.set(-COMPARE_OFFSET_X, 0, 0);
+                root2.position.set(COMPARE_OFFSET_X, 0, 0);
+                compareLabels.classList.remove('hidden');
+                factor2Wrap.classList.remove('hidden');
+                card2Wrap.classList.remove('hidden');
+                lblSel1.textContent = '왼쪽 적분인자 μ₁';
+            }
+
+            // Update Formula Cards & Overlay
+            document.getElementById('overlay-subtitle').innerHTML =
+                `미분식 <span class="font-mono text-amber-300">${fam.deq}</span> · 공통 등고선: <span class="text-sky-300 font-medium">${fam.contourDesc}</span>`;
+
+            document.getElementById('card1-name').textContent = `${f1.short} (${f1.name})`;
+            document.getElementById('card1-formula').textContent = f1.eq;
+            document.getElementById('card2-name').textContent = `${f2.short} (${f2.name})`;
+            document.getElementById('card2-formula').textContent = f2.eq;
+
+            document.getElementById('lbl-comp-left-title').textContent = `왼쪽: ${f1.short}`;
+            document.getElementById('lbl-comp-left-eq').textContent = f1.eq;
+            document.getElementById('lbl-comp-right-title').textContent = `오른쪽: ${f2.short}`;
+            document.getElementById('lbl-comp-right-eq').textContent = f2.eq;
+
+            document.getElementById('lbl-clamp').textContent = `±${state.clampZ.toFixed(1)}`;
+            renderPills();
+        }
+
+        function resetCamera() {
+            if (state.viewMode === 'single') {
+                camera.position.set(5.8, 5.2, 6.8);
+            } else {
+                camera.position.set(0, 7.6, 13.8);
+            }
+            controls.target.set(0, -0.4, 0);
+            controls.update();
+        }
+
+        // ==========================================
+        // 6. Event Listeners
+        // ==========================================
+        const btnFamCircle = document.getElementById('btn-fam-circle');
+        const btnFamHyper = document.getElementById('btn-fam-hyper');
+
+        btnFamCircle.addEventListener('click', () => {
+            state.family = 'circle';
+            state.factor1 = 'c_1';
+            state.factor2 = 'c_inv_r2';
+            btnFamCircle.className = 'py-2 px-2.5 rounded-xl text-xs font-semibold border transition-all border-amber-500/60 bg-amber-500/15 text-amber-200 shadow-sm';
+            btnFamHyper.className = 'py-2 px-2.5 rounded-xl text-xs font-semibold border transition-all border-slate-700 bg-slate-900 text-slate-400 hover:text-white';
+            updateAll();
+        });
+
+        btnFamHyper.addEventListener('click', () => {
+            state.family = 'hyper';
+            state.factor1 = 'h_1';
+            state.factor2 = 'h_inv_xy2';
+            btnFamHyper.className = 'py-2 px-2.5 rounded-xl text-xs font-semibold border transition-all border-amber-500/60 bg-amber-500/15 text-amber-200 shadow-sm';
+            btnFamCircle.className = 'py-2 px-2.5 rounded-xl text-xs font-semibold border transition-all border-slate-700 bg-slate-900 text-slate-400 hover:text-white';
+            updateAll();
+        });
+
+        const btnViewSingle = document.getElementById('btn-view-single');
+        const btnViewCompare = document.getElementById('btn-view-compare');
+
+        btnViewSingle.addEventListener('click', () => {
+            state.viewMode = 'single';
+            btnViewSingle.className = 'py-2 px-2.5 rounded-xl text-xs font-semibold border transition-all border-emerald-500/60 bg-emerald-500/15 text-emerald-200 shadow-sm';
+            btnViewCompare.className = 'py-2 px-2.5 rounded-xl text-xs font-semibold border transition-all border-slate-700 bg-slate-900 text-slate-400 hover:text-white';
+            updateAll();
+            resetCamera();
+        });
+
+        btnViewCompare.addEventListener('click', () => {
+            state.viewMode = 'compare';
+            btnViewCompare.className = 'py-2 px-2.5 rounded-xl text-xs font-semibold border transition-all border-emerald-500/60 bg-emerald-500/15 text-emerald-200 shadow-sm';
+            btnViewSingle.className = 'py-2 px-2.5 rounded-xl text-xs font-semibold border transition-all border-slate-700 bg-slate-900 text-slate-400 hover:text-white';
+            updateAll();
+            resetCamera();
+        });
+
+        document.getElementById('chk-contours').addEventListener('change', (e) => {
+            state.showContours = e.target.checked;
+            updateAll();
+        });
+
+        document.getElementById('slider-clamp').addEventListener('input', (e) => {
+            state.clampZ = parseFloat(e.target.value);
+            updateAll();
+        });
+
+        document.getElementById('btn-reset-view').addEventListener('click', resetCamera);
+
+        window.addEventListener('resize', () => {
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        });
+
+        // ==========================================
+        // 7. Render Loop & Init
+        // ==========================================
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        window.onload = function () {
+            updateAll();
+            resetCamera();
+            animate();
+        };
+    </script>
+<script src="/assets/demo-frame.js"></script>
+</body>
+</html>
