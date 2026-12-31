@@ -127,7 +127,7 @@ function here(){if(finding)return;const on=place&&SUN.pick==='auto';SUN.setSky('
 let last='';
 function update(){
  ask();SUN.sky=!home()?'clear':SUN.pick==='auto'?real()||(live&&Math.abs(Date.now()-live.at)<108e5?live.k:'clear'):SUN.pick; /* 자리가 바뀌어 새로 받는 동안에는 앞의 날씨를 그대로 둠 */
- const t=times()[SUN.mode]??+SUN.mode,[al,az]=sunAt(t),key=SUN.mode+SUN.sky+lobby()+al.toFixed(2)+'/'+az.toFixed(3);if(key===last)return mark();last=key;
+ const t=times()[SUN.mode]??+SUN.mode,[al,az]=sunAt(t),key=SUN.mode+SUN.sky+al.toFixed(2)+'/'+az.toFixed(3);if(key===last)return mark();last=key;
  const ex=Math.sin(az),wide=Math.max(.02,Math.abs(ex));
  SUN.al=al;SUN.side=ex<0?-1:1;SUN.tan=Math.tan(Math.max(al,.2)*rad)/wide;SUN.dz=-Math.cos(az)/wide;
  /* 전구는 해가 진 뒤부터 뜨기 전까지 켬(-0.833도: 해의 위쪽 끝이 지평선에 닿을 때) */
@@ -149,16 +149,12 @@ function update(){
 
 /* 편집 화면은 보안 설정(CSP)이 그림 주소를 막으므로 <canvas id="woodlight">에 바로 그림(<script data-canvas>) */
 const direct='canvas' in document.currentScript.dataset;
-/* 앱의 첫 화면(로그인, 불러오는 중)인가. 이때는 곧 나올 책상과 같은 밝기(SUN.watt)로, 글 화면은 15W로 비춤 */
-const lobby=()=>direct&&!!(document.getElementById('app')?.hidden??true);
 /* 글 화면의 나무를 비추는 빛 그림(--woodlight). 전구는 화면 가운데(위에서 46%) 위 30cm, 15W. 화면에 고정되고 나무에만 곱함(assets/sun.css). 햇빛은 홈의 2D 책상과 같은 밝기 */
 const pic=document.createElement('canvas');let size='';
 function wood(){
  const p=document.createElement('div');p.style.cssText='position:fixed;top:0;visibility:hidden;height:100vh;height:100lvh';root.append(p);const H=p.offsetHeight||innerHeight,W=root.clientWidth||innerWidth;p.remove();size=W+'x'+H;
- /* 5W보다 밝으면 가운데가 화면 한계에서 뚝 잘려 둥근 테두리가 보이므로, 책상(desk.js의 eye)처럼 밝은 곳만 부드럽게 누름 */
- const pw=lobby()?SUN.watt/5:3,knee=.9/pw,eye=e=>pw<=1||e<=knee?e:knee+(.9-knee)*(1-Math.exp((knee-e)/(.9-knee)));
  const cm=SUN.lamp()/30,n=96,k=Math.max(8,Math.min(300,Math.round(n*H/W))),g=pic.getContext('2d');pic.width=n;pic.height=k;const d=g.createImageData(n,k);
- for(let j=0,o=0;j<k;j++)for(let i=0;i<n;i++,o+=4){const x=((i+.5)/n-.5)*W/cm,y=((j+.5)/k-.46)*H/cm;d.data.set(SUN.rgb(eye(pw*(1+(x*x+y*y)/900)**-1.5),1,1,SUN.face(0,1)),o);d.data[o+3]=255}
+ for(let j=0,o=0;j<k;j++)for(let i=0;i<n;i++,o+=4){const x=((i+.5)/n-.5)*W/cm,y=((j+.5)/k-.46)*H/cm;d.data.set(SUN.rgb(3*(1+(x*x+y*y)/900)**-1.5,1,1,SUN.face(0,1)),o);d.data[o+3]=255}
  g.putImageData(d,0,0);if(direct)SUN.paint();else root.style.setProperty('--woodlight','url('+pic.toDataURL()+')')}
 SUN.paint=()=>{const c=document.getElementById('woodlight');if(c){c.width=pic.width;c.height=pic.height;c.getContext('2d').drawImage(pic,0,0)}};
 
