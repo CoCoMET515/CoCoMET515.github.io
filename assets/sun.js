@@ -172,7 +172,7 @@ const CLOUD='M7 17.5a4 4 0 0 1-.4-8 5.6 5.6 0 0 1 10.8-1.1 4.6 4.6 0 0 1-.4 9.1z
 function mark(){
  if(!lamp)return;const at=home(),t=times(),m=t[SUN.mode]??+SUN.mode,now=real(),$=q=>menu.querySelector(q);
  lamp.title='시간: '+(NAME[SUN.mode]||clock(m))+(at?', 날씨: '+SKIES[SUN.pick]:'');lamp.setAttribute('aria-label',lamp.title);$('.sky').hidden=!at;
- for(const b of menu.querySelectorAll('.hours button'))b.setAttribute('aria-pressed',b.value===SUN.mode);
+ for(const b of menu.querySelectorAll('.hours button[value]'))b.setAttribute('aria-pressed',b.value===SUN.mode);
  for(const b of menu.querySelectorAll('.sky button'))b.setAttribute('aria-pressed',b.value==='here'?!!place&&SUN.pick==='auto':b.value===SUN.pick);
  $('.hours small').textContent='지금 '+clock(t.auto);$('.sky small').textContent=(place?'내 위치 ':'서울 ')+(now?SKIES[now]:SUN.pick!=='auto'?'날씨':lost?'못 받음':'받는 중');$('[value=here] small').textContent=finding?'찾는 중':nope||(place?'켜짐':'꺼짐');
  dial.value=m;dial.setAttribute('aria-valuetext',clock(m));$('output').textContent=clock(m);
@@ -192,7 +192,11 @@ addEventListener('DOMContentLoaded',()=>{
  const bulb=document.createElement('label'),what=document.createElement('span');watt.className='watt';bulb.className='dial';what.append(icon('bulb'),document.createElement('output'));knob=document.createElement('input');knob.type='range';knob.min=0;knob.max=15;knob.step=1;bulb.append(what,knob);watt.append(bulb);sky.before(watt);
  let hold=0;knob.oninput=()=>{const at=home(),k=at?'watt':'post';SUN[k]=+knob.value;mark();hold||=setTimeout(()=>{hold=0;at?SUN.setWatt(SUN.watt):SUN.setPost(SUN.post)},40)};
  /* 시각 슬라이더: 끄는 동안 글자는 바로, 빛은 조금씩 모아서 바꿈 */
- const row=document.createElement('label'),name=document.createElement('span');row.className='dial';name.title='시각';name.append(icon('time'),document.createElement('output'));dial=document.createElement('input');dial.type='range';dial.min=0;dial.max=1435;dial.step=5;dial.setAttribute('aria-label','시각');row.append(name,dial);hours.append(row);
+ const row=document.createElement('label'),name=document.createElement('span');row.className='dial';name.title='시각';
+ /* 슬라이더가 좁아 손가락으로는 못 고르는 시각이 있어서, 1분씩 옮기는 단추를 둠. 누르고 있으면 계속 옮김 */
+ const step=document.createElement('span'),by=(t,l,d)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.title=l;b.setAttribute('aria-label',l);const go=()=>SUN.set(String(((times()[SUN.mode]??+SUN.mode)+d+1440)%1440));let hold=0;const off=()=>{clearTimeout(hold);hold=0};
+  b.onpointerdown=e=>{if(e.button)return;off();go();const more=()=>{go();hold=setTimeout(more,90)};hold=setTimeout(more,450)};b.onpointerup=b.onpointercancel=b.onpointerleave=off;b.oncontextmenu=e=>e.preventDefault();b.onclick=e=>{if(!e.detail)go()};return b};step.className='step';step.append(by('−','1분 앞으로',-1),document.createElement('output'),by('+','1분 뒤로',1));
+ name.append(icon('time'),step);dial=document.createElement('input');dial.type='range';dial.min=0;dial.max=1439;dial.step=1;dial.setAttribute('aria-label','시각');row.append(name,dial);hours.append(row);
  let wait=0;dial.oninput=()=>{SUN.mode=dial.value;mark();wait||=setTimeout(()=>{wait=0;SUN.set(SUN.mode)},40)};
  const mine=document.createElement('button');mine.type='button';mine.value='here';mine.append('내 위치 날씨',document.createElement('small'));mine.onclick=here;sky.querySelector('button').after(mine);
  const from=document.createElement('a');from.href='https://open-meteo.com/';from.target='_blank';from.rel='noopener';from.textContent='날씨 자료 Open-Meteo';sky.append(from);const from2=from.cloneNode();from2.href='https://www.rainviewer.com/';from2.textContent='레이더 RainViewer';sky.append(from2);
