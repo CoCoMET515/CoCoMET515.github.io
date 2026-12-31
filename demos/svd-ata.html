@@ -64,7 +64,7 @@ const NAME=[['V','Σ','Uᵀ','U','Σ','Vᵀ'],['V','Σ⁺','Uᵀ','U','Σ','Vᵀ
 const P=[];for(let i=0;i<5;i++)for(let j=0;j<5;j++)for(let k=0;k<5;k++)P.push([i,j,k].map(v=>(v/2-1)*B));
 const EDGE=[];for(let a=0;a<8;a++)for(const b of[1,2,4])if(!(a&b))EDGE.push([a,a|b].map(n=>[1,2,4].map(q=>n&q?B:-B)));
 function paint(k){
- const c=$('c'+k),g=c.getContext('2d'),d=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight,z=Math.min(W/4.9,H/4.4),{D,M}=at(k);if(!W)return;
+ const c=$('c'+k),g=c.getContext('2d'),d=Math.min(2,devicePixelRatio||1),W=c.clientWidth,H=c.clientHeight,z=Math.min(W/4.9,H/4.4),{D,M}=at(k);if(!W)return;
  const w=Math.round(W*d),h=Math.round(H*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);g.lineCap=g.lineJoin='round';
  const pr=([x,y,t])=>{const X=x*Math.cos(az)-y*Math.sin(az),Y=x*Math.sin(az)+y*Math.cos(az);return[W/2+X*z,H/2-(t*Math.cos(el)+Y*Math.sin(el))*z,t*Math.sin(el)-Y*Math.cos(el)]};
  const line=(a,b,col,w,dash=[])=>{const p=pr(a),q=pr(b);g.setLineDash(dash);g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke();g.setLineDash([])};

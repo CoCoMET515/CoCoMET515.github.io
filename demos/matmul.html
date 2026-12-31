@@ -70,7 +70,7 @@ function setup(a,b){A=a;B=b;m=A.length;K=B.length;n=B[0].length;C=A.map(r=>B[0].
 const GAP=.16,TH=.15,I=.05,add=(p,...q)=>q.reduce((s,[v,k])=>[s[0]+v[0]*k,s[1]+v[1]*k,s[2]+v[2]*k],p);
 const RGB={a:[214,84,28],b:[38,106,222],c:[22,140,72]},tone=(col,k)=>`rgb(${col.map(v=>Math.round(k>1?v+(255-v)*(k-1):v*k))})`;
 function draw(){
-  const W=c.clientWidth,H=c.clientHeight,r=devicePixelRatio||1;if(!W)return;
+  const W=c.clientWidth,H=c.clientHeight,r=Math.min(2,devicePixelRatio||1);if(!W)return;
   if(c.width!==Math.round(W*r)||c.height!==Math.round(H*r)){c.width=Math.round(W*r);c.height=Math.round(H*r)}
   g.setTransform(r,0,0,r,0,0);g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,W,H);g.lineJoin='miter';
   // 눕힌 채로 위에서 내려다보다가, 세우면서 비스듬히 본다. 가까운 것이 크게 보인다

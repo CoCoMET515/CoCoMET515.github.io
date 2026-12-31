@@ -63,7 +63,7 @@ function makeArtifact(frame, given) {
     var title = new DOMParser().parseFromString(t, 'text/html').title.trim();
     if (title) name.textContent = title;
   }).catch(function () { pre.textContent = '코드를 불러오지 못했어요.'; });
-  makeArtifact.all.push({ box: box, frame: frame, label: label, sync: sync,
+  makeArtifact.all.push({ box: box, frame: frame, label: label, sync: sync, ready: function () { return !!tall && !!frame.contentWindow; },
     escape: function () { if (box.classList.contains('artifact--full')) cover(false); },
     size: function (h, night) { tall = Math.min(h, 20000); fit(); if (night) box.setAttribute('data-synced', ''); sync(); } });
   return box;
@@ -77,6 +77,14 @@ makeArtifact.all = [];
     each(function (a) { if (a.frame.contentWindow === e.source) a.size(d.height, d.night !== false); });
   });
   new MutationObserver(function () { each(function (a) { a.sync(); }); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lamp'] });
+  /* 글을 넘기는 동안 시뮬레이터의 움직임을 멈춤(assets/demo-frame.js가 받음). 넘기기가 끝나고 0.15초 뒤에 이어 감 */
+  var rest = 0, told = 0;
+  function hold(on) { told = on ? performance.now() : 0; each(function (a) { if (a.ready()) a.frame.contentWindow.postMessage({ type: 'demo-hold', on: on }, '*'); }); }
+  document.addEventListener('scroll', function (e) {
+    if (e.target.closest && e.target.closest('.artifact')) return;
+    if (!told || performance.now() - told > 400) hold(true);
+    clearTimeout(rest); rest = setTimeout(hold, 150, false);
+  }, { capture: true, passive: true });
   document.addEventListener('fullscreenchange', function () { each(function (a) { a.label(); }); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') each(function (a) { a.escape(); }); });
 })();
