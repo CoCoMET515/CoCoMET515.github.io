@@ -161,12 +161,11 @@ function wood(){
  g.putImageData(d,0,0);if(direct)SUN.paint();else root.style.setProperty('--woodlight','url('+pic.toDataURL()+')')}
 SUN.paint=()=>{const c=document.getElementById('woodlight');if(c){c.width=pic.width;c.height=pic.height;c.getContext('2d').drawImage(pic,0,0)}};
 
-/* 시각 슬라이더: 빨리 끌면 손가락을 따라가고, 천천히 끌면 1분씩 움직임. 하루가 200픽셀 남짓에 들어 있어 그냥 두면 못 고르는 시각이 생김 */
+/* 시각 슬라이더: 원은 늘 손가락 바로 밑에 있음. 하루가 200픽셀 남짓에 들어 있어 옆으로만 끌면 못 고르는 시각이 생기므로, 누른 채 위아래로 움직이면 1분씩 맞춰짐(위가 나중, 4픽셀에 1분이라 원은 거의 안 움직임) */
 function scrub(r){
- const box=document.createElement('span');box.className='scrub';r.before(box);box.append(r);let v=0,x=0,t=0,fast=0;
- const at=e=>{const b=r.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-b.left-14)/(b.width-28)))*r.max},put=n=>{v=Math.max(0,Math.min(+r.max,n));if(+r.value!==Math.round(v)){r.value=Math.round(v);r.dispatchEvent(new Event('input',{bubbles:true}))}};
- box.onpointerdown=e=>{if(e.button)return;box.setPointerCapture(e.pointerId);v=+r.value;x=e.clientX;t=e.timeStamp;fast=0;const n=at(e);if(Math.abs(n-v)/r.max*(r.clientWidth-28)>18)put(n)};
- box.onpointermove=e=>{if(!box.hasPointerCapture(e.pointerId))return;const d=e.clientX-x,ms=Math.max(1,e.timeStamp-t);x=e.clientX;t=e.timeStamp;fast+=(Math.abs(d)/ms-fast)*Math.min(1,ms/60);const to=at(e),k=to<=0||to>=+r.max?1:ease(fast,.05,.3),n=v+d*.35*(1-k);put(n+(to-n)*k)}}
+ const box=document.createElement('span');box.className='scrub';r.before(box);box.append(r);let y=0;
+ const put=e=>{const b=r.getBoundingClientRect(),n=Math.round(Math.max(0,Math.min(+r.max,(e.clientX-b.left-14)/(b.width-28)*r.max+(y-e.clientY)/4)));if(+r.value!==n){r.value=n;r.dispatchEvent(new Event('input',{bubbles:true}))}};
+ box.onpointerdown=e=>{if(e.button)return;box.setPointerCapture(e.pointerId);y=e.clientY;put(e)};box.onpointermove=e=>{if(box.hasPointerCapture(e.pointerId))put(e)}}
 
 /* 스탠드 단추(#lamp)를 누르면 나오는 시간대와 날씨 메뉴 */
 let lamp,menu,dial,knob;
