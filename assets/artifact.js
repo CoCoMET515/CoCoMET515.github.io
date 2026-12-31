@@ -63,9 +63,13 @@ function makeArtifact(frame, given) {
     var title = new DOMParser().parseFromString(t, 'text/html').title.trim();
     if (title) name.textContent = title;
   }).catch(function () { pre.textContent = '코드를 불러오지 못했어요.'; });
+  /* 화면에서 200px 안에 있을 때만 재생 */
+  var near = true;
+  function play() { if (tall && frame.contentWindow) frame.contentWindow.postMessage({ type: 'demo-play', on: near }, '*'); }
+  if (window.IntersectionObserver) new IntersectionObserver(function (l) { var v = l[l.length - 1].isIntersecting; if (v !== near) { near = v; play(); } }, { rootMargin: '200px', scrollMargin: '200px' }).observe(stage);
   makeArtifact.all.push({ box: box, frame: frame, label: label, sync: sync,
     escape: function () { if (box.classList.contains('artifact--full')) cover(false); },
-    size: function (h, night) { tall = Math.min(h, 20000); fit(); if (night) box.setAttribute('data-synced', ''); sync(); } });
+    size: function (h, night) { tall = Math.min(h, 20000); fit(); if (night) box.setAttribute('data-synced', ''); sync(); play(); } });
   return box;
 }
 makeArtifact.all = [];

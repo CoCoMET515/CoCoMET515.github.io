@@ -286,7 +286,7 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents,#find,#tagd))>div{disp
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.2.4/purify.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="/assets/chalk.js?v=1"></script>
-<script src="/assets/artifact.js?v=3"></script>
+<script src="/assets/artifact.js?v=5"></script>
 <script src="/assets/bible.js?v=8"></script>
 <script>
 const pageOf=d=>{const c=d.body.cloneNode(true);c.querySelectorAll('canvas').forEach(x=>x.remove()); /* 캔버스는 그릴 때 크기가 적혀 코드가 같아도 달라 보이므로 뺌 */
@@ -579,7 +579,7 @@ const math=[];
  const html=marked.parse(asTyped(src),{breaks:true}).replace(/@@M(\d+)@@/g,(a,n)=>katex.renderToString(math[n][0],{displayMode:math[n][1],throwOnError:false,macros:{'\\sb':'_'}}));
  const box=document.createElement('div');box.innerHTML=DOMPurify.sanitize(html,{ADD_TAGS:['iframe']});
  box.querySelectorAll('iframe').forEach(f=>{if(!/^\/demos\/[\w-]+\.html(\?[\w=&-]*)?$/.test(f.getAttribute('src')||''))return f.remove();
-  f.setAttribute('sandbox','allow-scripts allow-forms allow-modals allow-popups');
+  f.setAttribute('sandbox','allow-scripts allow-forms allow-modals allow-popups');f.loading='lazy'; /* 화면 가까이 왔을 때 불러옴 */
   const src=f.getAttribute('src').replace(/\?.*/,''),code=fresh.get(src);
   if(code&&canShow(code)){f.srcdoc=code;return makeArtifact(f,code)}
   const w=el('div','wait',`📎 ${f.title||'아티팩트'} — `+(code?'인터넷에서 다른 파일을 불러오는 아티팩트라 여기서는 보여 줄 수 없어요.':'불러오는 중…'));w.frame=f;f.replaceWith(w);if(!code)fetchDemo(src)});

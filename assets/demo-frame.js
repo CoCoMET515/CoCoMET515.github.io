@@ -9,8 +9,19 @@
     '[data-lamp=night] :is(canvas,svg){mix-blend-mode:multiply}[data-lamp=night] .view #c{background:#e6ecf7}[data-lamp=night] .seg button:not([aria-pressed=true]):hover,[data-lamp=night] .btn:not(.play):hover{background:#cac4bb}[data-lamp=night] .eq>div.on{background:#c2c7bb}' +
     '[data-lamp=night] input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--a,var(--c1)) var(--p,50%),#b0b0ac var(--p,50%))}[data-lamp=night] input[type=range]::-moz-range-track{background:linear-gradient(90deg,var(--a,var(--c1)) var(--p,50%),#b0b0ac var(--p,50%))}';
   if (night) document.head.append(s);
+  /* 화면 가까이 있을 때만 움직임. 바깥 틀(assets/artifact.js)이 멀어지거나 가까워질 때 demo-play로 알림.
+     멈춘 동안 들어온 requestAnimationFrame은 모아 두었다가 가까워지면 이어 감 */
+  var raf = window.requestAnimationFrame.bind(window), caf = window.cancelAnimationFrame.bind(window), far = false, kept = new Map(), real = new Map(), no = 0;
+  window.requestAnimationFrame = function (cb) { if (!far) return raf(cb); kept.set(--no, cb); return no; };
+  window.cancelAnimationFrame = function (id) { if (id < 0) { kept.delete(id); if (real.has(id)) { caf(real.get(id)); real.delete(id); } } else caf(id); };
+  function play(on) {
+    far = !on; if (far) return;
+    var q = kept; kept = new Map(); q.forEach(function (cb, id) { real.set(id, raf(function (t) { real.delete(id); cb(t); })); });
+  }
   addEventListener('message', function (e) {
-    var d = e.data; if (e.source !== parent || !d || d.type !== 'demo-lamp') return;
+    var d = e.data; if (e.source !== parent || !d) return;
+    if (d.type === 'demo-play') return play(!!d.on);
+    if (d.type !== 'demo-lamp') return;
     root.setAttribute('data-lamp', d.lamp === 'night' ? 'night' : 'day');
     if (night) root.style.setProperty('--bg', String(d.paper)); /* 바탕은 늘 글 종이와 같은 색 */
   });
