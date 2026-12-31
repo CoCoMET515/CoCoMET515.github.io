@@ -208,8 +208,10 @@ header :focus-visible,#desk :focus-visible,#board :focus-visible{outline:3px sol
 dialog{border:0;border-radius:10px;padding:20px;width:min(360px,85vw);color:var(--ink);background:var(--memo);box-shadow:0 10px 40px rgba(20,8,0,.5)}dialog::backdrop{background:rgba(25,10,2,.5)}
 dialog p{white-space:pre-line}:where(dialog:not(#contents,#find,#tagd))>div{display:flex;justify-content:flex-end;gap:8px}#dn{margin-top:14px}#ok,#eqok,#pengo{background:var(--accent)!important;border-color:var(--accent);color:#fff}
 @media(prefers-reduced-motion:reduce){.book,.doodle *,#contents{animation:none!important;transition:none}}
-/* 공책 색 원: 이름 바꾸기 밑에 지금 색을 보여 주고, 누르면 색 고르기 창이 열림 */
-.leaf .acts>div{display:flex;flex-basis:100%;align-items:center;justify-content:center;gap:10px}.acts .dot{display:grid;place-items:center;width:42px;min-width:0;min-height:42px;padding:0;border:0;border-radius:50%;background:none}.dot::before{content:"";width:28px;height:28px;border:2px solid var(--field);border-radius:50%;background:var(--c);box-shadow:0 0 0 1.5px rgba(60,30,10,.4)}
+/* 이름 옆 연필: 누르면 이름을 바꿈 */
+.leaf h2 .pen{display:inline-grid;place-items:center;width:36px;min-width:0;min-height:36px;margin:-6px -10px -6px 0;padding:0;border:0;border-radius:50%;background:none;color:var(--soft);vertical-align:middle}.leaf h2 .pen svg{display:block;flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}[data-mode=view] .leaf h2 .pen{display:none}
+/* 공책 색 원: 이름 밑에 지금 색을 보여 주고, 누르면 색 고르기 창이 열림 */
+.leaf .acts>div{display:flex;flex-basis:100%;align-items:center;justify-content:center;gap:10px}.acts .dot{display:grid;place-items:center;width:38px;min-width:0;min-height:38px;padding:0;border:0;border-radius:50%;background:none}.dot::before{content:"";width:20px;height:20px;border:2px solid var(--field);border-radius:50%;background:var(--c);box-shadow:0 0 0 1.5px rgba(60,30,10,.4)}
 /* 공책 색 고르기 */
 #cold{width:min(430px,94vw);padding:18px}#cold h2{margin:0 0 12px;font-size:19px}
 #colt{display:flex;align-items:center;gap:18px;margin-bottom:12px}#colp.book{flex:none;position:relative;width:92px;padding:10px 8px;font-size:14px;box-shadow:3px 4px 8px var(--sh)}
@@ -475,7 +477,7 @@ function render(){const was=now,go=fn=>()=>{$('contents').close();fn()};still0()
   const slot=el('div','slot',el('div','bk',b));slot.onclick=e=>{if(e.target.closest('i')){e.stopPropagation();b.click()}};paint(slot,color);slot.style.setProperty('--r',TILTS[i%6]+'deg');slots.push(slot);$('books').append(slot);
   const fr=btn('+ 새 글 쓰기',c.title+'에 새 글 쓰기',fresh);fr.className='new';
   const cover=el('div','cover book',art(c.title,i),el('span','',c.title));cover.setAttribute('aria-hidden',true);
-  const s=el('div','spread',el('div','half l',el('div','leaf',art(c.title,i),el('h2','',c.title),el('p','',`글 ${c.children.length}편`),el('div','acts',btn('이름 바꾸기','카테고리 이름 바꾸기',rename(i)),el('div','',Object.assign(btn('','카테고리 색 바꾸기',recolor(i)),{className:'dot',title:'색 바꾸기'}),btn('삭제','카테고리 삭제',()=>delCat(i))))),cover),
+  const s=el('div','spread',el('div','half l',el('div','leaf',art(c.title,i),el('h2','',c.title,Object.assign(btn('','카테고리 이름 바꾸기',rename(i)),{className:'pen',title:'이름 바꾸기',innerHTML:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></svg>'})),el('p','',`글 ${c.children.length}편`),el('div','acts',el('div','',Object.assign(btn('','카테고리 색 바꾸기',recolor(i)),{className:'dot',title:'색 바꾸기'}),btn('삭제','카테고리 삭제',()=>delCat(i))))),cover),
    el('div','half r',el('div','leaf',fr,...recentFirst(c.children).map(([p,j])=>{const x=btn(p.title,p.title+' 수정',post(p,j)),d=dateOf(p.url);if(d)x.append(el('small','',d));return x}))));
   paint(s,color);s.hidden=true;spreads.push(s);$('spreads').append(s);
   /* 목차 */
