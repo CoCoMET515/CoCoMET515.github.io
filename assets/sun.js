@@ -175,7 +175,7 @@ addEventListener('DOMContentLoaded',()=>{
  const from=document.createElement('a');from.href='https://open-meteo.com/';from.target='_blank';from.rel='noopener';from.textContent='날씨 자료 Open-Meteo';sky.append(from);
  lamp.after(menu);lamp.onclick=()=>open(menu.hidden);mark();
  /* 편집 화면에서 글을 열고 닫을 때 */
- if(!root.dataset.page){const seen=new MutationObserver(()=>{update();mark()});for(const i of['app','ed']){const e=document.getElementById(i);if(e)seen.observe(e,{attributes:true,attributeFilter:['hidden']})}}
+ if(!root.dataset.page){const seen=new MutationObserver(()=>{update();mark()});for(const i of['app','ed','bible']){const e=document.getElementById(i);if(e)seen.observe(e,{attributes:true,attributeFilter:['hidden']})}}
  addEventListener('pointerdown',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!lamp.contains(e.target))open(false)});
  addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){open(false);lamp.focus()}})});
 

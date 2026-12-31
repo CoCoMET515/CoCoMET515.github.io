@@ -5,7 +5,7 @@
 <title>DIARY</title>
 <!-- 일기장 앱. edit.html에서 갈라져 나옴. 일기는 이 사이트가 아니라 비공개 저장소(아래 REPO)에 저장됨 -->
 <!-- 시간대(blog-time) 설정은 블로그와 함께 씀 -->
-<script src="/assets/sun.js?v=21" data-canvas></script><script src="/assets/weather.js?v=2"></script><link rel="stylesheet" href="/assets/sun.css?v=6">
+<script src="/assets/sun.js?v=22" data-canvas></script><script src="/assets/weather.js?v=2"></script><link rel="stylesheet" href="/assets/sun.css?v=6">
 <link rel="icon" href="/assets/diary-icon.svg?v=1" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/diary-icon.png?v=1">
 <link rel="manifest" href="/assets/diary.webmanifest">
@@ -220,7 +220,7 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents,#find,#tagd))>div{disp
 #penc{display:block;width:100%;height:min(50vh,420px);margin:10px 0;box-sizing:border-box;border:1px solid var(--rule);border-radius:6px;background:#fff;touch-action:none;cursor:crosshair}
 #penm{margin:0 0 8px;min-height:1.6em}#penk:not([hidden]){display:block!important;margin-bottom:10px}#pen>div{flex-wrap:wrap}
 </style>
-<script src="/assets/turn.js?v=1"></script><link rel="stylesheet" href="/assets/type.css?v=4"><link rel="stylesheet" href="/assets/desk.css?v=15"><script src="/assets/desk.js?v=19"></script></head><body>
+<script src="/assets/turn.js?v=1"></script><link rel="stylesheet" href="/assets/type.css?v=4"><link rel="stylesheet" href="/assets/desk.css?v=15"><link rel="stylesheet" href="/assets/bible.css?v=1"><script src="/assets/desk.js?v=19"></script></head><body>
 <canvas id="woodlight" aria-hidden="true"></canvas><script>SUN.paint()</script>
 <header><div><button id="toc" aria-haspopup="dialog" aria-label="목차" title="목차" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 <div class="brand"><button id="home" title="처음 화면으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.66 -1.80L11.09 -0.25L9.49 1.49L8.82 2.35L8.26 3.17L7.78 4.00L7.18 5.34L6.98 5.95L6.86 6.49L6.82 7.14L6.80 8.29L6.85 8.94L6.89 9.18L6.88 9.26L6.85 9.25L6.83 9.14L6.63 8.69L6.37 8.22L5.68 7.25L5.25 6.77L4.26 5.95L3.57 5.32L2.91 4.65L2.55 4.15L2.62 4.43L2.85 6.62L2.86 7.23L2.92 7.83L3.05 10.00L3.12 10.52L3.29 11.20L3.62 12.03L3.92 12.63L4.22 13.06L4.49 13.42L4.85 13.78L5.15 14.05L5.54 14.31L5.34 14.46L4.72 14.63L4.06 14.63L3.42 14.49L3.38 14.51L3.66 14.85L4.05 15.18L4.48 15.49L4.80 15.68L5.06 15.78L5.46 15.89L5.88 15.95L6.35 15.95L5.65 16.46L4.88 17.11L4.06 17.94L3.42 18.72L3.02 19.28L2.49 20.08L2.42 20.26L2.42 20.38L2.46 20.48L2.78 20.75L3.12 20.75L3.28 20.68L3.40 20.54L4.26 19.18L5.17 17.94L5.65 17.38L6.37 16.72L6.65 16.54L6.66 16.60L6.62 16.80L6.46 17.18L6.32 17.69L6.32 18.57L6.46 19.25L6.66 19.65L6.91 20.02L7.31 20.42L7.31 19.83L7.34 19.54L7.43 19.08L7.54 18.74L7.65 18.51L7.80 18.29L8.00 18.09L8.09 18.05L8.12 18.08L8.29 19.02L8.66 20.03L9.23 21.02L9.60 21.48L9.92 21.82L10.77 22.49L11.77 23.15L12.25 23.42L12.42 23.46L13.60 24.05L15.02 24.85L14.45 24.05L14.02 23.22L13.71 22.22L13.57 21.28L13.40 20.65L13.22 20.18L13.20 20.08L12.77 19.17L12.14 18.18L12.15 18.15L12.42 18.35L12.97 18.69L13.97 19.22L14.51 19.42L15.22 19.62L16.34 19.85L17.23 19.95L18.05 20.00L24.52 20.08L23.88 19.86L22.57 19.26L21.88 18.83L21.75 18.71L21.22 18.34L20.43 17.69L18.58 15.86L17.98 15.40L17.20 14.89L16.34 14.43L15.08 13.94L14.62 13.83L14.58 13.80L14.20 13.71L13.83 13.66L13.72 13.62L14.48 13.58L15.23 13.51L16.17 13.31L17.29 12.91L17.95 12.55L18.78 12.02L19.23 11.65L19.82 11.05L20.62 10.03L21.14 9.45L21.69 8.91L22.46 8.25L23.17 7.71L23.78 7.34L24.60 6.95L25.17 6.77L23.11 6.69L21.05 6.54L19.58 6.48L18.45 6.49L17.71 6.54L16.42 6.74L15.02 7.14L13.68 7.74L12.91 8.20L12.31 8.63L11.65 9.20L11.32 9.55L11.31 9.52L11.54 9.06L11.71 8.63L12.00 7.65L12.11 7.00L12.17 6.43L12.18 5.35L12.14 4.57L12.02 3.54L12.02 2.52L11.97 1.71L11.98 1.20L12.05 0.57L12.14 0.11L12.48 -1.20L12.68 -1.77z"/></svg>DIARY</button></div>
@@ -236,6 +236,9 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents,#find,#tagd))>div{disp
 <div id="stick"><div class="bar" id="tools"><button data-t="&#10;# 대제목&#10;"># 대제목</button><button data-t="&#10;## 중제목&#10;">## 중제목</button><button data-t="&#10;### 소제목&#10;">### 소제목</button><button data-t="**굵은 글씨**">굵게</button><button data-t="&#10;- 항목&#10;">목록</button><button id="eq">수식 편집기</button></div>
 <div class="bar"><div class="tabs"><button id="tabP">보면서<span> 쓰기</span></button><button id="tabE">원문<span> 보기</span></button></div><span id="auto" role="status"></span><button id="close">닫기</button><button id="save">저장</button></div></div>
 <div id="panes"><textarea id="body" aria-label="본문"></textarea><div id="view" hidden></div></div><div id="foot"><span></span><button id="del">일기 삭제</button></div></div><nav id="memo" aria-label="글 차례" hidden></nav></section>
+<section id="bible" hidden><div id="bsheet"><div id="bbar"><div class="bar"><button id="bprev" aria-label="이전 장">‹</button><select id="bbook" aria-label="성경 책"></select><select id="bchap" aria-label="장"></select><button id="bnext" aria-label="다음 장">›</button><button id="bclose">닫기</button></div>
+<div class="bar"><div id="bedit"><div class="tabs"><button data-btool="type">글자</button><button data-btool="pen">펜</button><button data-btool="rub">지우개</button></div><button id="bundo" aria-label="한 획 취소" title="한 획 취소">↶</button><div id="binks" role="group" aria-label="펜 색" hidden></div></div><button id="bless" aria-label="본문 글자 작게">가−</button><button id="bbig" aria-label="본문 글자 크게">가+</button></div></div>
+<div id="btop"><h1 id="bh"></h1><span id="bstat" role="status"></span></div><div id="bverses"></div><button id="bmore">다음 장 읽기</button><p id="bfrom">성경전서 개역한글판(대한성서공회, 1961)</p></div></section>
 <div id="room"><section id="board"><div class="in"><div><h1 id="big">DIARY</h1><p id="recent"></p><button type="button" id="depth" role="switch" aria-checked="false" aria-label="3D로 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5 19 4.5l1 15-15.5.5z"/><path class="on" d="m8 12 4 4.5L21 4"/></svg>3D로 보기</button></div>
 <div id="chalk"><canvas id="cv" tabindex="0" role="img"></canvas><p id="cap"></p></div>
 <svg class="doodle plane" viewBox="0 0 150 90" aria-hidden="true"><path d="M6 80C34 84 62 74 60 54 58 38 38 42 42 57 47 74 82 62 98 44" stroke-dasharray="5 7"/><path d="m103 38 40-30-14 47-11-13zM118 42l25-34M118 42l-2 13 7-7"/></svg>
@@ -259,6 +262,7 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents,#find,#tagd))>div{disp
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="/assets/chalk.js?v=1"></script>
 <script src="/assets/artifact.js?v=3"></script>
+<script src="/assets/bible.js?v=1"></script>
 <script>
 const pageOf=d=>{const c=d.body.cloneNode(true);c.querySelectorAll('canvas').forEach(x=>x.remove()); /* 캔버스는 그릴 때 크기가 적혀 코드가 같아도 달라 보이므로 뺌 */
  return [...d.querySelectorAll('style')].map(x=>x.textContent).join('')+c.innerHTML.trim()},MINE=pageOf(document); /* 화면이 바뀌기 전의 이 페이지. 새 버전 확인에 씀 */
@@ -377,7 +381,7 @@ function write(path,text,sha){let s='';new TextEncoder().encode(text).forEach(b=
  return api(path,{method:'PUT',body:JSON.stringify({message:'일기: '+path,content:btoa(s),sha,branch:BRANCH})})}
 const load=t=>jsyaml.load(t,{schema:jsyaml.CORE_SCHEMA}),dump=o=>jsyaml.dump(o,{schema:jsyaml.CORE_SCHEMA,lineWidth:-1});
 async function loadNav(){const f=await read(NAV);const d=load(f.text)||{};d.math=d.notebooks||[];delete d.notebooks;return {d,sha:f.sha}}
-async function changeNav(fn){const n=await loadNav();fn(n.d.math);const {math,...rest}=n.d;await write(NAV,dump({...rest,notebooks:math}),n.sha);nav=n.d;render()}
+async function changeNav(fn){const n=await loadNav();fn(n.d.math,n.d);const {math,...rest}=n.d;await write(NAV,dump({...rest,notebooks:math}),n.sha);nav=n.d;render()}
 async function run(fn){if(busy)return;busy=true;say('처리 중…',true);try{await fn()}catch(e){say(e.message,true)}busy=false}
 function btn(label,name,fn){const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-label',name);b.onclick=fn;return b}
 const COLORS=['#8a3b3b','#33476b','#3d6b4f','#8a6a2f','#6a4c86','#9a5a6c'],TILTS=[-3,2,-1,2,-2,1];
@@ -389,7 +393,7 @@ const ART=[`<path transform="translate(14 2) scale(3.15)" stroke-width=".6" d="M
  '<path d="M50 20C38 12 24 12 12 16v50c12-4 26-4 38 4 12-8 26-8 38-4V16c-12-4-26-4-38 4zM50 20v50"/><path d="M20 28c8-2 15-1 22 2M20 40c8-2 15-1 22 2M58 30c7-3 14-4 22-2M58 42c7-3 14-4 22-2" opacity=".6"/>',
  '<circle cx="50" cy="28" r="6"/><path d="M50 22c-9-16 9-16 0 0M56 26c17-8 17 10 0 4M53 33c10 15-7 18-5 1M46 33c-13 11-18-5-2-6M45 24C31 14 42 4 48 20M50 44v32M50 64c-14 2-20-6-20-12 12 0 19 5 20 12zM50 70c12 1 18-5 19-11-11 0-18 4-19 11z"/>'];
 const el=(tag,cls,...kids)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.append(...kids);return e};
-function art(title,i){const t=document.createElement('template');t.innerHTML=`<svg class="art" viewBox="0 0 100 80" aria-hidden="true">${ART[i%6]}</svg>`;return t.content.firstChild}
+function artOf(title,i){const t=document.createElement('template');t.innerHTML=`<svg class="art" viewBox="0 0 100 80" aria-hidden="true">${ART[i%6]}</svg>`;return t.content.firstChild}
 const today=u=>{const m=(u||'').match(/^\/(\d{4})\/(\d\d)\/(\d\d)\//);return (m?new Date(m[1],m[2]-1,m[3]):new Date()).toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'})};
 const dateOf=u=>{const m=(u||'').match(/^\/(\d{4})\/(\d\d)\/(\d\d)\//);return m?`${m[1]}. ${+m[2]}. ${+m[3]}.`:''};
 const rename=i=>async()=>{const t=await askName('공책 이름',nav.math[i].title);if(t)run(async()=>{await changeNav(m=>m[i].title=t);say('저장했어요.')})};
@@ -431,8 +435,8 @@ function unfold(n,key){still0();spreads.forEach((s,i)=>{if(!s.hidden)rest(i)});i
 function relay(){if(!$('desk').offsetWidth)return;size();if(now>=0)place(now)}
 addEventListener('resize',relay);
 depthSwitch($('depth'),done=>{if(done)return relay();shut();still0();spreads.forEach((s,i)=>{if(!s.hidden)rest(i)})});
-$('app').addEventListener('click',e=>{if(now>=0&&$('ed').hidden&&!e.target.closest('.half.r,button,#cv'))shut()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&$('ed').hidden)shut()});
+$('app').addEventListener('click',e=>{if(now>=0&&$('ed').hidden&&$('bible').hidden&&!e.target.closest('.half.r,button,#cv'))shut()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&$('ed').hidden&&$('bible').hidden)shut()});
 /* 목차에서 제목 찾기. 책 제목이 맞으면 그 책의 글을 모두 보여 줌 */
 function filter(){const flat=t=>t.toLowerCase().replace(/\s/g,''),k=flat($('tocq').value);let any=false;
  for(const d of $('list').children){const whole=flat(d.querySelector('b').textContent).includes(k);let n=0;
@@ -445,23 +449,23 @@ $('contents').onclick=e=>{if(e.target===$('contents'))$('contents').close()};
 function mark(){$('list').querySelectorAll('.post').forEach(b=>{if(cur&&!$('ed').hidden&&b.dataset.at===cur.i+':'+cur.j)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* 보여 줄 때만 최신 글이 위로 오게 함(주소가 날짜로 시작). 저장된 순서와 번호 j는 그대로 */
 const recentFirst=list=>list.map((p,j)=>[p,j]).sort(([a,m],[b,n])=>{const x=a.url||'',y=b.url||'';return x<y?1:x>y?-1:n-m});
-function render(){const was=now,go=fn=>()=>{$('contents').close();fn()};still0();now=-1;const folded=[...$('list').children].filter(d=>!d.open).map(d=>d.querySelector('b').textContent);for(const x of['list','books','spreads'])$(x).textContent='';slots=[];books=[];spreads=[];let latest=null;
- nav.math.forEach((c,i)=>{c.children=c.children||[];const color=COLORS[i%6];
+function render(){const was0=$('list').children.length,was=now,go=fn=>()=>{$('contents').close();fn()};still0();now=-1;const folded=[...$('list').children].filter(d=>!d.open).map(d=>d.querySelector('b').textContent);for(const x of['list','books','spreads'])$(x).textContent='';slots=[];books=[];spreads=[];let latest=null;
+ let paper=0;nav.math.forEach((c,i)=>{c.children=c.children||[];const holy=c.kind==='bible',k=holy?0:paper++,color=holy?'#2b2623':COLORS[k%6],art=holy?bArt:(t)=>artOf(t,k);
   const post=(p,j)=>()=>open({i,j,url:p.url,title:p.title}),fresh=()=>open({i});
   c.children.forEach((p,j)=>{if(p.url&&(!latest||p.url.slice(0,11)>=latest.p.url.slice(0,11)))latest={p,go:post(p,j)}});
   /* 책 */
   const b=btn('',c.title,e=>{now===i?shut():unfold(i,e.detail===0)});b.className='book';b.setAttribute('aria-expanded',false);b.append(art(c.title,i),el('span','',c.title));books.push(b);
   const slot=el('div','slot',el('div','bk',b));slot.onclick=e=>{if(e.target.closest('i')){e.stopPropagation();b.click()}};slot.style.setProperty('--c',color);slot.style.setProperty('--r',TILTS[i%6]+'deg');slots.push(slot);$('books').append(slot);
-  const fr=btn('+ 새 일기 쓰기',c.title+'에 새 일기 쓰기',fresh);fr.className='new';
+  const fr=btn('+ 새 일기 쓰기',c.title+'에 새 일기 쓰기',fresh);fr.className='new';const pages=()=>holy?bList():[fr,...recentFirst(c.children).map(([p,j])=>{const x=btn(p.title,p.title+' 수정',post(p,j)),d=dateOf(p.url);if(d)x.append(el('small','',d));return x})];
   const cover=el('div','cover book',art(c.title,i),el('span','',c.title));cover.setAttribute('aria-hidden',true);
-  const s=el('div','spread',el('div','half l',el('div','leaf',art(c.title,i),el('h2','',c.title),el('p','',`일기 ${c.children.length}편`),el('div','acts',btn('이름 바꾸기','공책 이름 바꾸기',rename(i)),btn('삭제','공책 삭제',()=>delCat(i)))),cover),
-   el('div','half r',el('div','leaf',fr,...recentFirst(c.children).map(([p,j])=>{const x=btn(p.title,p.title+' 수정',post(p,j)),d=dateOf(p.url);if(d)x.append(el('small','',d));return x}))));
+  const s=el('div','spread',el('div','half l',el('div','leaf',art(c.title,i),el('h2','',c.title),el('p','',holy?'개역한글판':`일기 ${c.children.length}편`),...(holy?[]:[el('div','acts',btn('이름 바꾸기','공책 이름 바꾸기',rename(i)),btn('삭제','공책 삭제',()=>delCat(i)))])),cover),
+   el('div','half r',el('div','leaf',...pages())));
   s.style.setProperty('--c',color);s.hidden=true;spreads.push(s);$('spreads').append(s);
   /* 목차 */
-  const ic=el('i','',art(c.title,i)),d=el('details','',el('summary','',ic,el('b','',c.title),el('small','',c.children.length+'편'),
-   btn('✎',c.title+' 이름 바꾸기',rename(i)),btn('🗑',c.title+' 삭제',go(()=>delCat(i))),btn('+',c.title+'에 새 일기 쓰기',go(fresh))));
-  d.style.setProperty('--c',color);d.open=!folded.includes(c.title);
-  d.append(el('div','posts',...recentFirst(c.children).map(([p,j])=>{const x=btn(p.title,p.title,go(post(p,j)));x.className='post';x.dataset.at=i+':'+j;return x})));$('list').append(d)});
+  const ic=el('i','',art(c.title,i)),d=el('details','',el('summary','',ic,el('b','',c.title),el('small','',holy?'':c.children.length+'편'),
+   ...(holy?[]:[btn('✎',c.title+' 이름 바꾸기',rename(i)),btn('🗑',c.title+' 삭제',go(()=>delCat(i))),btn('+',c.title+'에 새 일기 쓰기',go(fresh))])));
+  d.style.setProperty('--c',color);d.open=!(holy&&!was0)&&!folded.includes(c.title);
+  d.append(holy?el('div','posts',...bList().map(x=>{for(const b of x.matches('button')?[x]:x.querySelectorAll('button')){b.classList.add('post');b.addEventListener('click',()=>$('contents').close())}return x})):el('div','posts',...recentFirst(c.children).map(([p,j])=>{const x=btn(p.title,p.title,go(post(p,j)));x.className='post';x.dataset.at=i+':'+j;return x})));$('list').append(d)});
  filter();
  const a=btn('','새 공책 만들기',addCat);a.id='addcat';a.append(el('b','','+'),'새 공책');$('books').append(a);
  $('recent').textContent='';if(latest)$('recent').append('최근 일기 ',btn(latest.p.title,latest.p.title+' 수정',latest.go));
@@ -477,7 +481,7 @@ function delCat(i){run(async()=>{const c=nav.math[i],n=c.children.length;
  if(editing()&&cur.i>i)cur.i--;
  say('공책을 삭제했어요.')})}
 function split(t){const m=t.replace(/\r/g,'').match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);return m?{fm:load(m[1])||{},body:m[2].replace(/^\n/,'')}:{fm:{},body:t}}
-function open(o){keep();cloudKeep();
+function open(o){bClose();keep();cloudKeep();
  run(async()=>{const m=(o.url||'').match(/^\/(\d{4})\/(\d\d)\/(\d\d)\/(.+)\.html$/);
  const look=view&&!o.edit&&!o.resume;cur={...o,look:view,fm:{},path:null};ses={seen:[],time:0};let body='';
  if(m){cur.path=`entries/${m[1]}-${m[2]}-${m[3]}-${m[4]}.md`;const f=await read(cur.path),s=split(f.text);Object.assign(cur,{sha:f.sha,fm:s.fm});body=s.body;tagNow.set(o.url,[].concat(s.fm.tags||[]).map(t=>String(t).trim()))}
@@ -504,7 +508,7 @@ $('del').onclick=async()=>{if(!await ask('확인',`'${$('title').value}'\n일기
  hold('',true,oldKey);drop(oldKey,true);leave();say('삭제했어요.')})};
 $('close').onclick=()=>{if(dirty&&tabLost()){ses.tabWait=0;return tabCheck()}const had=dirty;keep();cloudKeep();leave();if(had)say('임시 저장했어요. 다시 열면 이어서 쓸 수 있어요.')};
 /* 제목을 누르면 처음 화면으로: 쓰던 글은 임시 저장하고 닫고, 펴 둔 책은 덮음 */
-$('home').onclick=()=>{if(!$('ed').hidden)$('close').click();shut();scrollTo({top:0,behavior:still()?'auto':'smooth'})};
+$('home').onclick=()=>{bClose();if(!$('ed').hidden)$('close').click();shut();scrollTo({top:0,behavior:still()?'auto':'smooth'})};
 const alone=(t,a,b)=>/(^|\n[ \t]*\n)[ \t]*$/.test(t.slice(0,a))&&/^[ \t]*(\n|$)/.test(t.slice(b)); /* 블로그처럼 혼자 있는 $$만 가운데 수식 */
 function render1(text){
 const math=[];
@@ -719,10 +723,13 @@ async function enter(){const r=await fetch('https://api.github.com/repos/'+REPO,
  const n=await gh('contents/'+NAV+'?ref='+BRANCH);if(n.status===404){let s='';new TextEncoder().encode(dump({notebooks:[{title:'일기장',children:[]}]})).forEach(b=>s+=String.fromCharCode(b));
   const w=await gh('contents/'+NAV,{method:'PUT',body:JSON.stringify({message:'일기장 시작',content:btoa(s)})});
   if(w.status===403||w.status===404)throw Error('이 토큰은 diary 저장소에 쓸 수 없어요. 토큰의 Contents 권한을 Read and write로 바꿔 주세요.');await ok(w)}}
-function start(){run(async()=>{await enter();nav=(await loadNav()).d;render();try{localStorage.setItem('diary-gh',token)}catch(e){}
- $('token').value='';$('login').hidden=true;$('app').hidden=$('mode').hidden=$('seek').hidden=$('out').hidden=$('toc').hidden=false;relay();say('');setTimeout(resume,0)})}
+function start(){run(async()=>{await enter();nav=(await loadNav()).d;
+ /* 성경을 첫 번째에 놓음(한 번만). 책 이름은 바꿀 수 있으므로 kind로 알아봄 */
+ if(!nav.bible)await changeNav((m,d)=>{if(!m.some(c=>c.kind==='bible'))m.unshift({title:'성경',kind:'bible',children:[]});d.bible=true});else render();try{localStorage.setItem('diary-gh',token)}catch(e){}
+ $('token').value='';$('login').hidden=true;$('app').hidden=$('mode').hidden=$('seek').hidden=$('out').hidden=$('toc').hidden=false;relay();say('');bFlush();setTimeout(resume,0)})}
 $('in').onclick=()=>{token=$('token').value.trim();start()};
 $('out').onclick=()=>{keep();try{localStorage.setItem('diary-gh','-')}catch(e){}dirty=false;location.reload()};
 setMode(false);
+bEvents();
 if(token)start();
 </script></body></html>
