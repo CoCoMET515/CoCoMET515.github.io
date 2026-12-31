@@ -25,29 +25,31 @@ const soft=(v,a,b,w)=>{const f=t=>t<=-w?0:t>=w?1:.5+t/w*(.75-.25*(t/w)**2);retur
 const LUM=c=>.2126*c[0]+.7152*c[1]+.0722*c[2];
 /* 아주 맑은 날(먼지 1µm 두께 0.04, 오존 300DU) 해 높이마다의 빛. 하늘 스펙트럼 시뮬레이터(둥근 지구의 대기에서 380~780nm를 여러 번 산란까지 계산)에서 뽑음
    하늘빛 색은 해가 11도보다 낮으면 실제로 잰 값에 맞춤(Spitschan 외 2016, 2014년 7월 미국 동부의 시골과 도시에서 바닥에 오는 빛을 19번 잰 것의 가운뎃값. 2도 위에서는 섞인 직사광을 뺀 나머지). 계산보다 더 푸름
-   햇살의 세기도 해가 20도보다 낮으면 줄임. 잰 빛에 든 직사광이 계산의 0.59배(10도), 0.52배(8도), 0.34배(6도)여서 먼지가 0.1만큼 더 있을 때의 값을 씀. 햇살 색은 8~10도의 잰 빛과 잘 맞아 계산 그대로 둠
+   햇살의 세기는 해가 20도보다 낮을 때 먼지가 0.035만큼 더 있는 것으로 봄(합쳐서 0.075, 겨울의 맑은 날). 조명 기준(IES)의 맑은 하늘 식과 햇살 대 하늘빛의 비가 거의 같음
    [해 높이(도, 대기 굴절 전), 햇살 색(선형 RGB, 휘도 1), 하늘빛 색(하늘 전체에서 바닥에 오는 빛), 햇살(해를 마주 본 면, klx), 하늘빛(바닥, klx)] */
 const SKY=[
  [-6,4.704,0,0,0.476,1.008,2.462,0,0.00544],
  [-4,4.704,0,0,0.511,1.028,2.159,0,0.0475],
  [-2.5,4.704,0,0,0.563,1.035,1.942,0,0.187],
- [-1.5,4.704,0,0,0.591,1.038,1.830,0,0.463],
- [-0.8,4.704,0,0,0.620,1.038,1.746,1.24e-05,0.8],
- [0,3.805,0.267,0,0.665,1.035,1.637,0.0033,1.1],
- [0.7,3.174,0.455,0,0.704,1.033,1.546,0.0407,1.41],
- [1.5,2.693,0.598,0,0.743,1.030,1.459,0.246,1.82],
- [2.5,2.302,0.712,0.017,0.782,1.026,1.380,1.02,2.39],
- [4,1.943,0.809,0.119,0.804,1.026,1.318,3.66,3.29],
- [6,1.685,0.873,0.243,0.803,1.027,1.310,9.54,4.46],
- [8,1.54,0.906,0.343,0.824,1.020,1.316,16.9,5.52],
- [11,1.417,0.931,0.453,0.851,1.01,1.338,28.7,6.9],
- [15,1.329,0.947,0.552,0.838,1.01,1.381,51,8.43],
+ [-1.5,4.704,0,0,0.591,1.038,1.83,0,0.463],
+ [-0.8,4.704,0,0,0.62,1.038,1.746,8.449e-05,0.8],
+ [0,3.587,0.3319,0,0.665,1.035,1.637,0.02385,1.1],
+ [0.7,2.943,0.5233,0,0.704,1.033,1.546,0.1957,1.41],
+ [1.5,2.497,0.656,0,0.743,1.03,1.459,0.8528,1.82],
+ [2.5,2.149,0.757,0.02324,0.782,1.026,1.38,2.69,2.39],
+ [4,1.832,0.8388,0.1484,0.804,1.026,1.318,7.519,3.29],
+ [6,1.606,0.892,0.284,0.803,1.027,1.31,16.2,4.46],
+ [8,1.48,0.9192,0.3866,0.824,1.02,1.316,25.63,5.52],
+ [11,1.373,0.94,0.495,0.851,1.01,1.338,39.3,6.9],
+ [15,1.315,0.95,0.5691,0.838,1.01,1.381,56.88,8.43],
  [20,1.27,0.957,0.631,0.828,1.009,1.419,72.8,9.96],
  [27,1.224,0.964,0.7,0.818,1.008,1.456,84.1,11.6],
  [36,1.193,0.968,0.752,0.81,1.007,1.489,93.2,13.1],
  [50,1.169,0.97,0.796,0.802,1.006,1.522,101,14.7],
  [76,1.153,0.972,0.828,0.795,1.005,1.55,107,16.1]],
  air=al=>{const n=SKY.length-1;let i=0;while(i<n-1&&SKY[i+1][0]<al)i++;const a=SKY[i],b=SKY[i+1],k=Math.max(0,Math.min(1,(al-a[0])/(b[0]-a[0])));return a.map((v,j)=>v+(b[j]-v)*k)};
+/* 눈이 밝기에 익는 정도(Krawczyk 외 2005): 둘레의 평균 밝기(cd/m²)가 v일 때 화면을 얼마나 밝게 보일지. 노을은 한낮보다 실제로 20배쯤 어두워도 눈에는 조금만 어두워 보임 */
+const eye=v=>1.03-2/(2+Math.log10(v+1)),view=(dir,dif)=>1.05*Math.min(1,eye(57*(dif+.5*dir))/eye(3400));
 /* 화면 한계(1)를 넘은 색은 셋을 같은 비율로 줄임. 밝기는 실제와 달라도 색조는 실제 그대로 남음 */
 const clip=c=>{const p=Math.max(1,...c);return c.map(v=>v/p)};
 const SUN=window.SUN={mode:'auto',sky:'clear',pick:'auto',
@@ -135,8 +137,8 @@ function update(){
  SUN.on=al<-.833?1:0;
  SUN.sun=[0,0,0];
  /* dir: 해를 마주 본 면에 닿는 햇빛, dif: 하늘빛과 땅에서 되비친 빛(klx).
-    lv: 눈이 어두운 데 익는 정도를 흉내 낸 화면 밝기. 해를 마주 본 흰 면이 lv가 되게 맞추고, 햇빛과 그늘의 비는 실제 그대로 둠. 전구가 꺼진 동안에는 해가 낮아도 글씨가 보이게 .45 밑으로 내리지 않음 */
- const c=air(al),dir=c[7],dif=c[8]*1.1+.1*dir*Math.sin(Math.max(al,0)*rad),lv=SUN.on?ease(al,-7,3)*.25:.45+ease(al,-1,14)*.6,q=lv/(dir+dif);
+    lv: 해를 마주 본 흰 면의 화면 밝기(view). 햇빛과 그늘의 비는 실제 그대로. 전구가 켜진 뒤에는 전구 바로 아래(5W, 30cm에서 0.4klx)를 1로 보고 하늘빛을 그 비율대로 더함(글씨가 바래지 않게 .4까지) */
+ const c=air(al),dir=c[7],dif=c[8]*1.1+.1*dir*Math.sin(Math.max(al,0)*rad),lv=SUN.on?Math.min(.4,2.6*dif):view(dir,dif),q=lv/(dir+dif);
  SUN.amb=c.slice(4,7).map(v=>v*q*dif);if(q*dir>.0005)SUN.sun=c.slice(1,4).map(v=>v*q*dir);
  const dull=DULL[SUN.sky];if(dull){SUN.sun=[0,0,0];SUN.on=Math.max(SUN.on,dull[2]);SUN.amb=dull[1].map(v=>v*lv*dull[0])}
  const k=ease(al,-3,18)*(dull?dull[3]:1),warm=(1-SUN.on)*(1-ease(al,0,20));
@@ -158,6 +160,13 @@ function wood(){
  for(let j=0,o=0;j<k;j++)for(let i=0;i<n;i++,o+=4){const x=((i+.5)/n-.5)*W/cm,y=((j+.5)/k-.46)*H/cm;d.data.set(SUN.rgb(SUN.post/5*(1+(x*x+y*y)/900)**-1.5,1,1,SUN.face(0,1)),o);d.data[o+3]=255}
  g.putImageData(d,0,0);if(direct)SUN.paint();else root.style.setProperty('--woodlight','url('+pic.toDataURL()+')')}
 SUN.paint=()=>{const c=document.getElementById('woodlight');if(c){c.width=pic.width;c.height=pic.height;c.getContext('2d').drawImage(pic,0,0)}};
+
+/* 시각 슬라이더: 빨리 끌면 손가락을 따라가고, 천천히 끌면 1분씩 움직임. 하루가 200픽셀 남짓에 들어 있어 그냥 두면 못 고르는 시각이 생김 */
+function scrub(r){
+ const box=document.createElement('span');box.className='scrub';r.before(box);box.append(r);let v=0,x=0,t=0,fast=0;
+ const at=e=>{const b=r.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-b.left-14)/(b.width-28)))*r.max},put=n=>{v=Math.max(0,Math.min(+r.max,n));if(+r.value!==Math.round(v)){r.value=Math.round(v);r.dispatchEvent(new Event('input',{bubbles:true}))}};
+ box.onpointerdown=e=>{if(e.button)return;box.setPointerCapture(e.pointerId);v=+r.value;x=e.clientX;t=e.timeStamp;fast=0;const n=at(e);if(Math.abs(n-v)/r.max*(r.clientWidth-28)>18)put(n)};
+ box.onpointermove=e=>{if(!box.hasPointerCapture(e.pointerId))return;const d=e.clientX-x,ms=Math.max(1,e.timeStamp-t);x=e.clientX;t=e.timeStamp;fast+=(Math.abs(d)/ms-fast)*Math.min(1,ms/60);const to=at(e),k=to<=0||to>=+r.max?1:ease(fast,.05,.3),n=v+d*.35*(1-k);put(n+(to-n)*k)}}
 
 /* 스탠드 단추(#lamp)를 누르면 나오는 시간대와 날씨 메뉴 */
 let lamp,menu,dial,knob;
@@ -192,11 +201,7 @@ addEventListener('DOMContentLoaded',()=>{
  const bulb=document.createElement('label'),what=document.createElement('span');watt.className='watt';bulb.className='dial';what.append(icon('bulb'),document.createElement('output'));knob=document.createElement('input');knob.type='range';knob.min=0;knob.max=15;knob.step=1;bulb.append(what,knob);watt.append(bulb);sky.before(watt);
  let hold=0;knob.oninput=()=>{const at=home(),k=at?'watt':'post';SUN[k]=+knob.value;mark();hold||=setTimeout(()=>{hold=0;at?SUN.setWatt(SUN.watt):SUN.setPost(SUN.post)},40)};
  /* 시각 슬라이더: 끄는 동안 글자는 바로, 빛은 조금씩 모아서 바꿈 */
- const row=document.createElement('label'),name=document.createElement('span');row.className='dial';name.title='시각';
- /* 슬라이더가 좁아 손가락으로는 못 고르는 시각이 있어서, 1분씩 옮기는 단추를 둠. 누르고 있으면 계속 옮김 */
- const step=document.createElement('span'),by=(t,l,d)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.title=l;b.setAttribute('aria-label',l);const go=()=>SUN.set(String(((times()[SUN.mode]??+SUN.mode)+d+1440)%1440));let hold=0;const off=()=>{clearTimeout(hold);hold=0};
-  b.onpointerdown=e=>{if(e.button)return;off();go();const more=()=>{go();hold=setTimeout(more,90)};hold=setTimeout(more,450)};b.onpointerup=b.onpointercancel=b.onpointerleave=off;b.oncontextmenu=e=>e.preventDefault();b.onclick=e=>{if(!e.detail)go()};return b};step.className='step';step.append(by('−','1분 앞으로',-1),document.createElement('output'),by('+','1분 뒤로',1));
- name.append(icon('time'),step);dial=document.createElement('input');dial.type='range';dial.min=0;dial.max=1439;dial.step=1;dial.setAttribute('aria-label','시각');row.append(name,dial);hours.append(row);
+ const row=document.createElement('label'),name=document.createElement('span');row.className='dial';name.title='시각';name.append(icon('time'),document.createElement('output'));dial=document.createElement('input');dial.type='range';dial.min=0;dial.max=1439;dial.step=1;dial.setAttribute('aria-label','시각');row.append(name,dial);scrub(dial);hours.append(row);
  let wait=0;dial.oninput=()=>{SUN.mode=dial.value;mark();wait||=setTimeout(()=>{wait=0;SUN.set(SUN.mode)},40)};
  const mine=document.createElement('button');mine.type='button';mine.value='here';mine.append('내 위치 날씨',document.createElement('small'));mine.onclick=here;sky.querySelector('button').after(mine);
  const from=document.createElement('a');from.href='https://open-meteo.com/';from.target='_blank';from.rel='noopener';from.textContent='날씨 자료 Open-Meteo';sky.append(from);const from2=from.cloneNode();from2.href='https://www.rainviewer.com/';from2.textContent='레이더 RainViewer';sky.append(from2);
