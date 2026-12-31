@@ -743,7 +743,7 @@ $('freshgo').onclick=()=>{if(busy)return say('지금 하는 작업이 끝나면 
  renew()};
 document.addEventListener('visibilitychange',check);addEventListener('pageshow',e=>{if(e.persisted)check()});check();setInterval(check,300000);
 function start(){run(async()=>{nav=(await loadNav()).d;render();try{localStorage.setItem('gh',token)}catch(e){}
- $('token').value='';$('login').hidden=true;say('날씨와 시간을 맞추는 중…',true);await SUN.ready(); /* 날씨와 시간이 정해진 다음에 책상을 보여 줌 */
+ $('token').value='';$('login').hidden=true;/* 날씨는 기다리지 않음: 마지막으로 받은 날씨로 바로 열고, 새 날씨가 오면 sun.js가 바꿈 */
  $('app').hidden=$('mode').hidden=$('seek').hidden=$('out').hidden=$('toc').hidden=false;relay();say('');setTimeout(resume,0)})}
 $('in').onclick=()=>{token=$('token').value.trim();start()};
 $('out').onclick=async()=>{if(!await ask('로그아웃','정말 로그아웃하시겠습니까?\n다시 들어오려면 GitHub 토큰을 넣어야 해요.','로그아웃'))return;keep();try{localStorage.removeItem('gh');localStorage.removeItem('gem')}catch(e){}dirty=false;location.reload()};

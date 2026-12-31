@@ -801,10 +801,10 @@ const check1=()=>{const p=enter();ready=p.then(()=>{});ready.catch(()=>{});retur
 /* 성경을 첫 번째에 놓음(한 번만). 책 이름은 바꿀 수 있으므로 kind로 알아봄 */
 const bibleIn=()=>changeNav((m,d)=>{if(!m.some(c=>c.kind==='bible'))m.unshift({title:'성경',kind:'bible',children:[]});d.bible=true});
 const after=()=>{bFlush();bMarksLoad();setTimeout(resume,0)};
-/* 에딧 앱(edit.html)과 같은 순서로 엶: 공책 목록을 받고, 날씨와 시간이 정해진 다음에 책상을 보여 줌.
+/* 에딧 앱(edit.html)과 같은 순서로 엶: 공책 목록을 받으면 바로 책상을 보여 주고, 날씨는 기다리지 않음(마지막으로 받은 날씨로 열고, 새 날씨가 오면 sun.js가 바꿈).
    지난번 목록으로 먼저 여는 방식은 책상이 날씨 준비(sun.js의 DOMContentLoaded)보다 앞서 날씨가 빠져서 되돌림(2026-12-31) */
 try{localStorage.removeItem('diary-nav')}catch(e){}
-function start(){run(async()=>{nav=await check1();if(!nav.bible)await bibleIn();else render();store('diary-gh',token);$('token').value='';$('login').hidden=true;say('날씨와 시간을 맞추는 중…',true);await SUN.ready();opened(true);relay();say('');after()})}
+function start(){run(async()=>{nav=await check1();if(!nav.bible)await bibleIn();else render();store('diary-gh',token);$('token').value='';$('login').hidden=true;opened(true);relay();say('');after()})}
 $('in').onclick=()=>{token=$('token').value.trim();start()};
 $('out').onclick=async()=>{if(!await ask('로그아웃','정말 로그아웃하시겠습니까?\n다시 들어오려면 GitHub 토큰을 넣어야 해요.','로그아웃'))return;keep();try{localStorage.setItem('diary-gh','-');}catch(e){}await bForget();dirty=false;location.reload()};
 setMode(false);
