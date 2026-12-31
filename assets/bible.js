@@ -48,12 +48,14 @@ function bRibbon(i,go){const m=bMarks[i],[n,k]=BRIB[i],b=btn(m.b?BABBR[m.b-1]+' 
 const bHere=()=>{const y=$('bbar').getBoundingClientRect().bottom+14;return+([...$('bverses').querySelectorAll('.bv')].find(r=>r.getBoundingClientRect().bottom>y)?.dataset.v||1)};
 /* 빨간 끈과 파란 끈은 늘 보이고, 나머지는 +를 누르면 하나씩 지금 절에 꽂힘. 빼면 다시 숨음 */
 const BORD=[0,3,1,2,4,5];
-function bRibbons(){const shown=BORD.filter((i,n)=>n<2||bMarks[i].b),next=BORD.find(i=>!shown.includes(i));
- const one=i=>{const n=BRIB[i][0];return bRibbon(i,()=>{if(!bAt)return;const m=bMarks[i],put=()=>{bMarks[i]={b:bAt.b,c:bAt.c,v:bHere(),t:Date.now()};bMarksSave();say(bName(bMarks[i])+'에 '+n+' 책갈피를 꽂았어요.')};
+function bRibbons(){const shown=BORD.filter((i,n)=>n<2||bMarks[i].b),free=BORD.filter(i=>!bMarks[i].b);
+ const stick=i=>{bMarks[i]={b:bAt.b,c:bAt.c,v:bHere(),t:Date.now()};bMarksSave();say(bName(bMarks[i])+'에 '+BRIB[i][0]+' 책갈피를 꽂았어요.')};
+ const one=i=>{const n=BRIB[i][0];return bRibbon(i,()=>{if(!bAt)return;const m=bMarks[i],put=()=>stick(i);
  if(!m.b)return put();const d=$('bmk'),same=m.b===bAt.b&&m.c===bAt.c;$('bmkt').textContent=n+' 책갈피';$('bmkm').textContent=bName(m)+'에 꽂혀 있어요.';
  $('bmkgo').onclick=()=>{d.close();if(same)bRow(m.v)?.scrollIntoView({behavior:still()?'auto':'smooth'});else bOpen(m.b,m.c,m.v)};$('bmkhere').onclick=()=>{d.close();put()};
  $('bmkout').onclick=()=>{d.close();bMarks[i]={b:0,t:Date.now()};bMarksSave();say(n+' 책갈피를 뺐어요.')};d.onclick=e=>{if(e.target===d)d.close()};d.showModal();$('bmkgo').focus()})};
- $('bribs').replaceChildren(...shown.map(one));if(next){const b=btn('+','책갈피 추가: 지금 보는 절에 '+BRIB[next][0]+' 책갈피를 꽂음',()=>one(next).click());b.className='ribadd';b.title='책갈피 추가';$('bribs').append(b)}}
+ $('bribs').replaceChildren(...shown.map(one));if(free.length){const b=btn('+','책갈피 추가: 색을 골라 지금 보는 절에 꽂음',()=>{if(!bAt)return;const d=$('bma');$('bmam').textContent=bName({...bAt,v:bHere()})+'에 꽂을 색을 고르세요.';
+  $('bmc').replaceChildren(...free.map(i=>{const x=btn('',BRIB[i][0]+' 책갈피',()=>{d.close();stick(i)});x.style.setProperty('--k',BRIB[i][1]);x.append(el('i',''),{빨간:'빨강',파란:'파랑'}[BRIB[i][0]]||BRIB[i][0]);return x}));$('bmano').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()};d.showModal()});b.className='ribadd';b.title='책갈피 추가';$('bribs').append(b)}}
 /* 저장소에 못 올리고 이 기기에만 남은 필기를 앱을 열 때 마저 올림 */
 function bFlush(){let keys=[];try{keys=Object.keys(localStorage).filter(k=>k.startsWith('diary-bible:'))}catch(e){}
  for(const k of keys)bChain=bChain.then(async()=>{const [b,c]=k.slice(12).split('-').map(Number);if(bAt?.b===b&&bAt.c===c)return;

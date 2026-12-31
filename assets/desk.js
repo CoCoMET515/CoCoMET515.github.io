@@ -34,7 +34,7 @@ window.deskLayout=(D,P,B)=>{
    P.style.height=L+'px';B.style.marginTop=(L-h)*.45+'px';D.style.setProperty('--t',T+'deg');D.style.height=Math.floor(H)+'px'},
   /* 전구 자리와, 책·칠판·분필 받침에 닿는 빛을 정함 */
   light(){
-   const W=D.clientWidth,h=SUN.lamp(),X=W/2,Y=P.clientHeight*.44-h*.333;if(!W)return;
+   const W=D.clientWidth,h=SUN.lamp(),h0=h,X=W/2,Y=P.clientHeight*.44-h*.333;if(!W)return;
    /* 칠판은 화면과 나란한 면이고 책상은 거기서 T도 기울어 앞으로 나옴. 그래서 3D를 끄면(T=0) 칠판과 책상이 한 평면이 되어 같은 식이 됨.
       py, pz: 칠판 아래 끝을 0으로 본 전구 자리(아래쪽, 앞쪽이 +). (x, y): 칠판 위의 점, (x, s): 책상 위의 점(s는 칠판에서 잰 거리) */
    SUN.shelf={w:W/(h/30),h:board.clientHeight/(h/30)};
@@ -89,7 +89,14 @@ window.deskLayout=(D,P,B)=>{
    this.paint=()=>{const c=layer(wd),pw=wd.offsetWidth,ph=P.clientHeight,z=Math.min(1.5,1600/pw),w=c.width=Math.round(pw*z),h=c.height=Math.round(ph*z),g=c.getContext('2d'),t=document.createElement('canvas'),q=t.getContext('2d');
     g.imageSmoothingQuality='high';g.drawImage(base,0,0,w,h);t.width=w;t.height=h;q.fillStyle='#fff';q.fillRect(0,0,w,h);q.globalCompositeOperation='darken';
     for(const[b,v]of shades)if(!b.classList.contains('out'))q.drawImage(v.c,(v.x-wd.offsetLeft)*z,v.y*z,v.w*z,v.h*z);
-    g.globalCompositeOperation='multiply';g.drawImage(t,0,0)};
+    g.globalCompositeOperation='multiply';g.drawImage(t,0,0);
+    /* 책 밑으로 나온 책갈피(.tails span): 나무 위에 놓여 있으니 그 자리 나무의 빛과 그림자를 그대로 오려 곱함. 책이 기운 만큼 돌려서 맞춤.
+       --tx, --ty: 책갈피가 나무에 드리우는 그림자의 방향(해나 전구의 반대쪽) */
+    for(const b of B.querySelectorAll('.slot:has(.tails)')){const x=B.offsetLeft+b.offsetLeft+b.offsetWidth/2,y=B.offsetTop+b.offsetTop+b.offsetHeight/2,r=parseFloat(b.style.getPropertyValue('--r'))*Math.PI/180||0,e=b.querySelector('.tails');
+     const s=y+b.offsetHeight/2;let u=sunny?-SUN.side:SUN.on?(x-X)/h0:0,v=sunny?SUN.tan*cos-SUN.dz*sin:SUN.on?(s-Y)/h0:0;const n=Math.max(1,Math.hypot(u,v)/1.6);u=u/n*1.4;v=v/n*1.4;
+     e.style.setProperty('--tx',(u*Math.cos(r)+v*Math.sin(r)).toFixed(2)+'px');e.style.setProperty('--ty',(v*Math.cos(r)-u*Math.sin(r)).toFixed(2)+'px');
+     for(const k of e.children){const l=layer(k),f=l.getContext('2d'),Q=2;l.width=Math.max(1,k.offsetWidth*Q);l.height=Math.max(1,k.offsetHeight*Q);
+      f.scale(Q,Q);f.translate(b.offsetWidth/2-e.offsetLeft-k.offsetLeft,b.offsetHeight/2-e.offsetTop-k.offsetTop);f.rotate(-r);f.translate(wd.offsetLeft-x,-y);f.scale(1/z,1/z);f.drawImage(c,0,0)}}};
    this.paint();
    /* 편 태블릿의 그림자 방향 */
    const w=glow.width=sunny?260:96,k=glow.height=Math.max(8,Math.min(160,Math.round(w*H/W))),g=glow.getContext('2d'),m=g.createImageData(w,k);

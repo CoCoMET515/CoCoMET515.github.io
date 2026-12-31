@@ -31,7 +31,9 @@
 #bbar .rib.free{height:24px;min-height:24px;margin-bottom:12px;opacity:.38}#bbar .rib:focus-visible{outline:0;filter:brightness(1.25)}
 .r .ribs{flex-wrap:wrap;margin:6px 0 4px}#list .ribs{padding:4px 0 4px 26px;flex-wrap:wrap}#list .ribs .rib{display:grid;width:auto;min-height:36px;padding:5px 9px 0;background:var(--k);color:#fff;font-size:13px;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 7px),0 100%)}
 #btop{padding-top:14px}
-.tails{position:absolute;z-index:-1;left:20%;right:12%;bottom:-13px;height:26px;pointer-events:none}.tails span{position:absolute;bottom:0;left:calc(var(--n)*16%);width:8px;height:calc(22px + var(--n)*.6px);background:linear-gradient(rgba(0,0,0,.4),transparent 80%),var(--k);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 4px),0 100%)}
+.tails{position:absolute;z-index:-1;left:20%;right:12%;bottom:-13px;height:26px;pointer-events:none;filter:drop-shadow(var(--tx,0) var(--ty,1px) .8px rgba(0,0,0,.5))}.tails span{position:absolute;bottom:0;left:calc(var(--n)*16%);width:8px;height:calc(22px + var(--n)*.6px);background:linear-gradient(rgba(0,0,0,.14),transparent 80%),var(--k);isolation:isolate;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 4px),0 100%)}
+/* 책갈피 색 고르기 */
+#bmc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 16px}#bmc button{display:grid;justify-items:center;gap:7px;min-height:88px;padding:0 0 9px;font-size:15px}#bmc i{width:20px;height:44px;background:linear-gradient(rgba(0,0,0,.22),transparent 45%),var(--k);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 9px),0 100%)}
 #bmkout{margin-right:auto}#bmkgo{background:var(--accent);border-color:var(--accent);color:#fff}
 #bbar .ribadd{flex:none;width:30px;min-width:30px;height:24px;min-height:24px;margin:0 0 12px;padding:0;border:1px dashed currentColor;border-radius:4px;background:none;font-size:16px;line-height:1;opacity:.6;position:relative}#bbar .ribadd::after{content:'';position:absolute;inset:-6px -8px -12px -3px}
 

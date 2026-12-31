@@ -239,7 +239,7 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents,#find,#tagd))>div{disp
 #penc{display:block;width:100%;height:min(50vh,420px);margin:10px 0;box-sizing:border-box;border:1px solid var(--rule);border-radius:6px;background:#fff;touch-action:none;cursor:crosshair}
 #penm{margin:0 0 8px;min-height:1.6em}#penk:not([hidden]){display:block!important;margin-bottom:10px}#pen>div{flex-wrap:wrap}
 </style>
-<script src="/assets/turn.js?v=1"></script><link rel="stylesheet" href="/assets/type.css?v=4"><link rel="stylesheet" href="/assets/desk.css?v=17"><link rel="stylesheet" href="/assets/bible.css?v=6"><script src="/assets/desk.js?v=19"></script></head><body>
+<script src="/assets/turn.js?v=1"></script><link rel="stylesheet" href="/assets/type.css?v=4"><link rel="stylesheet" href="/assets/desk.css?v=17"><link rel="stylesheet" href="/assets/bible.css?v=7"><script src="/assets/desk.js?v=20"></script></head><body>
 <canvas id="woodlight" aria-hidden="true"></canvas><script>SUN.paint()</script>
 <header><div><button id="toc" aria-haspopup="dialog" aria-label="목차" title="목차" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 <div class="brand"><button id="home" title="처음 화면으로">DIARY</button></div>
@@ -268,6 +268,7 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents,#find,#tagd))>div{disp
 <dialog id="tagd" aria-label="태그별 글"><div class="top"><b>태그</b><button id="tagx" aria-label="태그 닫기">✕</button></div><div id="tagl"></div><div id="tagr"></div></dialog>
 <dialog id="dlg"><b id="dt"></b><p id="dm"></p><input id="dn" aria-label="이름" hidden><div><button id="no"></button><button id="ok"></button></div></dialog>
 <dialog id="cold" aria-labelledby="colh"><h2 id="colh" tabindex="-1">공책 편집</h2><section id="colt"><div id="colp" class="book" aria-hidden="true"></div><div id="colr"><label id="coll">이름<input id="coln" autocomplete="off"></label></div></section><section id="colg" role="group" aria-label="색"><section id="cols"></section><button id="colw" aria-label="색 직접 조정" aria-expanded="false" aria-controls="colx"><i></i></button></section><section id="coldots" role="group" aria-label="색 묶음"></section><section id="colx" hidden><section id="colsv" role="slider" tabindex="0" aria-label="진하기와 밝기"><i></i></section><input type="range" id="colhue" min="0" max="360" aria-label="색상"><label>색 번호<input id="colhex" maxlength="7" autocomplete="off" autocapitalize="off" spellcheck="false"></label></section><div><button id="col0">기본색으로</button><button id="colno">취소</button><button id="colok">저장</button></div></dialog>
+<dialog id="bma" aria-labelledby="bmat"><b id="bmat">무슨 색 책갈피를 꽂을까요?</b><p id="bmam"></p><section id="bmc"></section><div><button id="bmano">취소</button></div></dialog>
 <dialog id="bmk" aria-labelledby="bmkt"><b id="bmkt"></b><p id="bmkm"></p><div><button id="bmkout">빼기</button><button id="bmkhere">여기로 옮기기</button><button id="bmkgo">펴기</button></div></dialog>
 <dialog id="eqd" aria-label="수식 편집기"><b>수식 편집기</b> <button id="eqpen">✍ 손으로 쓰기</button><div id="eqf"></div><div id="eqkb"></div><div id="eqp"></div>
 <label>LaTeX 코드<textarea id="eqx" spellcheck="false"></textarea></label>
@@ -282,7 +283,7 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents,#find,#tagd))>div{disp
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="/assets/chalk.js?v=1"></script>
 <script src="/assets/artifact.js?v=3"></script>
-<script src="/assets/bible.js?v=7"></script>
+<script src="/assets/bible.js?v=8"></script>
 <script>
 const pageOf=d=>{const c=d.body.cloneNode(true);c.querySelectorAll('canvas').forEach(x=>x.remove()); /* 캔버스는 그릴 때 크기가 적혀 코드가 같아도 달라 보이므로 뺌 */
  return [...d.querySelectorAll('style')].map(x=>x.textContent).join('')+c.innerHTML.trim()},MINE=pageOf(document); /* 화면이 바뀌기 전의 이 페이지. 새 버전 확인에 씀 */
