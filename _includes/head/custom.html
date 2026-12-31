@@ -20,7 +20,8 @@
 /* 위아래 바 */
 .header,.footer{background:var(--bar) var(--wood) 0 0/760px auto;background-blend-mode:multiply;color:var(--cream)}
 .page__header{position:-webkit-sticky;position:sticky;top:0;z-index:9}
-.header{position:relative;box-shadow:0 4px 14px var(--sh)}
+/* 위 나무판 밑의 그림자는 낮에도 옅어지지 않게 늘 밤과 같은 진하기로 둠 */
+.header{position:relative;box-shadow:0 4px 14px rgba(0,0,0,.7)}
 .header .main,.has-aside .header .main{display:flex;flex-direction:row;align-items:center;max-width:1212px;height:60px;padding:0 16px}
 .header__title{flex:1;height:60px;margin:0}
 .header .header__title>.header__brand{height:60px}
