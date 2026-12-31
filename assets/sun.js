@@ -51,8 +51,9 @@ const SKY=[
 /* 화면 한계(1)를 넘은 색은 셋을 같은 비율로 줄임. 밝기는 실제와 달라도 색조는 실제 그대로 남음 */
 const clip=c=>{const p=Math.max(1,...c);return c.map(v=>v/p)};
 const SUN=window.SUN={mode:'auto',sky:'clear',pick:'auto',
- /* 홈 책상의 둥근 전구 밝기(W). 글 화면의 전구는 늘 15W */
+ /* 전구 밝기(W). watt: 홈 책상의 둥근 전구, post: 글 화면의 나무를 비추는 전구(종이와 글, 시뮬레이터는 그대로). 둘은 따로 담아 둠 */
  watt:5,setWatt(v){SUN.watt=watts(v)??5;try{localStorage.setItem('blog-watt',SUN.watt)}catch(e){}mark();dispatchEvent(new Event('sunchange'))},
+ post:15,setPost(v){SUN.post=watts(v)??15;try{localStorage.setItem('blog-post-watt',SUN.post)}catch(e){}wood();mark()},
  /* 칠판은 남쪽을 봄. 그래서 오른쪽이 동쪽이고, 해는 아침에 오른쪽, 한낮에 등 뒤, 저녁에 왼쪽에 있음.
     side: 해가 있는 쪽(1 오른쪽, -1 왼쪽), 해 쪽으로 옆으로 1cm 갈 때 tan만큼 위로, dz만큼 칠판에서 멀어짐(해가 칠판 뒤에 있으면 -)
     face: 방향이 (0, ny, nz)인 면이 해를 마주 보는 정도(코사인. 등지면 0) */
@@ -149,12 +150,12 @@ function update(){
 
 /* 편집 화면은 보안 설정(CSP)이 그림 주소를 막으므로 <canvas id="woodlight">에 바로 그림(<script data-canvas>) */
 const direct='canvas' in document.currentScript.dataset;
-/* 글 화면의 나무를 비추는 빛 그림(--woodlight). 전구는 화면 가운데(위에서 46%) 위 30cm, 15W. 화면에 고정되고 나무에만 곱함(assets/sun.css). 햇빛은 홈의 2D 책상과 같은 밝기 */
+/* 글 화면의 나무를 비추는 빛 그림(--woodlight). 전구는 화면 가운데(위에서 46%) 위 30cm, SUN.post와트. 화면에 고정되고 나무에만 곱함(assets/sun.css). 햇빛은 홈의 2D 책상과 같은 밝기 */
 const pic=document.createElement('canvas');let size='';
 function wood(){
  const p=document.createElement('div');p.style.cssText='position:fixed;top:0;visibility:hidden;height:100vh;height:100lvh';root.append(p);const H=p.offsetHeight||innerHeight,W=root.clientWidth||innerWidth;p.remove();size=W+'x'+H;
  const cm=SUN.lamp()/30,n=96,k=Math.max(8,Math.min(300,Math.round(n*H/W))),g=pic.getContext('2d');pic.width=n;pic.height=k;const d=g.createImageData(n,k);
- for(let j=0,o=0;j<k;j++)for(let i=0;i<n;i++,o+=4){const x=((i+.5)/n-.5)*W/cm,y=((j+.5)/k-.46)*H/cm;d.data.set(SUN.rgb(3*(1+(x*x+y*y)/900)**-1.5,1,1,SUN.face(0,1)),o);d.data[o+3]=255}
+ for(let j=0,o=0;j<k;j++)for(let i=0;i<n;i++,o+=4){const x=((i+.5)/n-.5)*W/cm,y=((j+.5)/k-.46)*H/cm;d.data.set(SUN.rgb(SUN.post/5*(1+(x*x+y*y)/900)**-1.5,1,1,SUN.face(0,1)),o);d.data[o+3]=255}
  g.putImageData(d,0,0);if(direct)SUN.paint();else root.style.setProperty('--woodlight','url('+pic.toDataURL()+')')}
 SUN.paint=()=>{const c=document.getElementById('woodlight');if(c){c.width=pic.width;c.height=pic.height;c.getContext('2d').drawImage(pic,0,0)}};
 
@@ -175,7 +176,7 @@ function mark(){
  for(const b of menu.querySelectorAll('.sky button'))b.setAttribute('aria-pressed',b.value==='here'?!!place&&SUN.pick==='auto':b.value===SUN.pick);
  $('.hours small').textContent='지금 '+clock(t.auto);$('.sky small').textContent=(place?'내 위치 ':'서울 ')+(now?SKIES[now]:SUN.pick!=='auto'?'날씨':lost?'못 받음':'받는 중');$('[value=here] small').textContent=finding?'찾는 중':nope||(place?'켜짐':'꺼짐');
  dial.value=m;dial.setAttribute('aria-valuetext',clock(m));$('output').textContent=clock(m);
- const lit=SUN.on>.02;$('.watt').hidden=!at;knob.value=SUN.watt;knob.disabled=!lit;knob.setAttribute('aria-valuetext',SUN.watt+'와트');$('.watt output').textContent=lit?SUN.watt?SUN.watt+'W':'끔':'낮에는 꺼져요';
+ const lit=SUN.on>.02;w=at?SUN.watt:SUN.post;knob.value=w;knob.disabled=!lit;knob.setAttribute('aria-label',(at?'책상':'글')+' 전구 밝기');knob.parentNode.title=(at?'책상':'글')+' 전구 밝기';knob.setAttribute('aria-valuetext',w+'와트');$('.watt output').textContent=(at?'책상 ':'글 ')+(lit?w?w+'W':'끔':'전구는 낮에 꺼져요');
  /* 슬라이더 바탕: 밤, 해 뜰 때, 낮, 해 질 때의 하늘색 */
  const p=v=>(v/14.4).toFixed(1)+'%';dial.style.setProperty('--day',`linear-gradient(90deg,#1c2440 ${p(t.rise-50)},#e59a5b ${p(t.rise+10)},#a9cbe6 ${p(t.rise+100)},#a9cbe6 ${p(t.set-100)},#e59a5b ${p(t.set-10)},#1c2440 ${p(t.set+50)})`)}
 function open(v){
@@ -188,8 +189,8 @@ addEventListener('DOMContentLoaded',()=>{
   for(const k in names){const b=document.createElement('button');b.type='button';b.value=k;if(ICON[k]){b.append(icon(k));b.title=names[k];b.setAttribute('aria-label',names[k])}else b.append(names[k]);if(k==='auto')b.append(document.createElement('small'));b.onclick=()=>pick(k);d.append(b)}menu.append(d);return d},
   hours=part('hours','시간',NAME,SUN.set),watt=document.createElement('div'),sky=part('sky','날씨',SKIES,SUN.setSky);
  /* 전구 밝기 슬라이더 */
- const bulb=document.createElement('label'),what=document.createElement('span');watt.className='watt';bulb.className='dial';what.title='전구 밝기';what.append(icon('bulb'),document.createElement('output'));knob=document.createElement('input');knob.type='range';knob.min=0;knob.max=15;knob.step=1;knob.setAttribute('aria-label','전구 밝기');bulb.append(what,knob);watt.append(bulb);sky.before(watt);
- let hold=0;knob.oninput=()=>{SUN.watt=+knob.value;mark();hold||=setTimeout(()=>{hold=0;SUN.setWatt(SUN.watt)},40)};
+ const bulb=document.createElement('label'),what=document.createElement('span');watt.className='watt';bulb.className='dial';what.append(icon('bulb'),document.createElement('output'));knob=document.createElement('input');knob.type='range';knob.min=0;knob.max=15;knob.step=1;bulb.append(what,knob);watt.append(bulb);sky.before(watt);
+ let hold=0;knob.oninput=()=>{const at=home(),k=at?'watt':'post';SUN[k]=+knob.value;mark();hold||=setTimeout(()=>{hold=0;at?SUN.setWatt(SUN.watt):SUN.setPost(SUN.post)},40)};
  /* 시각 슬라이더: 끄는 동안 글자는 바로, 빛은 조금씩 모아서 바꿈 */
  const row=document.createElement('label'),name=document.createElement('span');row.className='dial';name.title='시각';name.append(icon('time'),document.createElement('output'));dial=document.createElement('input');dial.type='range';dial.min=0;dial.max=1435;dial.step=5;dial.setAttribute('aria-label','시각');row.append(name,dial);hours.append(row);
  let wait=0;dial.oninput=()=>{SUN.mode=dial.value;mark();wait||=setTimeout(()=>{wait=0;SUN.set(SUN.mode)},40)};
@@ -206,7 +207,7 @@ addEventListener('DOMContentLoaded',()=>{
 let wait;addEventListener('resize',()=>{if(menu&&!menu.hidden)open(false);clearTimeout(wait);wait=setTimeout(()=>{if(size.split('x')[0]!=(root.clientWidth||innerWidth))wood()},120)});
 setInterval(()=>{if(!document.hidden)update()},6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
 /* 다른 탭에서 바꾼 것도 따라감 */
-addEventListener('storage',e=>{if(e.key==='blog-time'&&mode(e.newValue)){SUN.mode=mode(e.newValue);update()}if(e.key==='blog-watt'&&watts(e.newValue)!==null)SUN.setWatt(e.newValue);if(e.key==='blog-place'){place=spot(e.newValue);update()}if(e.key==='blog-weather-now7'){hear(e.newValue);update()}if(e.key==='blog-weather'&&SKIES[e.newValue]){SUN.pick=e.newValue;update()}});
-let saved;try{saved=localStorage.getItem('blog-time')}catch(e){}if(mode(saved))SUN.mode=mode(saved);try{place=spot(localStorage.getItem('blog-place'));hear(localStorage.getItem('blog-weather-now7'));saved=localStorage.getItem('blog-weather')}catch(e){saved=null}if(SKIES[saved])SUN.pick=saved;try{SUN.watt=watts(localStorage.getItem('blog-watt'))??5}catch(e){}
+addEventListener('storage',e=>{if(e.key==='blog-time'&&mode(e.newValue)){SUN.mode=mode(e.newValue);update()}if(e.key==='blog-watt'&&watts(e.newValue)!==null)SUN.setWatt(e.newValue);if(e.key==='blog-post-watt'&&watts(e.newValue)!==null)SUN.setPost(e.newValue);if(e.key==='blog-place'){place=spot(e.newValue);update()}if(e.key==='blog-weather-now7'){hear(e.newValue);update()}if(e.key==='blog-weather'&&SKIES[e.newValue]){SUN.pick=e.newValue;update()}});
+let saved;try{saved=localStorage.getItem('blog-time')}catch(e){}if(mode(saved))SUN.mode=mode(saved);try{place=spot(localStorage.getItem('blog-place'));hear(localStorage.getItem('blog-weather-now7'));saved=localStorage.getItem('blog-weather')}catch(e){saved=null}if(SKIES[saved])SUN.pick=saved;try{SUN.watt=watts(localStorage.getItem('blog-watt'))??5;SUN.post=watts(localStorage.getItem('blog-post-watt'))??15}catch(e){}
 update();
 }
