@@ -5,11 +5,11 @@
 <title>EDIT</title>
 <!-- 시간대(blog-time) 설정은 블로그와 함께 씀 -->
 <script src="/assets/sun.js?v=27" data-canvas></script><script src="/assets/weather.js?v=2"></script><link rel="stylesheet" href="/assets/sun.css?v=6">
-<link rel="icon" href="/assets/admin-icon.svg?v=10" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/assets/admin-icon.png?v=10">
-<link rel="manifest" href="/assets/edit.webmanifest?v=10">
+<link rel="icon" href="/assets/admin-icon.svg?v=11" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/admin-icon.png?v=11">
+<link rel="manifest" href="/assets/edit.webmanifest?v=11">
 <meta name="theme-color" content="#4a2917">
-<meta name="apple-mobile-web-app-title" content="EDITOR">
+<meta name="apple-mobile-web-app-title" content="SIMULATOR">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap">
 <link rel="stylesheet" href="/assets/artifact.css?v=5">
@@ -35,12 +35,16 @@ header>div{display:flex;align-items:center;max-width:1212px;height:60px;margin:a
 header button,header a{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:44px;min-width:44px;padding:0 10px;border:0;border-radius:8px;background:none;color:inherit;font-size:15px;white-space:nowrap;text-decoration:none}
 header svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 header .brand{flex:1;display:flex;align-items:center;min-width:0;font-size:20px;font-weight:700;white-space:nowrap}
+header .brand svg{overflow:visible;width:32px;height:32px;margin-right:12px;fill:var(--cream);stroke:none}
+/* 보기 모드는 블로그와 같은 이름, 편집 모드는 EDIT */
+header .brand .inview{display:none;font-weight:400}[data-mode=view] header .brand .inview{display:inline}[data-mode=view] header .brand .inedit{display:none}
 header #home{gap:0;margin:0 -8px;padding:0 8px;font-size:inherit;font-weight:inherit}
 #toc{margin:0 16px 0 -10px;font-size:16px;font-weight:700}
 @media(hover:hover){header button:hover,header a:hover{background:rgba(255,235,205,.15)}}
 header :focus-visible,#desk :focus-visible,#board :focus-visible{outline:3px solid #ffcf6b;outline-offset:2px}
+@media(max-width:380px){header .brand svg{width:22px;height:22px;margin-right:5px}}
 #mode .toedit,[data-mode=view] #mode .toview{display:none}[data-mode=view] #mode .toedit{display:inline}
-@media(max-width:760px){header>div{padding:0 6px 0 12px}header .brand{font-size:17px}header #home{margin:0;padding:0}#toc{margin:0 2px 0 -10px}header button,header a{min-width:38px;padding:0 7px}}
+@media(max-width:760px){header>div{padding:0 6px 0 12px}header .brand{font-size:17px}header .brand svg{width:26px;height:26px;margin-right:7px}header #home{margin:0;padding:0}#toc{margin:0 2px 0 -10px}header button,header a{min-width:38px;padding:0 7px}}
 /* 알림: 어디까지 내려가 있어도 화면 위쪽에 떠 있음 */
 #msg{position:fixed;z-index:60;top:calc(72px + env(safe-area-inset-top) + var(--vt,0px));left:50%;transform:translateX(-50%);width:max-content;max-width:min(560px,calc(100% - 24px));margin:0;padding:12px 22px;color:#fff6e6;background:#5a2f18;border:1px solid #c89a6a;border-radius:10px;box-shadow:0 8px 24px rgba(35,14,0,.5);font-weight:600;text-align:center;overflow-wrap:anywhere;cursor:pointer;transition:opacity .25s,visibility .25s}
 #msg:empty,#msg.off{opacity:0;visibility:hidden}
@@ -233,7 +237,7 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents,#find,#tagd))>div{disp
 <script src="/assets/turn.js?v=1"></script><link rel="stylesheet" href="/assets/type.css?v=4"><link rel="stylesheet" href="/assets/desk.css?v=18"><script src="/assets/desk.js?v=22"></script></head><body>
 <canvas id="woodlight" aria-hidden="true"></canvas><script>SUN.paint()</script>
 <header><div><button id="toc" aria-haspopup="dialog" aria-label="목차" title="목차" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-<div class="brand"><button id="home" title="처음 화면으로">EDIT</button></div>
+<div class="brand"><button id="home" title="처음 화면으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.7,22.3c5.7-5.7,11.3-5.7,17,0c3.3-3.3,3.5-5.3,0.8-6c2.7,0.7,3.5-1.1,2.3-5.6s-3.3-5.2-6.3-2.1c3-3,2.3-5.2-2.1-6.3S7,1.8,7.7,4.6C7,1.8,5,2.1,1.7,5.3C7.3,11,7.3,16.7,1.7,22.3"/></svg><span class="inview">CoCoMET515</span><span class="inedit">EDIT</span></button></div>
 <button id="seek" aria-label="글 찾기" title="글 찾기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg></button>
 <button id="mode" hidden><svg class="toview" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg><svg class="toedit" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></svg></button>
 <button id="lamp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21h10M11 21v-6L6 9l5-5"/><path class="glow" d="m10 3 9 6-7 4z"/></svg></button>
@@ -743,6 +747,6 @@ function start(){run(async()=>{nav=(await loadNav()).d;render();try{localStorage
  $('app').hidden=$('mode').hidden=$('seek').hidden=$('out').hidden=$('toc').hidden=false;relay();say('');setTimeout(resume,0)})}
 $('in').onclick=()=>{token=$('token').value.trim();start()};
 $('out').onclick=async()=>{if(!await ask('로그아웃','정말 로그아웃하시겠습니까?\n다시 들어오려면 GitHub 토큰을 넣어야 해요.','로그아웃'))return;keep();try{localStorage.removeItem('gh');localStorage.removeItem('gem')}catch(e){}dirty=false;location.reload()};
-setMode(false);
+setMode(true); /* 블로그와 같은 보기 모드로 시작하고, 위쪽 연필을 누르면 편집 모드 */
 if(token){SUN.ready();start()} /* 날씨는 공책 목록과 함께 미리 물음 */
 </script></body></html>

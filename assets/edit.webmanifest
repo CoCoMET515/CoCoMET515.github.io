@@ -1,7 +1,7 @@
 {
   "id": "/edit.html",
-  "name": "EDITOR",
-  "short_name": "EDITOR",
+  "name": "SIMULATOR",
+  "short_name": "SIMULATOR",
   "lang": "ko",
   "start_url": "/edit.html",
   "scope": "/edit",
@@ -9,8 +9,8 @@
   "theme_color": "#4a2917",
   "background_color": "#000000",
   "icons": [
-    { "src": "/assets/edit-192.png?v=10", "sizes": "192x192", "type": "image/png" },
-    { "src": "/assets/edit-512.png?v=10", "sizes": "512x512", "type": "image/png" },
-    { "src": "/assets/edit-mask.png?v=10", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "/assets/edit-192.png?v=11", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/edit-512.png?v=11", "sizes": "512x512", "type": "image/png" },
+    { "src": "/assets/edit-mask.png?v=11", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
