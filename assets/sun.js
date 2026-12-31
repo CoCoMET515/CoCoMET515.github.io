@@ -78,12 +78,12 @@ const home=()=>root.dataset.page?root.dataset.page==='home':!!document.getElemen
 const watts=v=>/^\d{1,2}$/.test(v)&&+v<=15?+v:null;
 /* 고른 시각: 이름이거나 분(0~1439). 옛 이름은 분으로 바꿈 */
 const mode=m=>NAME[m]?m:m==='dawn'||m==='dusk'?String(times()[m]):/^\d{1,4}$/.test(m)&&+m<1440?String(+m):'';
-/* 자동 날씨: 지금 날씨 번호(WMO)와 구름 양(%)을 Open-Meteo에서 받음. 예보 모델 넷(일본, 유럽, 독일, 미국)의 값을 모아 정하고(vote), 실패하면 모델을 정하지 않고 한 번 더 물음. 기상청 모델(kma_seamless)은 2026년 3월부터 Open-Meteo에서 갱신이 멈춰 쓰지 않음. 15분에 한 번만 묻고 blog-weather-now3에 담아 둠. 3시간이 지난 것은 쓰지 않고, 모르면 맑음.
+/* 자동 날씨: 지금 날씨 번호(WMO)와 구름 양(%)을 Open-Meteo에서 받음. 예보 모델 넷(일본, 유럽, 독일, 미국)의 값을 모아 정하고(vote), 실패하면 모델을 정하지 않고 한 번 더 물음. 기상청 모델(kma_seamless)은 2026년 3월부터 Open-Meteo에서 갱신이 멈춰 쓰지 않음. 15분에 한 번만 묻고 blog-weather-now4에 담아 둠. 3시간이 지난 것은 쓰지 않고, 모르면 맑음.
    번호: 0~2 맑음(구름 조금. 다만 구름이 60% 이상이면 기상청의 '구름많음'처럼 흐림), 3 흐림, 45~48 안개, 51~67·80~82 비, 71~77·85~86 눈, 95~99 뇌우 */
 const FROM=models=>{const[a,b]=(place||'37.57,126.98').split(',');return`https://api.open-meteo.com/v1/forecast?latitude=${a}&longitude=${b}&current=weather_code,cloud_cover${models}`},
  kind=(n,c)=>n>=71&&n<=77||n===85||n===86?'snow':n>=51?'rain':n>=3||c>=60?'cloud':'clear';
-/* 모델의 절반 이상이 비나 눈이라고 하면 그중 많은 쪽, 아니면 절반 이상이 흐림일 때 흐림 */
-const vote=v=>{const k=v.map(x=>kind(...x)),n=t=>k.filter(x=>x===t).length,wet=n('rain')+n('snow'),half=v.length/2;return wet>=half?n('snow')>=n('rain')?'snow':'rain':wet+n('cloud')>=half?'cloud':'clear'};
+/* 모델이 절반 넘게 비나 눈이라고 하면 그중 많은 쪽, 아니면 (비와 눈까지 합쳐) 절반 이상이 흐림일 때 흐림 */
+const vote=v=>{const k=v.map(x=>kind(...x)),n=t=>k.filter(x=>x===t).length,wet=n('rain')+n('snow'),half=v.length/2;return wet>half?n('snow')>=n('rain')?'snow':'rain':wet+n('cloud')>=half?'cloud':'clear'};
 let live=null,asked=0,lost=false;
 /* 내 위치: 단추를 눌렀을 때만 물어봄. 약 10km 단위로 뭉뚱그려(소수 한 자리) 이 기기의 blog-place에만 담고, 날씨를 물을 때만 보냄. 비어 있으면 서울 */
 let place='',finding=false,nope='';const spot=v=>/^-?\d{1,2}\.\d,-?\d{1,3}\.\d$/.test(v||'')?v:'';
@@ -94,7 +94,7 @@ function ask(){
  if(p)try{navigator.permissions.query({name:'geolocation'}).then(s=>{if(s.state==='granted'&&place)locate()}).catch(()=>{})}catch(e){}
  const get=models=>fetch(FROM(models),{credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.json()).then(d=>{const v=Object.keys(d.current).filter(k=>k.startsWith('weather_code')&&Number.isFinite(d.current[k])).map(k=>[d.current[k],d.current[k.replace('weather_code','cloud_cover')]]);if(!v.length)throw 0;return vote(v)});
  get('&models=jma_seamless,ecmwf_ifs025,icon_seamless,gfs_seamless').catch(()=>get('')).then(k=>{if(p!==place)return;
-  live={k,at:Date.now(),p};lost=false;try{localStorage.setItem('blog-weather-now3',JSON.stringify(live))}catch(e){}update()}).catch(()=>{if(p===place){lost=true;mark()}})}
+  live={k,at:Date.now(),p};lost=false;try{localStorage.setItem('blog-weather-now4',JSON.stringify(live))}catch(e){}update()}).catch(()=>{if(p===place){lost=true;mark()}})}
 function settle(v){if(v===place)return mark();place=v;asked=0;lost=false;try{v?localStorage.setItem('blog-place',v):localStorage.removeItem('blog-place')}catch(e){}update()}
 function locate(){
  if(finding)return;if(!navigator.geolocation){nope='쓸 수 없음';return mark()}finding=true;nope='';mark();
@@ -140,10 +140,11 @@ SUN.paint=()=>{const c=document.getElementById('woodlight');if(c){c.width=pic.wi
 let lamp,menu,dial,knob;
 /* 메뉴의 단색 그림. 공책 표지 그림(_includes/book-art.html)처럼 한 가지 색(메뉴 글씨색) 선으로 그리고, 덜 중요한 선은 흐리게. 뜻은 단추와 슬라이더의 이름(aria-label)과 title에 글로 적어 둠. */
 const CLOUD='M7 17.5a4 4 0 0 1-.4-8 5.6 5.6 0 0 1 10.8-1.1 4.6 4.6 0 0 1-.4 9.1z',LOW='M7 14.5a4 4 0 0 1-.4-8 5.6 5.6 0 0 1 10.8-1.1 4.6 4.6 0 0 1-.4 9.1z',RAYS='M12 2v2.6M12 19.4V22M2 12h2.6M19.4 12H22M4.9 4.9l1.9 1.9M17.2 17.2l1.9 1.9M4.9 19.1l1.9-1.9M17.2 6.8l1.9-1.9',
- ICON={day:'<path d="M6.8 17a5.2 5.2 0 0 1 10.4 0"/><path d="M12 5.4v3M4.6 9.4l2 1.9M19.4 9.4l-2 1.9" opacity=".7"/><path d="M2 17h20M7 20.5h10"/>',night:'<path d="M18.6 15A8 8 0 0 1 9 5.4a8 8 0 1 0 9.6 9.6z"/><path d="M17 4v4M15 6h4M20.6 10.4v2M19.6 11.4h2" opacity=".7"/>',
+ SUNNY=`<circle cx="12" cy="12" r="4.3"/><path d="${RAYS}" opacity=".7"/>`,
+ ICON={day:SUNNY,night:'<path d="M20 14.4A8.6 8.6 0 0 1 9.6 4a8.6 8.6 0 1 0 10.4 10.4z"/>',
   time:'<circle cx="12" cy="12" r="9"/><path d="M12 6.8V12l3.6 2.2"/>',bulb:'<path d="M9 17.5h6M10 21h4M9 17.5c0-2.4-3-3.6-3-7.5a6 6 0 0 1 12 0c0 3.9-3 5.1-3 7.5z"/>',
-  clear:`<circle cx="12" cy="12" r="4.3"/><path d="${RAYS}" opacity=".7"/>`,cloud:`<path d="${CLOUD}"/>`,rain:`<path d="${LOW}"/><path opacity=".7" d="m8.2 17.8-1.3 3.4M12.6 17.8l-1.3 3.4M17 17.8l-1.3 3.4"/>`,
-  snow:`<path d="${LOW}"/><path stroke-width="1.3" opacity=".8" d="M8.4 16.8v5.2M6.15 18.1l4.5 2.6M10.65 18.1l-4.5 2.6M16.2 16.8v5.2M13.95 18.1l4.5 2.6M18.45 18.1l-4.5 2.6"/>`},
+  clear:SUNNY,cloud:`<path d="${CLOUD}"/>`,rain:`<path d="${LOW}"/><path opacity=".7" d="m8.2 17.8-1.3 3.4M12.6 17.8l-1.3 3.4M17 17.8l-1.3 3.4"/>`,
+  snow:`<path stroke-width="1.5" d="M12 12L12 2.4M9.73 4.14L12 6.1L14.27 4.14M12 12L20.31 7.2M17.67 6.1L17.11 9.05L19.94 10.04M12 12L20.31 16.8M19.94 13.96L17.11 14.95L17.67 17.9M12 12L12 21.6M14.27 19.86L12 17.9L9.73 19.86M12 12L3.69 16.8M6.33 17.9L6.89 14.95L4.06 13.96M12 12L3.69 7.2M4.06 10.04L6.89 9.05L6.33 6.1"/>`},
  icon=k=>{const t=document.createElement('template');t.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;return t.content.firstChild};
 function mark(){
  if(!lamp)return;const at=home(),t=times(),m=t[SUN.mode]??+SUN.mode,now=real(),$=q=>menu.querySelector(q);
@@ -181,7 +182,7 @@ addEventListener('DOMContentLoaded',()=>{
 let wait;addEventListener('resize',()=>{if(menu&&!menu.hidden)open(false);clearTimeout(wait);wait=setTimeout(()=>{if(size.split('x')[0]!=(root.clientWidth||innerWidth))wood()},120)});
 setInterval(()=>{if(!document.hidden)update()},6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
 /* 다른 탭에서 바꾼 것도 따라감 */
-addEventListener('storage',e=>{if(e.key==='blog-time'&&mode(e.newValue)){SUN.mode=mode(e.newValue);update()}if(e.key==='blog-watt'&&watts(e.newValue)!==null)SUN.setWatt(e.newValue);if(e.key==='blog-place'){place=spot(e.newValue);update()}if(e.key==='blog-weather-now3'){hear(e.newValue);update()}if(e.key==='blog-weather'&&SKIES[e.newValue]){SUN.pick=e.newValue;update()}});
-let saved;try{saved=localStorage.getItem('blog-time')}catch(e){}if(mode(saved))SUN.mode=mode(saved);try{place=spot(localStorage.getItem('blog-place'));hear(localStorage.getItem('blog-weather-now3'));saved=localStorage.getItem('blog-weather')}catch(e){saved=null}if(SKIES[saved])SUN.pick=saved;try{SUN.watt=watts(localStorage.getItem('blog-watt'))??5}catch(e){}
+addEventListener('storage',e=>{if(e.key==='blog-time'&&mode(e.newValue)){SUN.mode=mode(e.newValue);update()}if(e.key==='blog-watt'&&watts(e.newValue)!==null)SUN.setWatt(e.newValue);if(e.key==='blog-place'){place=spot(e.newValue);update()}if(e.key==='blog-weather-now4'){hear(e.newValue);update()}if(e.key==='blog-weather'&&SKIES[e.newValue]){SUN.pick=e.newValue;update()}});
+let saved;try{saved=localStorage.getItem('blog-time')}catch(e){}if(mode(saved))SUN.mode=mode(saved);try{place=spot(localStorage.getItem('blog-place'));hear(localStorage.getItem('blog-weather-now4'));saved=localStorage.getItem('blog-weather')}catch(e){saved=null}if(SKIES[saved])SUN.pick=saved;try{SUN.watt=watts(localStorage.getItem('blog-watt'))??5}catch(e){}
 update();
 }
