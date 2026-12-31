@@ -104,11 +104,13 @@ function update(){
  ask();SUN.sky=!home()?'clear':SUN.pick==='auto'?real()||'clear':SUN.pick;
  const t=times()[SUN.mode]??+SUN.mode,[al,az]=sunAt(t),key=SUN.mode+SUN.sky+al.toFixed(2)+'/'+az.toFixed(3);if(key===last)return mark();last=key;
  const ex=Math.sin(az),wide=Math.max(.02,Math.abs(ex));
- SUN.al=al;SUN.side=ex<0?-1:1;SUN.tan=Math.tan(Math.max(al,.2)*rad)/wide;SUN.dz=-Math.cos(az)/wide;SUN.on=1-ease(al,1,5);
+ SUN.al=al;SUN.side=ex<0?-1:1;SUN.tan=Math.tan(Math.max(al,.2)*rad)/wide;SUN.dz=-Math.cos(az)/wide;
+ /* 전구는 해가 진 뒤부터 뜨기 전까지 켬(-0.833도: 해의 위쪽 끝이 지평선에 닿을 때) */
+ SUN.on=al<-.833?1:0;
  SUN.sun=[0,0,0];
  /* dir: 해를 마주 본 면에 닿는 햇빛, dif: 하늘빛과 땅에서 되비친 빛(klx).
-    lv: 눈이 어두운 데 익는 정도를 흉내 낸 화면 밝기. 해를 마주 본 흰 면이 lv가 되게 맞추고, 햇빛과 그늘의 비는 실제 그대로 둠 */
- const c=air(al),dir=c[7],dif=c[8]*1.1+.1*dir*Math.sin(Math.max(al,0)*rad),lv=ease(al,-7,3)*.25+ease(al,-1,14)*.8,q=lv/(dir+dif);
+    lv: 눈이 어두운 데 익는 정도를 흉내 낸 화면 밝기. 해를 마주 본 흰 면이 lv가 되게 맞추고, 햇빛과 그늘의 비는 실제 그대로 둠. 전구가 꺼진 동안에는 해가 낮아도 글씨가 보이게 .45 밑으로 내리지 않음 */
+ const c=air(al),dir=c[7],dif=c[8]*1.1+.1*dir*Math.sin(Math.max(al,0)*rad),lv=SUN.on?ease(al,-7,3)*.25:.45+ease(al,-1,14)*.6,q=lv/(dir+dif);
  SUN.amb=c.slice(4,7).map(v=>v*q*dif);if(q*dir>.0005)SUN.sun=c.slice(1,4).map(v=>v*q*dir);
  const dull=DULL[SUN.sky];if(dull){SUN.sun=[0,0,0];SUN.on=Math.max(SUN.on,dull[2]);SUN.amb=dull[1].map(v=>v*lv*dull[0])}
  const k=ease(al,-3,18)*(dull?dull[3]:1),warm=(1-SUN.on)*(1-ease(al,0,20));
