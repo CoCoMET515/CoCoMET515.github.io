@@ -27,7 +27,7 @@ window.deskLayout=(D,P,B)=>{
    P.style.height=D.style.height=B.style.marginTop=B.style.maxWidth='';
    const on=deep(),near=innerWidth>600?.27:.18;
    if(on)B.style.maxWidth=Math.min(1212,D.clientWidth*(1-near))+'px'; /* 앞쪽은 1/(1-near)배까지 커 보이므로 그만큼 좁게 놓음 */
-   const h=B.offsetHeight,open=innerWidth>600?390:(D.clientWidth-20)/2*4.15/3+36,want=Math.max(open,root.clientHeight-D.getBoundingClientRect().top-scrollY-foot);
+   const h=B.offsetHeight,open=innerWidth>600?390:(D.clientWidth-20)/2*4.15/3+36,want=Math.max(open,Math.max(root.clientHeight,parseFloat(getComputedStyle(document.body).minHeight)||0)-D.getBoundingClientRect().top-scrollY-foot);
    if(!on){const H=Math.floor(Math.max(h,want));D.style.height=H+'px';B.style.marginTop=(H-h)*.15+'px';return}
    let L=h;const tilt=()=>{T=Math.min(48,Math.asin(Math.min(1,near*EYE/L))*180/Math.PI);return project(0,L)[1]};
    let H=tilt();while(H<want&&L<4000){L+=6;H=tilt();if(H>want)H=want}

@@ -78,7 +78,7 @@ const home=()=>root.dataset.page?root.dataset.page==='home':!!document.getElemen
 const watts=v=>/^\d{1,2}$/.test(v)&&+v<=15?+v:null;
 /* 고른 시각: 이름이거나 분(0~1439). 옛 이름은 분으로 바꿈 */
 const mode=m=>NAME[m]?m:m==='dawn'||m==='dusk'?String(times()[m]):/^\d{1,4}$/.test(m)&&+m<1440?String(+m):'';
-/* 자동 날씨: 지금 날씨 번호(WMO)와 구름 양(%)을 Open-Meteo에서 받음. 예보 모델 넷(일본, 유럽, 독일, 미국)의 값을 모아 정하고(vote), 실패하면 모델을 정하지 않고 한 번 더 물음. 지금 비나 눈이 오는지는 레이더(radar)를 먼저 믿음. 기상청 모델(kma_seamless)은 2026년 3월부터 Open-Meteo에서 갱신이 멈춰 쓰지 않음. 15분에 한 번만 묻고 blog-weather-now7에 담아 둠. 3시간이 지난 것은 쓰지 않고, 모르면 맑음.
+/* 자동 날씨: 지금 날씨 번호(WMO)와 구름 양(%)을 Open-Meteo에서 받음. 예보 모델 넷(일본, 유럽, 독일, 미국)의 값을 모아 정하고(vote), 실패하면 모델을 정하지 않고 한 번 더 물음. 지금 비나 눈이 오는지는 레이더(radar)를 먼저 믿음. 기상청 모델(kma_seamless)은 2026년 3월부터 Open-Meteo에서 갱신이 멈춰 쓰지 않음. 10분에 한 번만(앱을 열 때는 3분) 묻고 blog-weather-now7에 담아 둠. 3시간이 지난 것은 쓰지 않고, 모르면 맑음.
    번호: 0~2 맑음(구름 조금. 다만 구름이 80% 이상이면 흐림), 3 흐림, 45~48 안개, 51~67·80~82 비, 71~77·85~86 눈, 95~99 뇌우 */
 const FROM=models=>{const[a,b]=(place||'37.57,126.98').split(',');return`https://api.open-meteo.com/v1/forecast?latitude=${a}&longitude=${b}&hourly=weather_code,cloud_cover,temperature_2m&forecast_hours=2${models}`},
  kind=(n,c)=>n>=71&&n<=77||n===85||n===86?'snow':n>=51?'rain':n>=3||c>=80?'cloud':'clear';
@@ -96,22 +96,27 @@ const radar=async p=>{try{const[a,b]=(p||'37.57,126.98').split(',').map(Number),
  const t=c.getContext('2d',{willReadFrequently:true});t.drawImage(im,0,0,256,256);const l=Math.max(0,Math.min(243,Math.floor((x-X)*256)-6)),u=Math.max(0,Math.min(243,Math.floor((y-Y)*256)-6)),q=t.getImageData(l,u,13,13).data;let snow=0,rain=0;
  for(let i=0;i<q.length;i+=4){const w=q[i+2]>=248&&q[i]<212;if(w&&q[i+3]>=185)snow++;else if(!w&&q[i+3]>=145)rain++}
  const all=q.length/4,wet=snow+rain;return wet>=all/4?snow>=wet*.3?'snow':'rain':wet<all*.05&&a>33&&a<38.7&&b>124.5&&b<131?'no':''}catch(e){return''}};
-let live=null,asked=0,lost=false,job=null;
+let live=null,asked=0,lost=false,job=null,soon=false; /* soon: 앱을 막 열어 책상이 나오기를 기다리는 중(SUN.ready) */
 /* 내 위치: 단추를 눌렀을 때만 물어봄. 약 10km 단위로 뭉뚱그려(소수 한 자리) 이 기기의 blog-place에만 담고, 날씨를 물을 때만 보냄. 비어 있으면 서울 */
 let place='',finding=false,nope='';const spot=v=>/^-?\d{1,2}\.\d,-?\d{1,3}\.\d$/.test(v||'')?v:'';
 const hear=s=>{try{const v=JSON.parse(s);if(v&&DULL[v.k]||v?.k==='clear')live=v}catch(e){}},real=()=>live&&(live.p||'')===place&&Math.abs(Date.now()-live.at)<108e5?live.k:'';
-/* early: 책상이 나오기 전에 미리 물을 때(SUN.ready) */
-function ask(early){
- if(SUN.pick!=='auto'||document.hidden||!(early||home())||Date.now()-asked<3e5||real()&&Math.abs(Date.now()-live.at)<9e5)return;asked=Date.now();const p=place;
+function ask(){
+ if(SUN.pick!=='auto'||document.hidden||!(soon||home())||Date.now()-asked<(soon?6e4:3e5)||real()&&Math.abs(Date.now()-live.at)<(soon?18e4:6e5))return;asked=Date.now();const p=place;
  /* 이미 허용한 곳에서는 조용히 위치를 다시 봄(다시 묻지 않음) */
  if(p)try{navigator.permissions.query({name:'geolocation'}).then(s=>{if(s.state==='granted'&&place)locate()}).catch(()=>{})}catch(e){}
- const get=models=>fetch(FROM(models),{credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.json()).then(d=>{const v=read(d.hourly);if(!v.length)throw 0;return{k:vote(v),cold:cold(d.hourly)}});
+ const get=models=>fetch(FROM(models),{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout?.(7000)}).then(r=>r.json()).then(d=>{const v=read(d.hourly);if(!v.length)throw 0;return{k:vote(v),cold:cold(d.hourly)}});
  /* 레이더가 먼저, 레이더로 모르면 예보. 레이더가 비라고 해도 추우면 눈, 안 온다고 하면 예보의 비·눈은 흐림으로 */
  job=Promise.all([get('&models=jma_seamless,ecmwf_ifs025,icon_seamless,gfs_seamless').catch(()=>get('')).catch(()=>null),radar(p)]).then(([m,r])=>{const dry=!r||r==='no';if(!m&&dry)throw 0;
   const k=dry?r&&/rain|snow/.test(m.k)?'cloud':m.k:r==='rain'&&m?.cold?'snow':r;if(p!==place)return;
-  live={k,at:Date.now(),p};lost=false;try{localStorage.setItem('blog-weather-now7',JSON.stringify(live))}catch(e){}update()}).catch(()=>{if(p===place){lost=true;mark()}})}
-/* 앱(diary.html, edit.html)이 책상을 보여 주기 전에 기다림: 시각은 바로 맞추고, 날씨를 받는 중이면 다 받거나 못 받을 때까지. 15분 안에 받은 날씨가 있거나 날씨를 직접 골랐으면 바로 끝남. 인터넷이 느려도 ms보다 오래 기다리지 않음 */
-SUN.ready=(ms=5000)=>{update();ask(true);return Promise.race([Promise.resolve(job),new Promise(r=>setTimeout(r,ms))])};
+  live={k,at:Date.now(),p};lost=false;try{localStorage.setItem('blog-weather-now7',JSON.stringify(live))}catch(e){}update()}).catch(()=>{if(p===place){lost=true;mark();
+  /* 못 받으면 30초 뒤에 다시 물음 */
+  asked=Date.now()-27e4;setTimeout(update,31e3)}})}
+/* 앱(diary.html, edit.html)이 책상을 보여 주기 전에 기다림: 시각은 바로 맞추고, 날씨(와 내 위치)를 받는 중이면 다 받거나 못 받을 때까지. 3분 안에 받은 날씨가 있거나 날씨를 직접 골랐으면 바로 끝남. 인터넷이 느려도 ms보다 오래 기다리지 않음 */
+SUN.ready=(ms=5000)=>{soon=true;const nap=t=>new Promise(r=>setTimeout(r,t)),done=(async()=>{
+  /* 앱을 막 켠 순간에는 화면이 아직 숨은 것으로 나올 수 있음 */
+  while(document.hidden)await nap(60);update();ask();
+  for(let j=null;j!==job||finding;){j=job;await j;if(finding)await nap(60)}})();
+ return Promise.race([done,nap(ms)]).then(()=>{soon=false})};
 function settle(v){if(v===place)return mark();place=v;asked=0;lost=false;try{v?localStorage.setItem('blog-place',v):localStorage.removeItem('blog-place')}catch(e){}update()}
 function locate(){
  if(finding)return;if(!navigator.geolocation){nope='쓸 수 없음';return mark()}finding=true;nope='';mark();
@@ -121,7 +126,7 @@ function locate(){
 function here(){if(finding)return;const on=place&&SUN.pick==='auto';SUN.setSky('auto');if(on)settle('');else if(!place)locate()}
 let last='';
 function update(){
- ask();SUN.sky=!home()?'clear':SUN.pick==='auto'?real()||'clear':SUN.pick;
+ ask();SUN.sky=!home()?'clear':SUN.pick==='auto'?real()||(live&&Math.abs(Date.now()-live.at)<108e5?live.k:'clear'):SUN.pick; /* 자리가 바뀌어 새로 받는 동안에는 앞의 날씨를 그대로 둠 */
  const t=times()[SUN.mode]??+SUN.mode,[al,az]=sunAt(t),key=SUN.mode+SUN.sky+al.toFixed(2)+'/'+az.toFixed(3);if(key===last)return mark();last=key;
  const ex=Math.sin(az),wide=Math.max(.02,Math.abs(ex));
  SUN.al=al;SUN.side=ex<0?-1:1;SUN.tan=Math.tan(Math.max(al,.2)*rad)/wide;SUN.dz=-Math.cos(az)/wide;
