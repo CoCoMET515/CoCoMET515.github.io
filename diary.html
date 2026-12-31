@@ -5,7 +5,7 @@
 <title>DIARY</title>
 <!-- 일기장 앱. edit.html에서 갈라져 나옴. 일기는 이 사이트가 아니라 비공개 저장소(아래 REPO)에 저장됨 -->
 <!-- 시간대(blog-time) 설정은 블로그와 함께 씀 -->
-<script src="/assets/sun.js?v=26" data-canvas></script><script src="/assets/weather.js?v=2"></script><link rel="stylesheet" href="/assets/sun.css?v=6">
+<script src="/assets/sun.js?v=27" data-canvas></script><script src="/assets/weather.js?v=2"></script><link rel="stylesheet" href="/assets/sun.css?v=6">
 <link rel="icon" href="/assets/diary-icon.svg?v=1" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/diary-icon.png?v=1">
 <link rel="manifest" href="/assets/diary.webmanifest">
@@ -324,7 +324,7 @@ function keep(){if(!cur||!dirty||$('ed').hidden)return;const now=snap();if(now==
  try{localStorage.setItem(key(),JSON.stringify(data()));last=now;$('auto').textContent='임시 저장됨 '+new Date().toLocaleTimeString()}
  catch(e){$('auto').textContent='임시 저장 실패'}}
 /* ready: 저장소가 비공개인지 확인이 끝났는가. 그 전에는 아무것도 읽거나 쓰지 않고 기다림 */
-let ready=Promise.resolve(),synced=null;
+let ready=Promise.resolve();
 const gh=(p,opt={})=>ready.then(()=>fetch(`https://api.github.com/repos/${REPO}/${p}`,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'}}));
 async function ok(r){if(!r.ok)throw Error('GitHub 오류 '+r.status);return r.json()}
 async function readDrafts(){const r=await gh('contents/drafts.json?ref=drafts');if(r.status===404)return {all:{},done:{}};
@@ -406,7 +406,7 @@ const load=t=>jsyaml.load(t,{schema:jsyaml.CORE_SCHEMA}),dump=o=>jsyaml.dump(o,{
 const parseNav=t=>{const d=load(t)||{};d.math=d.notebooks||[];delete d.notebooks;for(const c of d.math)c.children=c.children||[];return d};
 async function loadNav(){const f=await read(NAV);return {d:parseNav(f.text),sha:f.sha}}
 async function changeNav(fn){const n=await loadNav();fn(n.d.math,n.d);const {math,...rest}=n.d;await write(NAV,dump({...rest,notebooks:math}),n.sha);nav=n.d;render()}
-async function run(fn){if(busy)return;busy=true;say('처리 중…',true);try{if(synced&&await synced)throw Error('다른 기기에서 공책이 바뀌어 새로 불러왔어요. 다시 눌러 주세요.');await fn()}catch(e){say(e.message,true)}busy=false}
+async function run(fn){if(busy)return;busy=true;say('처리 중…',true);try{await fn()}catch(e){say(e.message,true)}busy=false}
 function btn(label,name,fn){const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-label',name);b.onclick=fn;return b}
 /* 공책 색. 정하지 않은 공책은 COLORS를 순서대로 씀. 정한 색은 목록(NAV)의 color에, 밝은 색이면 light: true도 함께 적음(블로그 홈과 목차가 읽음).
    FOLIO: 애플 스마트 폴리오의 색 견본과 비슷한 색 */
@@ -508,7 +508,7 @@ $('contents').onclick=e=>{if(e.target===$('contents'))$('contents').close()};
 function mark(){$('list').querySelectorAll('.post').forEach(b=>{if(cur&&!$('ed').hidden&&b.dataset.at===cur.i+':'+cur.j)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* 보여 줄 때만 최신 글이 위로 오게 함(주소가 날짜로 시작). 저장된 순서와 번호 j는 그대로 */
 const recentFirst=list=>list.map((p,j)=>[p,j]).sort(([a,m],[b,n])=>{const x=a.url||'',y=b.url||'';return x<y?1:x>y?-1:n-m});
-function render(){navKeep();const was0=$('list').children.length,was=now,go=fn=>()=>{$('contents').close();fn()};still0();now=-1;const folded=[...$('list').children].filter(d=>!d.open).map(d=>d.querySelector('b').textContent);for(const x of['list','books','spreads'])$(x).textContent='';slots=[];books=[];spreads=[];let latest=null;
+function render(){const was0=$('list').children.length,was=now,go=fn=>()=>{$('contents').close();fn()};still0();now=-1;const folded=[...$('list').children].filter(d=>!d.open).map(d=>d.querySelector('b').textContent);for(const x of['list','books','spreads'])$(x).textContent='';slots=[];books=[];spreads=[];let latest=null;
  let paper=0;nav.math.forEach((c,i)=>{c.children=c.children||[];const holy=c.kind==='bible',k=holy?0:paper++,color=colorOf(c,k),art=holy?bArt:(t)=>artOf(t,k);
   const post=(p,j)=>()=>open({i,j,url:p.url,title:p.title}),fresh=()=>open({i});
   c.children.forEach((p,j)=>{if(p.url&&(!latest||p.url.slice(0,11)>=latest.p.url.slice(0,11)))latest={p,go:post(p,j)}});
@@ -797,18 +797,12 @@ const check1=()=>{const p=enter();ready=p.then(()=>{});ready.catch(()=>{});retur
 /* 성경을 첫 번째에 놓음(한 번만). 책 이름은 바꿀 수 있으므로 kind로 알아봄 */
 const bibleIn=()=>changeNav((m,d)=>{if(!m.some(c=>c.kind==='bible'))m.unshift({title:'성경',kind:'bible',children:[]});d.bible=true});
 const after=()=>{bFlush();bMarksLoad();setTimeout(resume,0)};
-/* 지난번 공책 목록(diary-nav, 이 기기에만 두고 로그아웃하면 지움)이 있으면 책상부터 보여 주고 뒤에서 확인함. 그 사이 누른 것은 run이 확인이 끝날 때까지 기다림 */
-const navKeep=()=>store('diary-nav',JSON.stringify(nav));
-function start(){let old=null;try{old=JSON.parse(localStorage.getItem('diary-nav'))}catch(e){}
- if(!old?.bible||!Array.isArray(old.math))return run(async()=>{nav=await check1();if(!nav.bible)await bibleIn();else render();store('diary-gh',token);$('token').value='';$('login').hidden=true;say('날씨와 시간을 맞추는 중…',true);await SUN.ready();opened(true);relay();say('');after()});
- const was=JSON.stringify(old);nav=old;render();$('login').hidden=true;let ok=true;
- /* 날씨와 시간이 정해진 다음에 책상을 보여 줌. 빨리 끝나면 알림 없이 바로 나옴 */
- const slow=setTimeout(()=>say('날씨와 시간을 맞추는 중…',true),400),shown=SUN.ready().then(()=>{clearTimeout(slow);if(!ok)return;opened(true);relay();say('')});
- const job=synced=(async()=>{const d=await check1();if(JSON.stringify(d)===was)return false;
-  document.querySelectorAll('dialog[open]').forEach(x=>x.close());const t=cur&&nav.math[cur.i]?.title,i=d.math.findIndex(c=>c.title===t);if(cur&&i>=0)cur.i=i;nav=d;render();return true})();
- job.then(()=>{synced=null;store('diary-gh',token);shown.then(after)},e=>{ok=false;clearTimeout(slow);synced=null;keep();dirty=false;$('ed').hidden=true;bClose();opened(false);say(e.message==='Failed to fetch'?'인터넷에 연결되지 않았어요. 연결한 뒤 앱을 다시 열어 주세요.':e.message,true)})}
+/* 에딧 앱(edit.html)과 같은 순서로 엶: 공책 목록을 받고, 날씨와 시간이 정해진 다음에 책상을 보여 줌.
+   지난번 목록으로 먼저 여는 방식은 책상이 날씨 준비(sun.js의 DOMContentLoaded)보다 앞서 날씨가 빠져서 되돌림(2026-12-31) */
+try{localStorage.removeItem('diary-nav')}catch(e){}
+function start(){run(async()=>{nav=await check1();if(!nav.bible)await bibleIn();else render();store('diary-gh',token);$('token').value='';$('login').hidden=true;say('날씨와 시간을 맞추는 중…',true);await SUN.ready();opened(true);relay();say('');after()})}
 $('in').onclick=()=>{token=$('token').value.trim();start()};
-$('out').onclick=async()=>{if(!await ask('로그아웃','정말 로그아웃하시겠습니까?\n다시 들어오려면 GitHub 토큰을 넣어야 해요.','로그아웃'))return;keep();try{localStorage.setItem('diary-gh','-');localStorage.removeItem('diary-nav')}catch(e){}await bForget();dirty=false;location.reload()};
+$('out').onclick=async()=>{if(!await ask('로그아웃','정말 로그아웃하시겠습니까?\n다시 들어오려면 GitHub 토큰을 넣어야 해요.','로그아웃'))return;keep();try{localStorage.setItem('diary-gh','-');}catch(e){}await bForget();dirty=false;location.reload()};
 setMode(false);
 bEvents();
 if(token){SUN.ready();start()} /* 날씨는 공책 목록과 함께 미리 물음 */

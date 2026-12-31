@@ -197,7 +197,9 @@ addEventListener('DOMContentLoaded',()=>{
  const from=document.createElement('a');from.href='https://open-meteo.com/';from.target='_blank';from.rel='noopener';from.textContent='날씨 자료 Open-Meteo';sky.append(from);const from2=from.cloneNode();from2.href='https://www.rainviewer.com/';from2.textContent='레이더 RainViewer';sky.append(from2);
  lamp.after(menu);lamp.onclick=()=>open(menu.hidden);mark();
  /* 편집 화면에서 글을 열고 닫을 때 */
- if(!root.dataset.page){const seen=new MutationObserver(()=>{update();mark()});for(const i of['app','ed','bible']){const e=document.getElementById(i);if(e)seen.observe(e,{attributes:true,attributeFilter:['hidden']})}}
+ if(!root.dataset.page){const seen=new MutationObserver(()=>{update();mark()});for(const i of['app','ed','bible']){const e=document.getElementById(i);if(e)seen.observe(e,{attributes:true,attributeFilter:['hidden']})}
+  /* 여기까지 오기 전에 이미 책상이 나왔을 수 있어 한 번 맞춤 */
+  update()}
  addEventListener('pointerdown',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!lamp.contains(e.target))open(false)});
  addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){open(false);lamp.focus()}})});
 
