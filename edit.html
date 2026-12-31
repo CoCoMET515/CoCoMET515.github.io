@@ -208,19 +208,17 @@ header :focus-visible,#desk :focus-visible,#board :focus-visible{outline:3px sol
 dialog{border:0;border-radius:10px;padding:20px;width:min(360px,85vw);color:var(--ink);background:var(--memo);box-shadow:0 10px 40px rgba(20,8,0,.5)}dialog::backdrop{background:rgba(25,10,2,.5)}
 dialog p{white-space:pre-line}:where(dialog:not(#contents,#find,#tagd))>div{display:flex;justify-content:flex-end;gap:8px}#dn{margin-top:14px}#ok,#eqok,#pengo{background:var(--accent)!important;border-color:var(--accent);color:#fff}
 @media(prefers-reduced-motion:reduce){.book,.doodle *,#contents{animation:none!important;transition:none}}
-/* 이름 옆 연필: 누르면 이름을 바꿈 */
+/* 이름 옆 연필: 누르면 이름과 색을 바꾸는 창이 열림 */
 .leaf h2 .pen{display:inline-grid;place-items:center;width:36px;min-width:0;min-height:36px;margin:-6px -10px -6px 0;padding:0;border:0;border-radius:50%;background:none;color:var(--soft);vertical-align:middle}.leaf h2 .pen svg{display:block;flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}[data-mode=view] .leaf h2 .pen{display:none}
 /* 쓰레기통: 누르면 정말 지울지 물어봄 */
 .leaf .acts .bin{display:grid;place-items:center;width:38px;min-width:0;min-height:38px;padding:0;border:0;border-radius:50%;background:none;color:var(--soft)}.leaf .acts .bin svg{display:block;flex:none;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-/* 공책 색 원: 이름 밑에 지금 색을 보여 주고, 누르면 색 고르기 창이 열림 */
-.leaf .acts>div{display:flex;flex-basis:100%;align-items:center;justify-content:center;gap:10px}.acts .dot{display:grid;place-items:center;width:38px;min-width:0;min-height:38px;padding:0;border:0;border-radius:50%;background:none}.dot::before{content:"";width:20px;height:20px;border:2px solid var(--field);border-radius:50%;background:var(--c);box-shadow:0 0 0 1.5px rgba(60,30,10,.4)}
-/* 공책 색 고르기 */
+/* 공책 편집 창: 이름과 색 */
 #cold{width:min(430px,94vw);padding:18px}#cold h2{margin:0 0 12px;font-size:19px}
 #colt{display:flex;align-items:center;gap:18px;margin-bottom:12px}#colp.book{flex:none;position:relative;width:92px;padding:10px 8px;font-size:14px;box-shadow:3px 4px 8px var(--sh)}
-#colt label{flex:1}#colc{display:block;width:100%;height:44px;margin:4px 0 0;padding:3px;cursor:pointer}
+#colr{display:grid;flex:1;gap:8px;min-width:0}#colr input{display:block;width:100%;height:42px;margin:2px 0 0}#colr #colc{padding:3px;cursor:pointer}#colh:focus{outline:0}#colp span{max-width:100%;overflow:hidden}
 #colg{display:grid!important;grid-template-columns:repeat(6,1fr);gap:6px 4px!important;margin-bottom:14px}
-#colg button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:0;padding:5px 0;border:2px solid transparent;border-radius:9px;background:none;font-size:11.5px;line-height:1.2;white-space:nowrap}
-#colg i{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(60,30,10,.28)}#colg [aria-pressed=true]{border-color:var(--accent);background:var(--field);font-weight:700}
+#colg button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:44px;padding:5px 0 4px;border:2px solid transparent;border-radius:9px;background:none;font-size:11.5px;line-height:1.2;white-space:nowrap}
+#colg i{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(60,30,10,.28)}#colg [aria-pressed=true]{border-color:var(--accent);background:var(--field);font-weight:700}
 #col0{margin-right:auto}#colok{background:var(--accent);border-color:var(--accent);color:#fff}
 @media(max-width:420px){#colg{grid-template-columns:repeat(5,1fr)}}
 #eqd{width:min(680px,94vw);box-sizing:border-box}#eqd math-field{display:block;font-size:24px;border:1px solid var(--rule);border-radius:6px;padding:8px;margin:10px 0}
@@ -257,7 +255,7 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents,#find,#tagd))>div{disp
 <dialog id="find" aria-label="글 찾기"><div class="in"><h2>Search</h2><div class="line"><input type="search" id="findq" aria-label="글 제목" autocomplete="off"><button id="findx">Cancel</button></div><div id="findr"></div></div></dialog>
 <dialog id="tagd" aria-label="태그별 글"><div class="top"><b>태그</b><button id="tagx" aria-label="태그 닫기">✕</button></div><div id="tagl"></div><div id="tagr"></div></dialog>
 <dialog id="dlg"><b id="dt"></b><p id="dm"></p><input id="dn" aria-label="이름" hidden><div><button id="no"></button><button id="ok"></button></div></dialog>
-<dialog id="cold" aria-labelledby="colh"><h2 id="colh">카테고리 색</h2><section id="colt"><div id="colp" class="book" aria-hidden="true"></div><label>직접 고르기<input type="color" id="colc"></label></section><div id="colg" role="group" aria-label="색"></div><div><button id="col0">기본색으로</button><button id="colno">취소</button><button id="colok">저장</button></div></dialog>
+<dialog id="cold" aria-labelledby="colh"><h2 id="colh" tabindex="-1">카테고리 편집</h2><section id="colt"><div id="colp" class="book" aria-hidden="true"></div><div id="colr"><label id="coll">이름<input id="coln" autocomplete="off"></label><label>색 직접 고르기<input type="color" id="colc"></label></div></section><div id="colg" role="group" aria-label="색"></div><div><button id="col0">기본색으로</button><button id="colno">취소</button><button id="colok">저장</button></div></dialog>
 <dialog id="eqd" aria-label="수식 편집기"><b>수식 편집기</b> <button id="eqpen">✍ 손으로 쓰기</button><div id="eqf"></div><div id="eqkb"></div><div id="eqp"></div>
 <label>LaTeX 코드<textarea id="eqx" spellcheck="false"></textarea></label>
 <div id="eqo"><label><input type="radio" name="eqk" id="eqb"> 가운데 따로</label><label><input type="radio" name="eqk" id="eqi"> 문장 속</label><label id="eqn">번호 <input id="eqt" placeholder="없음"></label></div>
@@ -406,16 +404,15 @@ const ART={lin:'<path d="M8 72 28 8M26 72 46 8M44 72 64 8M62 72 82 8M4 62 76 74M
 const el=(tag,cls,...kids)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.append(...kids);return e};
 function art(title,i){const t=document.createElement('template');t.innerHTML=`<svg class="art" viewBox="0 0 100 80" aria-hidden="true">${ART[/선형|행렬/.test(title)?'lin':/미적|미분|해석/.test(title)?'calc':i%3]}</svg>`;return t.content.firstChild}
 const dateOf=u=>{const m=(u||'').match(/^\/(\d{4})\/(\d\d)\/(\d\d)\//);return m?`${m[1]}. ${+m[2]}. ${+m[3]}.`:''};
-const rename=i=>async()=>{const t=await askName('카테고리 이름',nav.math[i].title);if(t)run(async()=>{await changeNav(m=>m[i].title=t);say('저장했어요.')})};
-/* 색 고르기 창. 고른 색은 저장을 눌러야 바뀜 */
-const recolor=i=>()=>{const c=nav.math[i],d=$('cold');let now=colorOf(c,i),auto=!c.color;
+/* 카테고리 편집 창: 이름과 색을 함께 바꿈. 저장을 눌러야 바뀜 */
+const editBook=i=>()=>{const c=nav.math[i],d=$('cold');let now=colorOf(c,i),auto=!c.color;
  const mark=()=>{$('colg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===now));paint($('colp'),now)},pick=h=>{now=h;auto=false;mark()};
- $('colp').replaceChildren(art(c.title,i),el('span','',c.title));$('colc').value=now;$('colc').oninput=()=>pick($('colc').value);
+ $('colp').replaceChildren(art(c.title,i),el('span','',c.title));$('coln').value=c.title;$('coln').oninput=()=>$('colp').lastChild.textContent=$('coln').value||c.title;$('coln').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('colok').click()}};$('colc').value=now;$('colc').oninput=()=>pick($('colc').value);
  $('colg').replaceChildren(...[...BASIC,...FOLIO].map(([n,h])=>{const b=btn('',n,()=>{pick(h);$('colc').value=h});b.dataset.c=h;const s=el('i','');s.style.background=h;b.append(s,n);return b}));
  $('col0').onclick=()=>{now=COLORS[i%6];auto=true;$('colc').value=now;mark()};$('colno').onclick=()=>d.close();
- $('colok').onclick=()=>{if(busy)return say('지금 하는 작업이 끝나면 다시 눌러 주세요.');d.close();
-  run(async()=>{await changeNav(m=>{if(m[i]?.title!==c.title)throw Error('다른 곳에서 카테고리가 바뀌었어요. 새로고침한 뒤 다시 시도하세요.');delete m[i].color;delete m[i].light;if(!auto){m[i].color=now;if(isLight(now))m[i].light=true}});say('색을 바꿨어요. 블로그에는 몇 분 뒤 반영돼요.')})};
- mark();d.showModal()};
+ $('colok').onclick=()=>{if(busy)return say('지금 하는 작업이 끝나면 다시 눌러 주세요.');const title=$('coln').value.trim()||c.title;d.close();if(title===c.title&&(auto?!c.color:now===c.color))return;
+  run(async()=>{await changeNav(m=>{if(m[i]?.title!==c.title)throw Error('다른 곳에서 카테고리가 바뀌었어요. 새로고침한 뒤 다시 시도하세요.');m[i].title=title;delete m[i].color;delete m[i].light;if(!auto){m[i].color=now;if(isLight(now))m[i].light=true}});say('저장했어요. 블로그에는 몇 분 뒤 반영돼요.')})};
+ mark();d.showModal();$('colh').focus()};
 const addCat=async()=>{const t=await askName('새 카테고리 이름');if(t)run(async()=>{await changeNav(m=>m.push({title:t,children:[]}));say('추가했어요.')})};
 /* 책 펴기: 블로그 홈(index.html)과 같은 움직임 */
 let now=-1,moves=[],slots=[],books=[],spreads=[];const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -479,12 +476,12 @@ function render(){const was=now,go=fn=>()=>{$('contents').close();fn()};still0()
   const slot=el('div','slot',el('div','bk',b));slot.onclick=e=>{if(e.target.closest('i')){e.stopPropagation();b.click()}};paint(slot,color);slot.style.setProperty('--r',TILTS[i%6]+'deg');slots.push(slot);$('books').append(slot);
   const fr=btn('+ 새 글 쓰기',c.title+'에 새 글 쓰기',fresh);fr.className='new';
   const cover=el('div','cover book',art(c.title,i),el('span','',c.title));cover.setAttribute('aria-hidden',true);
-  const s=el('div','spread',el('div','half l',el('div','leaf',art(c.title,i),el('h2','',c.title,Object.assign(btn('','카테고리 이름 바꾸기',rename(i)),{className:'pen',title:'이름 바꾸기',innerHTML:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></svg>'})),el('p','',`글 ${c.children.length}편`),el('div','acts',el('div','',Object.assign(btn('','카테고리 색 바꾸기',recolor(i)),{className:'dot',title:'색 바꾸기'}),Object.assign(btn('','카테고리 삭제',()=>delCat(i)),{className:'bin',title:'삭제',innerHTML:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></svg>'})))),cover),
+  const s=el('div','spread',el('div','half l',el('div','leaf',art(c.title,i),el('h2','',c.title,Object.assign(btn('','카테고리 편집',editBook(i)),{className:'pen',title:'이름과 색 바꾸기',innerHTML:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></svg>'})),el('p','',`글 ${c.children.length}편`),el('div','acts',el('div','',Object.assign(btn('','카테고리 삭제',()=>delCat(i)),{className:'bin',title:'삭제',innerHTML:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></svg>'})))),cover),
    el('div','half r',el('div','leaf',fr,...recentFirst(c.children).map(([p,j])=>{const x=btn(p.title,p.title+' 수정',post(p,j)),d=dateOf(p.url);if(d)x.append(el('small','',d));return x}))));
   paint(s,color);s.hidden=true;spreads.push(s);$('spreads').append(s);
   /* 목차 */
   const ic=el('i','',art(c.title,i)),d=el('details','',el('summary','',ic,el('b','',c.title),el('small','',c.children.length+'편'),
-   btn('✎',c.title+' 이름 바꾸기',rename(i)),btn('🗑',c.title+' 삭제',go(()=>delCat(i))),btn('+',c.title+'에 새 글 쓰기',go(fresh))));
+   btn('✎',c.title+' 편집',go(editBook(i))),btn('🗑',c.title+' 삭제',go(()=>delCat(i))),btn('+',c.title+'에 새 글 쓰기',go(fresh))));
   paint(d,color);d.open=!folded.includes(c.title);
   d.append(el('div','posts',...recentFirst(c.children).map(([p,j])=>{const x=btn(p.title,p.title,go(post(p,j)));x.className='post';x.dataset.at=i+':'+j;return x})));$('list').append(d)});
  filter();
