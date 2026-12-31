@@ -135,6 +135,13 @@ SUN.paint=()=>{const c=document.getElementById('woodlight');if(c){c.width=pic.wi
 
 /* 스탠드 단추(#lamp)를 누르면 나오는 시간대와 날씨 메뉴 */
 let lamp,menu,dial,knob;
+/* 메뉴의 단색 그림. 공책 표지 그림(_includes/book-art.html)처럼 금색 한 가지 선으로 그리고, 덜 중요한 선은 흐리게. 뜻은 단추와 슬라이더의 이름(aria-label)과 title에 글로 적어 둠. */
+const CLOUD='M7 17.5a4 4 0 0 1-.4-8 5.6 5.6 0 0 1 10.8-1.1 4.6 4.6 0 0 1-.4 9.1z',LOW='M7 14.5a4 4 0 0 1-.4-8 5.6 5.6 0 0 1 10.8-1.1 4.6 4.6 0 0 1-.4 9.1z',RAYS='M12 2v2.6M12 19.4V22M2 12h2.6M19.4 12H22M4.9 4.9l1.9 1.9M17.2 17.2l1.9 1.9M4.9 19.1l1.9-1.9M17.2 6.8l1.9-1.9',
+ ICON={day:'<path d="M6.8 17a5.2 5.2 0 0 1 10.4 0"/><path d="M12 5.4v3M4.6 9.4l2 1.9M19.4 9.4l-2 1.9" opacity=".7"/><path d="M2 17h20M7 20.5h10"/>',night:'<path d="M18.6 15A8 8 0 0 1 9 5.4a8 8 0 1 0 9.6 9.6z"/><path d="M17 4v4M15 6h4M20.6 10.4v2M19.6 11.4h2" opacity=".7"/>',
+  time:'<circle cx="12" cy="12" r="9"/><path d="M12 6.8V12l3.6 2.2"/>',bulb:'<path d="M9 17.5h6M10 21h4M9 17.5c0-2.4-3-3.6-3-7.5a6 6 0 0 1 12 0c0 3.9-3 5.1-3 7.5z"/>',
+  clear:`<circle cx="12" cy="12" r="4.3"/><path d="${RAYS}" opacity=".7"/>`,cloud:`<path d="${CLOUD}"/>`,rain:`<path d="${LOW}"/><path opacity=".7" d="m8.2 17.8-1.3 3.4M12.6 17.8l-1.3 3.4M17 17.8l-1.3 3.4"/>`,
+  snow:`<path d="${LOW}"/><path stroke-width="1.3" opacity=".8" d="M8.4 16.8v5.2M6.15 18.1l4.5 2.6M10.65 18.1l-4.5 2.6M16.2 16.8v5.2M13.95 18.1l4.5 2.6M18.45 18.1l-4.5 2.6"/>`},
+ icon=k=>{const t=document.createElement('template');t.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;return t.content.firstChild};
 function mark(){
  if(!lamp)return;const at=home(),t=times(),m=t[SUN.mode]??+SUN.mode,now=real(),$=q=>menu.querySelector(q);
  lamp.title='시간: '+(NAME[SUN.mode]||clock(m))+(at?', 날씨: '+SKIES[SUN.pick]:'');lamp.setAttribute('aria-label',lamp.title);$('.sky').hidden=!at;
@@ -152,13 +159,13 @@ addEventListener('DOMContentLoaded',()=>{
  lamp=document.getElementById('lamp');if(!lamp)return;
  menu=document.createElement('div');menu.id='times';menu.hidden=true;
  const part=(n,l,names,pick)=>{const d=document.createElement('div'),h=document.createElement('b');d.className=n;d.setAttribute('role','group');d.setAttribute('aria-label',l);h.textContent=l;d.append(h);
-  for(const k in names){const b=document.createElement('button');b.type='button';b.value=k;b.append(names[k]);if(k==='auto')b.append(document.createElement('small'));b.onclick=()=>pick(k);d.append(b)}menu.append(d);return d},
+  for(const k in names){const b=document.createElement('button');b.type='button';b.value=k;if(ICON[k]){b.append(icon(k));b.title=names[k];b.setAttribute('aria-label',names[k])}else b.append(names[k]);if(k==='auto')b.append(document.createElement('small'));b.onclick=()=>pick(k);d.append(b)}menu.append(d);return d},
   hours=part('hours','시간',NAME,SUN.set),watt=document.createElement('div'),sky=part('sky','날씨',SKIES,SUN.setSky);
  /* 전구 밝기 슬라이더 */
- const bulb=document.createElement('label'),what=document.createElement('span');watt.className='watt';bulb.className='dial';what.append('전구 밝기',document.createElement('output'));knob=document.createElement('input');knob.type='range';knob.min=0;knob.max=15;knob.step=1;bulb.append(what,knob);watt.append(bulb);sky.before(watt);
+ const bulb=document.createElement('label'),what=document.createElement('span');watt.className='watt';bulb.className='dial';what.title='전구 밝기';what.append(icon('bulb'),document.createElement('output'));knob=document.createElement('input');knob.type='range';knob.min=0;knob.max=15;knob.step=1;knob.setAttribute('aria-label','전구 밝기');bulb.append(what,knob);watt.append(bulb);sky.before(watt);
  let hold=0;knob.oninput=()=>{SUN.watt=+knob.value;mark();hold||=setTimeout(()=>{hold=0;SUN.setWatt(SUN.watt)},40)};
  /* 시각 슬라이더: 끄는 동안 글자는 바로, 빛은 조금씩 모아서 바꿈 */
- const row=document.createElement('label'),name=document.createElement('span');row.className='dial';name.append('시각',document.createElement('output'));dial=document.createElement('input');dial.type='range';dial.min=0;dial.max=1435;dial.step=5;row.append(name,dial);hours.append(row);
+ const row=document.createElement('label'),name=document.createElement('span');row.className='dial';name.title='시각';name.append(icon('time'),document.createElement('output'));dial=document.createElement('input');dial.type='range';dial.min=0;dial.max=1435;dial.step=5;dial.setAttribute('aria-label','시각');row.append(name,dial);hours.append(row);
  let wait=0;dial.oninput=()=>{SUN.mode=dial.value;mark();wait||=setTimeout(()=>{wait=0;SUN.set(SUN.mode)},40)};
  const mine=document.createElement('button');mine.type='button';mine.value='here';mine.append('내 위치 날씨',document.createElement('small'));mine.onclick=here;sky.querySelector('button').after(mine);
  const from=document.createElement('a');from.href='https://open-meteo.com/';from.target='_blank';from.rel='noopener';from.textContent='날씨 자료 Open-Meteo';sky.append(from);
