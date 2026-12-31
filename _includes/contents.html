@@ -7,7 +7,9 @@
     {%- assign _i = forloop.index0 | modulo: 6 -%}
     <details open style="--c:{{ _colors[_i] }}"><summary><i>{% include book-art.html title=cat.title index=forloop.index0 %}</i><b>{{ cat.title | escape }}</b><small>{{ cat.children | size }}편</small></summary>
     <ul>
-    {%- for item in cat.children -%}
+    {%- assign _items = "" | split: "" -%}{%- if cat.children -%}{%- assign _items = cat.children | sort: "url" | reverse -%}{%- endif -%}
+    {%- comment -%} 최신 글이 위로: 주소가 날짜로 시작하므로 주소의 역순 {%- endcomment -%}
+    {%- for item in _items -%}
       {%- assign _post = site.posts | where: "url", item.url | first -%}
       {%- assign _text = _post.content | strip_html | strip -%}
       <li><a href="{{ item.url | relative_url }}"{% if item.url == page.url %} aria-current="page"{% endif %}><span>{{ item.title | escape }}</span>{% if _post and _text == "." or _post and _text == "" %}<small>준비 중</small>{% endif %}</a></li>

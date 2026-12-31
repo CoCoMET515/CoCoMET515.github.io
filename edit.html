@@ -438,6 +438,8 @@ $('tocq').oninput=filter;
 $('toc').onclick=()=>{$('tocq').value='';filter();mark();$('contents').showModal();$('tocx').focus();const x=$('list').querySelector('[aria-current]');if(x){x.closest('details').open=true;x.scrollIntoView({block:'center'})}};$('tocx').onclick=()=>$('contents').close();
 $('contents').onclick=e=>{if(e.target===$('contents'))$('contents').close()};
 function mark(){$('list').querySelectorAll('.post').forEach(b=>{if(cur&&!$('ed').hidden&&b.dataset.at===cur.i+':'+cur.j)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
+/* 보여 줄 때만 최신 글이 위로 오게 함(주소가 날짜로 시작). 저장된 순서와 번호 j는 그대로 */
+const recentFirst=list=>list.map((p,j)=>[p,j]).sort(([a,m],[b,n])=>{const x=a.url||'',y=b.url||'';return x<y?1:x>y?-1:n-m});
 function render(){const was=now,go=fn=>()=>{$('contents').close();fn()};still0();now=-1;const folded=[...$('list').children].filter(d=>!d.open).map(d=>d.querySelector('b').textContent);for(const x of['list','books','spreads'])$(x).textContent='';slots=[];books=[];spreads=[];let latest=null;
  nav.math.forEach((c,i)=>{c.children=c.children||[];const color=COLORS[i%6];
   const post=(p,j)=>()=>open({i,j,url:p.url,title:p.title}),fresh=()=>open({i});
@@ -448,13 +450,13 @@ function render(){const was=now,go=fn=>()=>{$('contents').close();fn()};still0()
   const fr=btn('+ 새 글 쓰기',c.title+'에 새 글 쓰기',fresh);fr.className='new';
   const cover=el('div','cover book',art(c.title,i),el('span','',c.title));cover.setAttribute('aria-hidden',true);
   const s=el('div','spread',el('div','half l',el('div','leaf',art(c.title,i),el('h2','',c.title),el('p','',`글 ${c.children.length}편`),el('div','acts',btn('이름 바꾸기','카테고리 이름 바꾸기',rename(i)),btn('삭제','카테고리 삭제',()=>delCat(i)))),cover),
-   el('div','half r',el('div','leaf',fr,...c.children.map((p,j)=>{const x=btn(p.title,p.title+' 수정',post(p,j)),d=dateOf(p.url);if(d)x.append(el('small','',d));return x}))));
+   el('div','half r',el('div','leaf',fr,...recentFirst(c.children).map(([p,j])=>{const x=btn(p.title,p.title+' 수정',post(p,j)),d=dateOf(p.url);if(d)x.append(el('small','',d));return x}))));
   s.style.setProperty('--c',color);s.hidden=true;spreads.push(s);$('spreads').append(s);
   /* 목차 */
   const ic=el('i','',art(c.title,i)),d=el('details','',el('summary','',ic,el('b','',c.title),el('small','',c.children.length+'편'),
    btn('✎',c.title+' 이름 바꾸기',rename(i)),btn('🗑',c.title+' 삭제',go(()=>delCat(i))),btn('+',c.title+'에 새 글 쓰기',go(fresh))));
   d.style.setProperty('--c',color);d.open=!folded.includes(c.title);
-  d.append(el('div','posts',...c.children.map((p,j)=>{const x=btn(p.title,p.title,go(post(p,j)));x.className='post';x.dataset.at=i+':'+j;return x})));$('list').append(d)});
+  d.append(el('div','posts',...recentFirst(c.children).map(([p,j])=>{const x=btn(p.title,p.title,go(post(p,j)));x.className='post';x.dataset.at=i+':'+j;return x})));$('list').append(d)});
  filter();
  const a=btn('','새 카테고리 만들기',addCat);a.id='addcat';a.append(el('b','','+'),'새 카테고리');$('books').append(a);
  $('recent').textContent='';if(latest)$('recent').append('최근 글 ',btn(latest.p.title,latest.p.title+' 수정',latest.go));

@@ -90,7 +90,9 @@ full_width: true
     <div class="spread" style="--c:{{ _colors[_i] }}" hidden>
       <div class="half l"><div class="leaf">{% include book-art.html title=cat.title index=forloop.index0 %}<div><h2>{{ cat.title | escape }}</h2><p>글 {{ cat.children | size }}편</p></div></div><div class="cover book" aria-hidden="true">{% include book-art.html title=cat.title index=forloop.index0 %}<span>{{ cat.title | escape }}</span></div></div>
       <div class="half r"><div class="leaf">
-      {%- for item in cat.children -%}
+      {%- assign _items = "" | split: "" -%}{%- if cat.children -%}{%- assign _items = cat.children | sort: "url" | reverse -%}{%- endif -%}
+      {%- comment -%} 최신 글이 위로: 주소가 날짜로 시작하므로 주소의 역순 {%- endcomment -%}
+      {%- for item in _items -%}
         {%- assign _post = site.posts | where: "url", item.url | first -%}
         {%- assign _text = _post.content | strip_html | strip -%}
         <a href="{{ item.url | relative_url }}"><b>{{ item.title | escape }}</b>{% if _post %}<small>{{ _post.date | date: "%Y. %-m. %-d." }}{% if _text == "." or _text == "" %} 준비 중{% endif %}</small>{% endif %}</a>
