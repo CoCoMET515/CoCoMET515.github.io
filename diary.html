@@ -569,10 +569,12 @@ $('close').onclick=()=>{if(dirty&&tabLost()){ses.tabWait=0;return tabCheck()}con
 /* 제목을 누르면 처음 화면으로: 쓰던 글은 임시 저장하고 닫고, 펴 둔 책은 덮음 */
 $('home').onclick=()=>{bClose();if(!$('ed').hidden)$('close').click();shut();scrollTo({top:0,behavior:still()?'auto':'smooth'})};
 const alone=(t,a,b)=>/(^|\n[ \t]*\n)[ \t]*$/.test(t.slice(0,a))&&/^[ \t]*(\n|$)/.test(t.slice(b)); /* 블로그처럼 혼자 있는 $$만 가운데 수식 */
+/* 일기는 쓴 그대로 보임: 줄을 한 번만 바꿔도 줄이 바뀌고(marked의 breaks), 줄 앞에 띄운 칸도 남김. 코드·목록·HTML이 든 문단은 띄운 칸에 뜻이 있어 그대로 둠 */
+const asTyped=t=>/```|^\s*(?:[-*+]|\d+[.)])\s|^\s*</m.test(t)?t:t.replace(/^[ \t\u3000]+(?=[^\s#>|])/gm,w=>[...w].map(c=>c===' '?'&ensp;':'&emsp;&emsp;'.slice(0,c==='\t'?12:6)).join(''));
 function render1(text){
 const math=[];
  const src=text.replace(/(```[\s\S]*?```|`[^`\n]*`)|\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g,(all,code,block,line,at)=>code?code:'@@M'+(math.push([block||line,!!block&&alone(text,at,at+all.length)])-1)+'@@');
- const html=marked.parse(src).replace(/@@M(\d+)@@/g,(a,n)=>katex.renderToString(math[n][0],{displayMode:math[n][1],throwOnError:false,macros:{'\\sb':'_'}}));
+ const html=marked.parse(asTyped(src),{breaks:true}).replace(/@@M(\d+)@@/g,(a,n)=>katex.renderToString(math[n][0],{displayMode:math[n][1],throwOnError:false,macros:{'\\sb':'_'}}));
  const box=document.createElement('div');box.innerHTML=DOMPurify.sanitize(html,{ADD_TAGS:['iframe']});
  box.querySelectorAll('iframe').forEach(f=>{if(!/^\/demos\/[\w-]+\.html(\?[\w=&-]*)?$/.test(f.getAttribute('src')||''))return f.remove();
   f.setAttribute('sandbox','allow-scripts allow-forms allow-modals allow-popups');
