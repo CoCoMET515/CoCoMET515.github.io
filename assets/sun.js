@@ -78,14 +78,24 @@ const home=()=>root.dataset.page?root.dataset.page==='home':!!document.getElemen
 const watts=v=>/^\d{1,2}$/.test(v)&&+v<=15?+v:null;
 /* 고른 시각: 이름이거나 분(0~1439). 옛 이름은 분으로 바꿈 */
 const mode=m=>NAME[m]?m:m==='dawn'||m==='dusk'?String(times()[m]):/^\d{1,4}$/.test(m)&&+m<1440?String(+m):'';
-/* 자동 날씨: 지금 날씨 번호(WMO)와 구름 양(%)을 Open-Meteo에서 받음. 예보 모델 넷(일본, 유럽, 독일, 미국)의 값을 모아 정하고(vote), 실패하면 모델을 정하지 않고 한 번 더 물음. 기상청 모델(kma_seamless)은 2026년 3월부터 Open-Meteo에서 갱신이 멈춰 쓰지 않음. 15분에 한 번만 묻고 blog-weather-now6에 담아 둠. 3시간이 지난 것은 쓰지 않고, 모르면 맑음.
+/* 자동 날씨: 지금 날씨 번호(WMO)와 구름 양(%)을 Open-Meteo에서 받음. 예보 모델 넷(일본, 유럽, 독일, 미국)의 값을 모아 정하고(vote), 실패하면 모델을 정하지 않고 한 번 더 물음. 지금 비나 눈이 오는지는 레이더(radar)를 먼저 믿음. 기상청 모델(kma_seamless)은 2026년 3월부터 Open-Meteo에서 갱신이 멈춰 쓰지 않음. 15분에 한 번만 묻고 blog-weather-now7에 담아 둠. 3시간이 지난 것은 쓰지 않고, 모르면 맑음.
    번호: 0~2 맑음(구름 조금. 다만 구름이 80% 이상이면 흐림), 3 흐림, 45~48 안개, 51~67·80~82 비, 71~77·85~86 눈, 95~99 뇌우 */
 const FROM=models=>{const[a,b]=(place||'37.57,126.98').split(',');return`https://api.open-meteo.com/v1/forecast?latitude=${a}&longitude=${b}&hourly=weather_code,cloud_cover,temperature_2m&forecast_hours=2${models}`},
  kind=(n,c)=>n>=71&&n<=77||n===85||n===86?'snow':n>=51?'rain':n>=3||c>=80?'cloud':'clear';
 /* current=는 모델을 여럿 적어도 하나만 돌려주므로 hourly=로 모델마다 두 시간 값(지금 시각의 정시와 다음 정시)을 받음. 비·눈은 앞 한 시간의 것이라 둘 중 하나라도 오면 오는 것으로 봄.
    모델의 절반 이상이 비나 눈이라고 하면 그중 많은 쪽(비라고 해도 기온이 2도 이하면 눈), 아니면 (비와 눈까지 합쳐) 절반 이상이 흐림일 때 흐림 */
 const read=h=>Object.keys(h).filter(k=>k.startsWith('weather_code')).flatMap(k=>{const c=h[k.replace('weather_code','cloud_cover')]||[],t=h[k.replace('weather_code','temperature_2m')]||[],v=h[k].flatMap((n,i)=>{if(!Number.isFinite(n))return[];const w=kind(n,c[i]);return[w==='rain'&&Number.isFinite(t[i])&&t[i]<=2?'snow':w]});return v.length?[v.includes('snow')?'snow':v.includes('rain')?'rain':v[0]]:[]});
+/* 모델 기온의 가운데값이 2도 이하인가 */
+const cold=h=>{const t=Object.keys(h).filter(k=>k.startsWith('temperature_2m')).map(k=>h[k][0]).filter(Number.isFinite).sort((x,y)=>x-y);return t.length>0&&t[t.length>>1]<=2};
 const vote=k=>{const n=t=>k.filter(x=>x===t).length,wet=n('rain')+n('snow'),half=k.length/2;return wet>=half?n('snow')>=n('rain')?'snow':'rain':wet+n('cloud')>=half?'cloud':'clear'};
+/* 레이더(RainViewer가 모아 주는 기상청 레이더, 10분마다): 지금 비나 눈이 실제로 떨어지는지. 약 300km짜리 지도 조각을 통째로 받아 그 안에서 내 자리 둘레 6km를 봄(서비스는 내 자리를 모름).
+   색표 2번: 눈은 파랑이 255이고 빨강이 210 아래, 투명도가 세기. 눈은 5dBZ, 비는 10dBZ부터 셈. 둘레의 넷 중 하나 이상이면 오는 것, 거의 없으면 안 오는 것('no'), 사이거나 못 받으면 '' */
+const radar=async p=>{try{const[a,b]=(p||'37.57,126.98').split(',').map(Number),g=u=>fetch(u,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout?.(8000)}).then(r=>{if(!r.ok)throw 0;return r}),d=await(await g('https://api.rainviewer.com/public/weather-maps.json')).json(),f=d.radar.past.at(-1);
+ if(Date.now()/1000-f.time>2400||!/^https:\/\/[\w.-]+\.rainviewer\.com$/.test(d.host))return'';
+ const n=128,x=(b+180)/360*n,y=(1-Math.asinh(Math.tan(a*Math.PI/180))/Math.PI)/2*n,X=Math.floor(x),Y=Math.floor(y),im=await createImageBitmap(await(await g(`${d.host}${f.path}/256/7/${X}/${Y}/2/0_1.png`)).blob()),c=document.createElement('canvas');c.width=c.height=256;
+ const t=c.getContext('2d',{willReadFrequently:true});t.drawImage(im,0,0,256,256);const l=Math.max(0,Math.min(243,Math.floor((x-X)*256)-6)),u=Math.max(0,Math.min(243,Math.floor((y-Y)*256)-6)),q=t.getImageData(l,u,13,13).data;let snow=0,rain=0;
+ for(let i=0;i<q.length;i+=4){const w=q[i+2]>=248&&q[i]<212;if(w&&q[i+3]>=185)snow++;else if(!w&&q[i+3]>=145)rain++}
+ const all=q.length/4,wet=snow+rain;return wet>=all/4?snow>=wet*.3?'snow':'rain':wet<all*.05&&a>33&&a<38.7&&b>124.5&&b<131?'no':''}catch(e){return''}};
 let live=null,asked=0,lost=false;
 /* 내 위치: 단추를 눌렀을 때만 물어봄. 약 10km 단위로 뭉뚱그려(소수 한 자리) 이 기기의 blog-place에만 담고, 날씨를 물을 때만 보냄. 비어 있으면 서울 */
 let place='',finding=false,nope='';const spot=v=>/^-?\d{1,2}\.\d,-?\d{1,3}\.\d$/.test(v||'')?v:'';
@@ -94,9 +104,11 @@ function ask(){
  if(SUN.pick!=='auto'||document.hidden||!home()||Date.now()-asked<3e5||real()&&Math.abs(Date.now()-live.at)<9e5)return;asked=Date.now();const p=place;
  /* 이미 허용한 곳에서는 조용히 위치를 다시 봄(다시 묻지 않음) */
  if(p)try{navigator.permissions.query({name:'geolocation'}).then(s=>{if(s.state==='granted'&&place)locate()}).catch(()=>{})}catch(e){}
- const get=models=>fetch(FROM(models),{credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.json()).then(d=>{const v=read(d.hourly);if(!v.length)throw 0;return vote(v)});
- get('&models=jma_seamless,ecmwf_ifs025,icon_seamless,gfs_seamless').catch(()=>get('')).then(k=>{if(p!==place)return;
-  live={k,at:Date.now(),p};lost=false;try{localStorage.setItem('blog-weather-now6',JSON.stringify(live))}catch(e){}update()}).catch(()=>{if(p===place){lost=true;mark()}})}
+ const get=models=>fetch(FROM(models),{credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>r.json()).then(d=>{const v=read(d.hourly);if(!v.length)throw 0;return{k:vote(v),cold:cold(d.hourly)}});
+ /* 레이더가 먼저, 레이더로 모르면 예보. 레이더가 비라고 해도 추우면 눈, 안 온다고 하면 예보의 비·눈은 흐림으로 */
+ Promise.all([get('&models=jma_seamless,ecmwf_ifs025,icon_seamless,gfs_seamless').catch(()=>get('')).catch(()=>null),radar(p)]).then(([m,r])=>{const dry=!r||r==='no';if(!m&&dry)throw 0;
+  const k=dry?r&&/rain|snow/.test(m.k)?'cloud':m.k:r==='rain'&&m?.cold?'snow':r;if(p!==place)return;
+  live={k,at:Date.now(),p};lost=false;try{localStorage.setItem('blog-weather-now7',JSON.stringify(live))}catch(e){}update()}).catch(()=>{if(p===place){lost=true;mark()}})}
 function settle(v){if(v===place)return mark();place=v;asked=0;lost=false;try{v?localStorage.setItem('blog-place',v):localStorage.removeItem('blog-place')}catch(e){}update()}
 function locate(){
  if(finding)return;if(!navigator.geolocation){nope='쓸 수 없음';return mark()}finding=true;nope='';mark();
@@ -174,7 +186,7 @@ addEventListener('DOMContentLoaded',()=>{
  const row=document.createElement('label'),name=document.createElement('span');row.className='dial';name.title='시각';name.append(icon('time'),document.createElement('output'));dial=document.createElement('input');dial.type='range';dial.min=0;dial.max=1435;dial.step=5;dial.setAttribute('aria-label','시각');row.append(name,dial);hours.append(row);
  let wait=0;dial.oninput=()=>{SUN.mode=dial.value;mark();wait||=setTimeout(()=>{wait=0;SUN.set(SUN.mode)},40)};
  const mine=document.createElement('button');mine.type='button';mine.value='here';mine.append('내 위치 날씨',document.createElement('small'));mine.onclick=here;sky.querySelector('button').after(mine);
- const from=document.createElement('a');from.href='https://open-meteo.com/';from.target='_blank';from.rel='noopener';from.textContent='날씨 자료 Open-Meteo';sky.append(from);
+ const from=document.createElement('a');from.href='https://open-meteo.com/';from.target='_blank';from.rel='noopener';from.textContent='날씨 자료 Open-Meteo';sky.append(from);const from2=from.cloneNode();from2.href='https://www.rainviewer.com/';from2.textContent='레이더 RainViewer';sky.append(from2);
  lamp.after(menu);lamp.onclick=()=>open(menu.hidden);mark();
  /* 편집 화면에서 글을 열고 닫을 때 */
  if(!root.dataset.page){const seen=new MutationObserver(()=>{update();mark()});for(const i of['app','ed','bible']){const e=document.getElementById(i);if(e)seen.observe(e,{attributes:true,attributeFilter:['hidden']})}}
@@ -184,7 +196,7 @@ addEventListener('DOMContentLoaded',()=>{
 let wait;addEventListener('resize',()=>{if(menu&&!menu.hidden)open(false);clearTimeout(wait);wait=setTimeout(()=>{if(size.split('x')[0]!=(root.clientWidth||innerWidth))wood()},120)});
 setInterval(()=>{if(!document.hidden)update()},6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
 /* 다른 탭에서 바꾼 것도 따라감 */
-addEventListener('storage',e=>{if(e.key==='blog-time'&&mode(e.newValue)){SUN.mode=mode(e.newValue);update()}if(e.key==='blog-watt'&&watts(e.newValue)!==null)SUN.setWatt(e.newValue);if(e.key==='blog-place'){place=spot(e.newValue);update()}if(e.key==='blog-weather-now6'){hear(e.newValue);update()}if(e.key==='blog-weather'&&SKIES[e.newValue]){SUN.pick=e.newValue;update()}});
-let saved;try{saved=localStorage.getItem('blog-time')}catch(e){}if(mode(saved))SUN.mode=mode(saved);try{place=spot(localStorage.getItem('blog-place'));hear(localStorage.getItem('blog-weather-now6'));saved=localStorage.getItem('blog-weather')}catch(e){saved=null}if(SKIES[saved])SUN.pick=saved;try{SUN.watt=watts(localStorage.getItem('blog-watt'))??5}catch(e){}
+addEventListener('storage',e=>{if(e.key==='blog-time'&&mode(e.newValue)){SUN.mode=mode(e.newValue);update()}if(e.key==='blog-watt'&&watts(e.newValue)!==null)SUN.setWatt(e.newValue);if(e.key==='blog-place'){place=spot(e.newValue);update()}if(e.key==='blog-weather-now7'){hear(e.newValue);update()}if(e.key==='blog-weather'&&SKIES[e.newValue]){SUN.pick=e.newValue;update()}});
+let saved;try{saved=localStorage.getItem('blog-time')}catch(e){}if(mode(saved))SUN.mode=mode(saved);try{place=spot(localStorage.getItem('blog-place'));hear(localStorage.getItem('blog-weather-now7'));saved=localStorage.getItem('blog-weather')}catch(e){saved=null}if(SKIES[saved])SUN.pick=saved;try{SUN.watt=watts(localStorage.getItem('blog-watt'))??5}catch(e){}
 update();
 }
