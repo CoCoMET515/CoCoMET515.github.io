@@ -313,7 +313,9 @@ const data=()=>({...JSON.parse(snap()),sha:cur.sha,time:Date.now(),dev,cat:nav.m
 function keep(){if(!cur||!dirty||$('ed').hidden)return;const now=snap();if(now===last||tabLost())return;if(ses.held!==key())hold(ses.first);
  try{localStorage.setItem(key(),JSON.stringify(data()));last=now;$('auto').textContent='임시 저장됨 '+new Date().toLocaleTimeString()}
  catch(e){$('auto').textContent='임시 저장 실패'}}
-const gh=(p,opt={})=>fetch(`https://api.github.com/repos/${REPO}/${p}`,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'}});
+/* ready: 저장소가 비공개인지 확인이 끝났는가. 그 전에는 아무것도 읽거나 쓰지 않고 기다림 */
+let ready=Promise.resolve(),synced=null;
+const gh=(p,opt={})=>ready.then(()=>fetch(`https://api.github.com/repos/${REPO}/${p}`,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'}}));
 async function ok(r){if(!r.ok)throw Error('GitHub 오류 '+r.status);return r.json()}
 async function readDrafts(){const r=await gh('contents/drafts.json?ref=drafts');if(r.status===404)return {all:{},done:{}};
  const j=await ok(r);const all=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\s/g,'')),c=>c.charCodeAt(0))));
@@ -383,7 +385,7 @@ async function resume(){let all;try{all=(await readDrafts()).all}catch(e){return
  open({i,j,url:d.url,title:d.title,resume:true})}
 setInterval(keep,1000);setInterval(cloudKeep,30000);setInterval(peek,10000);
 document.addEventListener('visibilitychange',()=>{keep();if(document.visibilityState==='hidden')cloudKeep();else peek()});
-async function api(path,opt={}){
+async function api(path,opt={}){await ready;
  const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${path}${opt.method?'':'?ref='+BRANCH}`,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'}});
  if(!r.ok)throw Error(`GitHub 오류 ${r.status}: ${(await r.json().catch(()=>({}))).message||''}`);
  return r.json()}
@@ -391,9 +393,10 @@ async function read(path){const j=await api(path);return {sha:j.sha,text:new Tex
 function write(path,text,sha){let s='';new TextEncoder().encode(text).forEach(b=>s+=String.fromCharCode(b));
  return api(path,{method:'PUT',body:JSON.stringify({message:'일기: '+path,content:btoa(s),sha,branch:BRANCH})})}
 const load=t=>jsyaml.load(t,{schema:jsyaml.CORE_SCHEMA}),dump=o=>jsyaml.dump(o,{schema:jsyaml.CORE_SCHEMA,lineWidth:-1});
-async function loadNav(){const f=await read(NAV);const d=load(f.text)||{};d.math=d.notebooks||[];delete d.notebooks;return {d,sha:f.sha}}
+const parseNav=t=>{const d=load(t)||{};d.math=d.notebooks||[];delete d.notebooks;for(const c of d.math)c.children=c.children||[];return d};
+async function loadNav(){const f=await read(NAV);return {d:parseNav(f.text),sha:f.sha}}
 async function changeNav(fn){const n=await loadNav();fn(n.d.math,n.d);const {math,...rest}=n.d;await write(NAV,dump({...rest,notebooks:math}),n.sha);nav=n.d;render()}
-async function run(fn){if(busy)return;busy=true;say('처리 중…',true);try{await fn()}catch(e){say(e.message,true)}busy=false}
+async function run(fn){if(busy)return;busy=true;say('처리 중…',true);try{if(synced&&await synced)throw Error('다른 기기에서 공책이 바뀌어 새로 불러왔어요. 다시 눌러 주세요.');await fn()}catch(e){say(e.message,true)}busy=false}
 function btn(label,name,fn){const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-label',name);b.onclick=fn;return b}
 /* 공책 색. 정하지 않은 공책은 COLORS를 순서대로 씀. 정한 색은 목록(NAV)의 color에, 밝은 색이면 light: true도 함께 적음(블로그 홈과 목차가 읽음).
    FOLIO: 애플 스마트 폴리오의 색 견본과 비슷한 색 */
@@ -477,7 +480,7 @@ $('contents').onclick=e=>{if(e.target===$('contents'))$('contents').close()};
 function mark(){$('list').querySelectorAll('.post').forEach(b=>{if(cur&&!$('ed').hidden&&b.dataset.at===cur.i+':'+cur.j)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* 보여 줄 때만 최신 글이 위로 오게 함(주소가 날짜로 시작). 저장된 순서와 번호 j는 그대로 */
 const recentFirst=list=>list.map((p,j)=>[p,j]).sort(([a,m],[b,n])=>{const x=a.url||'',y=b.url||'';return x<y?1:x>y?-1:n-m});
-function render(){const was0=$('list').children.length,was=now,go=fn=>()=>{$('contents').close();fn()};still0();now=-1;const folded=[...$('list').children].filter(d=>!d.open).map(d=>d.querySelector('b').textContent);for(const x of['list','books','spreads'])$(x).textContent='';slots=[];books=[];spreads=[];let latest=null;
+function render(){navKeep();const was0=$('list').children.length,was=now,go=fn=>()=>{$('contents').close();fn()};still0();now=-1;const folded=[...$('list').children].filter(d=>!d.open).map(d=>d.querySelector('b').textContent);for(const x of['list','books','spreads'])$(x).textContent='';slots=[];books=[];spreads=[];let latest=null;
  let paper=0;nav.math.forEach((c,i)=>{c.children=c.children||[];const holy=c.kind==='bible',k=holy?0:paper++,color=colorOf(c,k),art=holy?bArt:(t)=>artOf(t,k);
   const post=(p,j)=>()=>open({i,j,url:p.url,title:p.title}),fresh=()=>open({i});
   c.children.forEach((p,j)=>{if(p.url&&(!latest||p.url.slice(0,11)>=latest.p.url.slice(0,11)))latest={p,go:post(p,j)}});
@@ -742,21 +745,32 @@ $('freshgo').onclick=()=>{if(busy)return say('지금 하는 작업이 끝나면 
  keep();if(cur&&dirty&&!$('ed').hidden&&snap()!==last)return say('쓰던 글을 임시 저장하지 못했어요. 글을 먼저 저장해 주세요.');
  location.reload()};
 document.addEventListener('visibilitychange',check);addEventListener('pageshow',check);setInterval(check,300000);
-/* 저장소를 확인함. 없거나 공개로 되어 있으면 일기를 쓰지 않고 멈춤 */
-async function enter(){const r=await fetch('https://api.github.com/repos/'+REPO,{cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'}});
+/* 저장소를 확인하고 공책 목록을 돌려줌. 둘을 한꺼번에 물어 기다림을 줄임. 저장소가 없거나 공개로 되어 있으면 일기를 쓰지 않고 멈춤 */
+async function enter(){const h={cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'}},u='https://api.github.com/repos/'+REPO,list=u+'/contents/'+NAV;
+ const [r,n]=await Promise.all([fetch(u,h),fetch(list,h)]);
  if(r.status===401)throw Error('토큰이 맞지 않거나 기한이 지났어요. 토큰을 다시 넣어 주세요.');
  if(r.status===404||r.status===403)throw Error('이 토큰으로는 diary 저장소를 볼 수 없어요. 비공개 저장소 diary를 만들고, 토큰에 그 저장소의 Contents 쓰기 권한을 넣어 주세요.');
  const j=await ok(r);if(!j.private)throw Error('diary 저장소가 공개로 되어 있어요. 일기가 모두에게 보이지 않도록 비공개로 바꾼 뒤 다시 들어와 주세요.');
  BRANCH=j.default_branch||'main';
- const n=await gh('contents/'+NAV+'?ref='+BRANCH);if(n.status===404){let s='';new TextEncoder().encode(dump({notebooks:[{title:'일기장',children:[]}]})).forEach(b=>s+=String.fromCharCode(b));
-  const w=await gh('contents/'+NAV,{method:'PUT',body:JSON.stringify({message:'일기장 시작',content:btoa(s)})});
-  if(w.status===403||w.status===404)throw Error('이 토큰은 diary 저장소에 쓸 수 없어요. 토큰의 Contents 권한을 Read and write로 바꿔 주세요.');await ok(w)}}
-function start(){run(async()=>{await enter();nav=(await loadNav()).d;
- /* 성경을 첫 번째에 놓음(한 번만). 책 이름은 바꿀 수 있으므로 kind로 알아봄 */
- if(!nav.bible)await changeNav((m,d)=>{if(!m.some(c=>c.kind==='bible'))m.unshift({title:'성경',kind:'bible',children:[]});d.bible=true});else render();try{localStorage.setItem('diary-gh',token)}catch(e){}
- $('token').value='';$('login').hidden=true;$('app').hidden=$('mode').hidden=$('seek').hidden=$('out').hidden=$('toc').hidden=false;relay();say('');bFlush();bMarksLoad();setTimeout(resume,0)})}
+ if(n.status!==404)return parseNav(new TextDecoder().decode(Uint8Array.from(atob((await ok(n)).content.replace(/\s/g,'')),c=>c.charCodeAt(0))));
+ const t=dump({notebooks:[{title:'일기장',children:[]}]});let s='';new TextEncoder().encode(t).forEach(b=>s+=String.fromCharCode(b));
+ const w=await fetch(list,{...h,method:'PUT',body:JSON.stringify({message:'일기장 시작',content:btoa(s)})});
+ if(w.status===403||w.status===404)throw Error('이 토큰은 diary 저장소에 쓸 수 없어요. 토큰의 Contents 권한을 Read and write로 바꿔 주세요.');await ok(w);return parseNav(t)}
+const opened=on=>{$('login').hidden=on;$('app').hidden=$('mode').hidden=$('seek').hidden=$('out').hidden=$('toc').hidden=!on};
+const check1=()=>{const p=enter();ready=p.then(()=>{});ready.catch(()=>{});return p};
+/* 성경을 첫 번째에 놓음(한 번만). 책 이름은 바꿀 수 있으므로 kind로 알아봄 */
+const bibleIn=()=>changeNav((m,d)=>{if(!m.some(c=>c.kind==='bible'))m.unshift({title:'성경',kind:'bible',children:[]});d.bible=true});
+const after=()=>{bFlush();bMarksLoad();setTimeout(resume,0)};
+/* 지난번 공책 목록(diary-nav, 이 기기에만 두고 로그아웃하면 지움)이 있으면 책상부터 보여 주고 뒤에서 확인함. 그 사이 누른 것은 run이 확인이 끝날 때까지 기다림 */
+const navKeep=()=>store('diary-nav',JSON.stringify(nav));
+function start(){let old=null;try{old=JSON.parse(localStorage.getItem('diary-nav'))}catch(e){}
+ if(!old?.bible||!Array.isArray(old.math))return run(async()=>{nav=await check1();if(!nav.bible)await bibleIn();else render();store('diary-gh',token);$('token').value='';opened(true);relay();say('');after()});
+ const was=JSON.stringify(old);nav=old;render();opened(true);relay();
+ const job=synced=(async()=>{const d=await check1();if(JSON.stringify(d)===was)return false;
+  document.querySelectorAll('dialog[open]').forEach(x=>x.close());const t=cur&&nav.math[cur.i]?.title,i=d.math.findIndex(c=>c.title===t);if(cur&&i>=0)cur.i=i;nav=d;render();return true})();
+ job.then(()=>{synced=null;store('diary-gh',token);after()},e=>{synced=null;keep();dirty=false;$('ed').hidden=true;bClose();opened(false);say(e.message==='Failed to fetch'?'인터넷에 연결되지 않았어요. 연결한 뒤 앱을 다시 열어 주세요.':e.message,true)})}
 $('in').onclick=()=>{token=$('token').value.trim();start()};
-$('out').onclick=async()=>{if(!await ask('로그아웃','정말 로그아웃하시겠습니까?\n다시 들어오려면 GitHub 토큰을 넣어야 해요.','로그아웃'))return;keep();try{localStorage.setItem('diary-gh','-')}catch(e){}dirty=false;location.reload()};
+$('out').onclick=async()=>{if(!await ask('로그아웃','정말 로그아웃하시겠습니까?\n다시 들어오려면 GitHub 토큰을 넣어야 해요.','로그아웃'))return;keep();try{localStorage.setItem('diary-gh','-');localStorage.removeItem('diary-nav')}catch(e){}dirty=false;location.reload()};
 setMode(false);
 bEvents();
 if(token)start();
