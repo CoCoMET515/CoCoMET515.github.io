@@ -52,6 +52,8 @@
 [data-page=post] .page__content>.main{max-width:1072px;padding:0 20px}
 [data-page=post] .col-main{box-sizing:border-box;margin:40px 0 64px;padding:32px clamp(18px,5vw,60px) 40px;background:var(--paper);box-shadow:8px 14px 26px var(--sh)}
 [data-page=post] .article__content{line-height:1.8}
+/* 편집 앱(assets/photo.js)에서 넣은 사진 */
+.article__content img[src^="/photos/"]{display:block;max-width:100%;height:auto;margin:14px auto}
 [data-page=post] .article__content h1,[data-page=post] .article__content h2{border-color:var(--rule)}
 /* 태그와 링크 색도 낮·밤을 바꿀 때 배경과 함께 바로 바뀜(테마 기본값은 0.2초 동안 천천히 변함) */
 .page__main :is(.button,a){-webkit-transition:none !important;transition:none !important}
