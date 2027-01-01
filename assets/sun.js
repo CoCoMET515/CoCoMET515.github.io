@@ -85,8 +85,8 @@ const CONE=[[0.30279,0.60233,0.07043],[0.15381,0.77731,0.08535],[0.02798,0.14787
 let gain=[1,1,1];const adapt=c=>{const l=mul(CONE,c);return mul(BACK,l.map((v,i)=>v*gain[i])).map(v=>Math.max(0,v))};
 const SUN=window.SUN={mode:'auto',sky:'clear',pick:'auto',
  /* 전구 밝기(W). watt: 홈 책상의 둥근 전구, post: 글 화면의 나무를 비추는 전구(종이와 글, 시뮬레이터는 그대로). 둘은 따로 담아 둠 */
- watt:5,setWatt(v){SUN.watt=watts(v)??5;see();try{localStorage.setItem('blog-watt',SUN.watt)}catch(e){}mark();dispatchEvent(new Event('sunchange'))},
- post:15,setPost(v){SUN.post=watts(v)??15;see();try{localStorage.setItem('blog-post-watt',SUN.post)}catch(e){}wood();mark()},
+ watt:5,setWatt(v){SUN.watt=watts(v,'watt')??5;see();try{localStorage.setItem('blog-watt',SUN.watt)}catch(e){}mark();dispatchEvent(new Event('sunchange'))},
+ post:15,setPost(v){SUN.post=watts(v,'post')??15;see();try{localStorage.setItem('blog-post-watt',SUN.post)}catch(e){}wood();mark()},
  /* 칠판은 남쪽을 봄(봄과 여름에는 turn만큼 돌아감). 해는 아침에 오른쪽, 한낮에 등 뒤, 저녁에 왼쪽에 있음.
     side: 해가 있는 쪽(1 오른쪽, -1 왼쪽), 해 쪽으로 옆으로 1cm 갈 때 tan만큼 위로, dz만큼 칠판에서 멀어짐(해가 칠판 뒤에 있으면 -)
     face: 방향이 (0, ny, nz)인 면이 해를 마주 보는 정도(코사인. 등지면 0) */
@@ -109,7 +109,8 @@ const SUN=window.SUN={mode:'auto',sky:'clear',pick:'auto',
 const PAPER={'--paper':['f2e4cd','fffdf8'],'--memo':['f2e0c1','fff8ea'],'--rule':['c8c1b6','e2d5bf'],'--gray':['dad3c6','e6eaf0']},hex=(s,i)=>parseInt(s.substr(i*2,2),16);
 /* 날씨를 넣는 화면인지. 블로그는 홈, 편집 화면은 칠판과 책상(#room)이 보일 때만. pick: 고른 날씨, sky: 지금 화면의 날씨 */
 const home=()=>root.dataset.page?root.dataset.page==='home':!!document.getElementById('room')?.offsetHeight;
-const watts=v=>/^\d{1,2}$/.test(v)&&+v<=15?+v:null;
+/* 고를 수 있는 밝기: 책상은 15W, 글은 20W까지 */
+const MAX={watt:15,post:20},watts=(v,k)=>/^\d{1,2}$/.test(v)&&+v<=MAX[k]?+v:null;
 /* 고른 시각: 이름이거나 분(0~1439). 옛 이름은 분으로 바꿈 */
 const mode=m=>NAME[m]?m:m==='dawn'||m==='dusk'?String(times()[m]):/^\d{1,4}$/.test(m)&&+m<1440?String(+m):'';
 /* 자동 날씨: 지금 날씨 번호(WMO)와 구름 양(%)을 Open-Meteo에서 받음. 예보 모델 넷(일본, 유럽, 독일, 미국)의 값을 모아 정하고(vote), 실패하면 모델을 정하지 않고 한 번 더 물음. 지금 비나 눈이 오는지는 레이더(radar)를 먼저 믿음. 기상청 모델(kma_seamless)은 2026년 3월부터 Open-Meteo에서 갱신이 멈춰 쓰지 않음. 10분에 한 번만(앱을 열 때는 3분) 묻고 blog-weather-now7에 담아 둠. 3시간이 지난 것은 쓰지 않고, 모르면 맑음.
@@ -227,7 +228,7 @@ function mark(){
  for(const b of menu.querySelectorAll('.sky button'))b.setAttribute('aria-pressed',b.value==='here'?!!place&&SUN.pick==='auto':b.value===SUN.pick);
  $('.hours small').textContent='지금 '+clock(t.auto);$('.sky small').textContent=(place?'내 위치 ':'서울 ')+(now?SKIES[now]:SUN.pick!=='auto'?'날씨':lost?'못 받음':'받는 중');$('[value=here] small').textContent=finding?'찾는 중':nope||(place?'켜짐':'꺼짐');
  dial.value=m;dial.setAttribute('aria-valuetext',clock(m));$('output').textContent=clock(m);
- const lit=SUN.on>.02,w=at?SUN.watt:SUN.post;knob.value=w;knob.disabled=!lit;knob.setAttribute('aria-label',(at?'책상':'글')+' 전구 밝기');knob.parentNode.title=(at?'책상':'글')+' 전구 밝기';knob.setAttribute('aria-valuetext',w+'와트');$('.watt output').textContent=(at?'책상 ':'글 ')+(lit?w?w+'W':'끔':'전구는 낮에 꺼져요');
+ const lit=SUN.on>.02,w=at?SUN.watt:SUN.post;knob.max=MAX[at?'watt':'post'];knob.value=w;knob.disabled=!lit;knob.setAttribute('aria-label',(at?'책상':'글')+' 전구 밝기');knob.parentNode.title=(at?'책상':'글')+' 전구 밝기';knob.setAttribute('aria-valuetext',w+'와트');$('.watt output').textContent=(at?'책상 ':'글 ')+(lit?w?w+'W':'끔':'전구는 낮에 꺼져요');
  /* 슬라이더 바탕: 밤, 해 뜰 때, 낮, 해 질 때의 하늘색 */
  const p=v=>(v/14.4).toFixed(1)+'%';dial.style.setProperty('--day',`linear-gradient(90deg,#1c2440 ${p(t.rise-50)},#e59a5b ${p(t.rise+10)},#a9cbe6 ${p(t.rise+100)},#a9cbe6 ${p(t.set-100)},#e59a5b ${p(t.set-10)},#1c2440 ${p(t.set+50)})`)}
 function open(v){
@@ -240,7 +241,7 @@ addEventListener('DOMContentLoaded',()=>{
   for(const k in names){const b=document.createElement('button');b.type='button';b.value=k;if(ICON[k]){b.append(icon(k));b.title=names[k];b.setAttribute('aria-label',names[k])}else b.append(names[k]);if(k==='auto')b.append(document.createElement('small'));b.onclick=()=>pick(k);d.append(b)}menu.append(d);return d},
   hours=part('hours','시간',NAME,SUN.set),watt=document.createElement('div'),sky=part('sky','날씨',SKIES,SUN.setSky);
  /* 전구 밝기 슬라이더 */
- const bulb=document.createElement('label'),what=document.createElement('span');watt.className='watt';bulb.className='dial';what.append(icon('bulb'),document.createElement('output'));knob=document.createElement('input');knob.type='range';knob.min=0;knob.max=15;knob.step=1;bulb.append(what,knob);watt.append(bulb);sky.before(watt);
+ const bulb=document.createElement('label'),what=document.createElement('span');watt.className='watt';bulb.className='dial';what.append(icon('bulb'),document.createElement('output'));knob=document.createElement('input');knob.type='range';knob.min=0;knob.max=MAX.post;knob.step=1;bulb.append(what,knob);watt.append(bulb);sky.before(watt);
  let hold=0;knob.oninput=()=>{const at=home(),k=at?'watt':'post';SUN[k]=+knob.value;mark();hold||=setTimeout(()=>{hold=0;at?SUN.setWatt(SUN.watt):SUN.setPost(SUN.post)},40)};
  /* 시각 슬라이더: 끄는 동안 글자는 바로, 빛은 조금씩 모아서 바꿈 */
  const row=document.createElement('label'),name=document.createElement('span');row.className='dial';name.title='시각';name.append(icon('time'),document.createElement('output'));dial=document.createElement('input');dial.type='range';dial.min=0;dial.max=1439;dial.step=1;dial.setAttribute('aria-label','시각');row.append(name,dial);scrub(dial);hours.append(row);
@@ -260,7 +261,7 @@ let wait;addEventListener('resize',()=>{if(menu&&!menu.hidden)open(false);clearT
 addEventListener('DOMContentLoaded',()=>{const v=getComputedStyle(root).getPropertyValue('--wood').trim(),m=v.match(/url\(["']?([^"')]+)/);if(!m)return;const i=new Image();i.src=m[1];i.decode().then(()=>requestAnimationFrame(()=>{root.style.setProperty('--wood','url("'+m[1]+'#1")');if(direct)SUN.paint()})).catch(()=>{})});
 setInterval(()=>{if(!document.hidden)update()},6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
 /* 다른 탭에서 바꾼 것도 따라감 */
-addEventListener('storage',e=>{if(e.key==='blog-time'&&mode(e.newValue)){SUN.mode=mode(e.newValue);update()}if(e.key==='blog-watt'&&watts(e.newValue)!==null)SUN.setWatt(e.newValue);if(e.key==='blog-post-watt'&&watts(e.newValue)!==null)SUN.setPost(e.newValue);if(e.key==='blog-place'){place=spot(e.newValue);update()}if(e.key==='blog-weather-now7'){hear(e.newValue);update()}if(e.key==='blog-weather'&&SKIES[e.newValue]){SUN.pick=e.newValue;update()}});
-let saved;try{saved=localStorage.getItem('blog-time')}catch(e){}if(mode(saved))SUN.mode=mode(saved);try{place=spot(localStorage.getItem('blog-place'));hear(localStorage.getItem('blog-weather-now7'));saved=localStorage.getItem('blog-weather')}catch(e){saved=null}if(SKIES[saved])SUN.pick=saved;try{SUN.watt=watts(localStorage.getItem('blog-watt'))??5;SUN.post=watts(localStorage.getItem('blog-post-watt'))??15}catch(e){}
+addEventListener('storage',e=>{if(e.key==='blog-time'&&mode(e.newValue)){SUN.mode=mode(e.newValue);update()}if(e.key==='blog-watt'&&watts(e.newValue,'watt')!==null)SUN.setWatt(e.newValue);if(e.key==='blog-post-watt'&&watts(e.newValue,'post')!==null)SUN.setPost(e.newValue);if(e.key==='blog-place'){place=spot(e.newValue);update()}if(e.key==='blog-weather-now7'){hear(e.newValue);update()}if(e.key==='blog-weather'&&SKIES[e.newValue]){SUN.pick=e.newValue;update()}});
+let saved;try{saved=localStorage.getItem('blog-time')}catch(e){}if(mode(saved))SUN.mode=mode(saved);try{place=spot(localStorage.getItem('blog-place'));hear(localStorage.getItem('blog-weather-now7'));saved=localStorage.getItem('blog-weather')}catch(e){saved=null}if(SKIES[saved])SUN.pick=saved;try{SUN.watt=watts(localStorage.getItem('blog-watt'),'watt')??5;SUN.post=watts(localStorage.getItem('blog-post-watt'),'post')??15}catch(e){}
 update();
 }
