@@ -23,7 +23,7 @@ $$M = \frac{\partial z}{\partial x},\quad N = \frac{\partial z}{\partial y}$$
 
 <img src="/photos/mycrujde0-0we9.png" alt="사진" width="1600" height="883" loading="lazy">
 
-## curl $$\ne$$ 0 인 경우
+## curl ≠ 0 인 경우
 
 <iframe src="/demos/artifact-mycu5yfb.html" title="컬이 양수면 회오리" sandbox="allow-scripts allow-forms allow-modals allow-popups" width="100%" height="650" style="border:0"></iframe>
 
