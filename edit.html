@@ -150,9 +150,6 @@ header :focus-visible,#desk :focus-visible,#board :focus-visible{outline:3px sol
 [data-mode=edit] .artifact__bar>:not(b),[data-mode=edit] .artifact__code{display:none!important}[data-mode=edit] .artifact iframe{pointer-events:none}
 #view textarea{display:block;height:auto;min-height:0;margin:6px 0;overflow:hidden;resize:none;line-height:1.75;background:var(--memo);border-color:var(--accent)}#view textarea:focus{outline:2px solid var(--rule)}
 .add{margin-top:14px;padding:16px;border:1px dashed var(--soft);border-radius:8px;color:var(--soft);text-align:center;cursor:text}
-/* 문단 위의 + 단추: 누르면 그 자리에 새 문단. 편집 모드에서만 보임 */
-.blk>.ins{display:flex;align-items:center;gap:10px;width:100%;min-width:0;height:28px;min-height:0;margin:0 0 -6px;padding:0;border:0;border-radius:6px;background:none;color:var(--soft);font-size:18px;line-height:1;cursor:pointer}.ins::before,.ins::after{content:"";flex:1;border-top:1px dashed var(--rule)}.ins:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-@media(hover:hover){.blk>.ins:hover{background:none;color:var(--red)}}
 .wait{padding:24px;text-align:center;color:var(--soft);background:var(--memo);border-radius:6px}
 #foot{display:flex;align-items:center;justify-content:space-between;margin-top:28px;padding-top:16px;border-top:1px solid var(--rule)}#foot a{color:var(--red)}
 #save,#in{padding:6px 22px;background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}#del{color:#b00020}
@@ -162,7 +159,7 @@ header :focus-visible,#desk :focus-visible,#board :focus-visible{outline:3px sol
  #tools{flex-wrap:nowrap;overflow-x:auto}#tools button{flex:none}#eq,#pic{order:-1}#stick button{padding-inline:10px}.tabs span{display:none}#auto{font-size:12px}.blk h1{font-size:2rem}.blk h2{font-size:1.5rem}.blk h3{font-size:1.35rem}}
 /* 보기 모드: 고치는 버튼과 입력 칸을 숨기고 블로그와 같은 모습으로 보여 줌. 값은 블로그(index.html, _includes/head/custom.html, _sass)와 같음 */
 #head,#chalk{display:none}
-[data-mode=view] :is(#sheet>label,#stick,#del,.add,.ins,.acts,.r .new,#addcat,#list summary button){display:none}
+[data-mode=view] :is(#sheet>label,#stick,#del,.add,.acts,.r .new,#addcat,#list summary button){display:none}
 [data-mode=view] #list small{display:block}
 /* 칠판 */
 [data-mode=view] #chalk{display:block}
@@ -580,12 +577,8 @@ function here(k){if($('ed').hidden)return;if(k===undefined){if(going)return;k=0;
  [...$('memo').children].forEach((b,i)=>{if(i===k)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')})}
 addEventListener('scroll',()=>here(),{passive:true});
 function fit(t){const y=scrollY;t.style.height='auto';t.style.height=t.scrollHeight+4+'px';scrollTo(scrollX,y)}
-function shown(b){const d=document.createElement('div');d.className='blk';d.tabIndex=view?-1:0;d.append(insBtn(b),...render1(b.s));
+function shown(b){const d=document.createElement('div');d.className='blk';d.tabIndex=view?-1:0;d.append(...render1(b.s));
  d.onclick=()=>edit(b,d);d.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();edit(b,d)}};return d}
-/* 누르는 순간 쓰던 문단이 닫혀 화면이 밀리면 단추를 놓치므로 pointerdown을 막음 */
-function insBtn(b){const x=document.createElement('button');x.type='button';x.className='ins';x.textContent='+';x.title='여기에 문단 넣기';x.setAttribute('aria-label','이 문단 위에 새 문단 넣기');
- x.onpointerdown=x.onmousedown=e=>e.preventDefault();x.onkeydown=e=>e.stopPropagation();x.onclick=e=>{e.stopPropagation();addBefore(b)};return x}
-function addBefore(next){if(view)return;const at=blocks.indexOf(next);if(at<0)return;const b={s:''},d=shown(b);$('view').children[at].before(d);blocks.splice(at,0,b);edit(b,d)}
 function edit(b,d){if(view)return;const t=document.createElement('textarea');t.value=b.s;t.setAttribute('aria-label','문단 편집');d.replaceWith(t);active=t;
  t.placeholder='글을 쓰거나 시뮬레이터 HTML 코드를 붙여 넣으세요';
  t.oninput=()=>{const was=b.s;b.s=t.value;sync();dirty=true;fit(t);codeIn(t,was,b)};
