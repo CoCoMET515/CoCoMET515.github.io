@@ -8,7 +8,7 @@ math:
     children:
       - title: 변수분리를 눈으로 보기
         url: /2026/12/25/separation-of-variables.html
-      - title: 3차원 면의 컬은 0
+      - title: curl의 시각화
         url: /2026/12/26/curl-zero-four-points.html
       - title: 적분인자 시각화
         url: /2026/12/31/post-1798684801334.html
