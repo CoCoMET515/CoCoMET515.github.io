@@ -521,10 +521,14 @@ function open(o){keep();cloudKeep();
   if(yes){try{const c=(await readDrafts()).all[key()];if(c){ses.base=tok(c);if(c.time>d.time)d=c}}catch(e){} /* 묻는 동안 더 쓴 내용까지 */
    $('title').value=d.title;$('tags').value=d.tags;$('body').value=d.body;dirty=true;ses.seen=[...(d.seen||[]),d.time].slice(-30);hold(sum(snap()));push(true)}else if(yes===false)drop(key())}
  last=snap();if(!dirty)ses.first=sum(last);cur.look=look;raw=false;live=true;active=null;setMode(look);tab(true);say(m?'글을 불러왔어요.':'새 글을 쓰세요.');scrollTo(0,o.y||0)})}
+/* 제목을 바꾸면 옛 제목을 글 정보의 old_titles에 남김. 다른 글의 [[옛 제목]] 링크(_includes/wiki-link.html)가 풀리지 않게 함 */
+const titleKey=s=>String(s).normalize('NFC').toLowerCase().replace(/\s+/g,'');
+function oldTitles(fm,title){const seen=new Set([titleKey(title)]);return [].concat(fm.old_titles||[],fm.title||[]).map(t=>String(t).trim()).filter(t=>t&&!seen.has(titleKey(t))&&seen.add(titleKey(t)))}
 $('save').onclick=()=>run(async()=>{const title=$('title').value.trim();if(!title)return say('제목을 입력하세요.');
  let {path,url,sha,i,j}=cur;const before=snap(),oldKey=key();const isNew=!path;
  if(isNew){const d=new Date().toISOString().slice(0,10),slug='post-'+Date.now();path=`_posts/${d}-${slug}.md`;url=`/${d.replace(/-/g,'/')}/${slug}.html`}
  const fm={layout:'article',...cur.fm,title,tags:$('tags').value.split(',').map(t=>t.trim()).filter(Boolean),mathjax:true,aside:{toc:true},sidebar:{nav:'math'}};
+ const olds=oldTitles(cur.fm,title);if(olds.length)fm.old_titles=olds;else delete fm.old_titles;
  const r=await write(path,`---\n${dump(fm)}---\n\n${$('body').value.replace(/\n+$/,'')}\n`,sha);
  Object.assign(cur,{path,url,sha:r.content.sha,fm});tagNow.set(url,fm.tags);
  await changeNav(m=>{const list=m[i].children=m[i].children||[];if(j===undefined){j=list.length;list.push({title,url})}else list[j]={title,url}});
