@@ -204,10 +204,10 @@ function wood(){
  g.putImageData(d,0,0);if(direct)SUN.paint();else root.style.setProperty('--woodlight','url('+pic.toDataURL()+')')}
 SUN.paint=()=>{const c=document.getElementById('woodlight');if(c){c.width=pic.width;c.height=pic.height;c.getContext('2d').drawImage(pic,0,0)}};
 
-/* 시각 슬라이더: 원은 늘 손가락 바로 밑에 있음. 하루가 200픽셀 남짓에 들어 있어 옆으로만 끌면 못 고르는 시각이 생기므로, 누른 채 위아래로 움직이면 1분씩 맞춰짐(위가 나중, 4픽셀에 1분이라 원은 거의 안 움직임) */
+/* 시각 슬라이더: 원은 늘 손가락 바로 밑에 있음. 옆으로 밀면 5분씩(1픽셀에 5분이 안 되게 sun.css에서 폭을 넓힘), 누른 채 위아래로 12픽셀 넘게 움직이면 거기서부터 1분씩(위가 나중, 4픽셀에 1분이라 원은 거의 안 움직임) 바뀜. 자동일 때는 지금 시각을 1분까지 그대로 씀 */
 function scrub(r){
  const box=document.createElement('span');box.className='scrub';r.before(box);box.append(r);let y=0;
- const put=e=>{const b=r.getBoundingClientRect(),n=Math.round(Math.max(0,Math.min(+r.max,(e.clientX-b.left-14)/(b.width-28)*r.max+(y-e.clientY)/4)));if(+r.value!==n){r.value=n;r.dispatchEvent(new Event('input',{bubbles:true}))}};
+ const put=e=>{const b=r.getBoundingClientRect(),v=y-e.clientY,n=Math.max(0,Math.min(+r.max,Math.round((e.clientX-b.left-14)/(b.width-28)*r.max/5)*5+Math.sign(v)*Math.round(Math.max(0,Math.abs(v)-12)/4)));if(+r.value!==n){r.value=n;r.dispatchEvent(new Event('input',{bubbles:true}))}};
  box.onpointerdown=e=>{if(e.button)return;box.setPointerCapture(e.pointerId);y=e.clientY;put(e)};box.onpointermove=e=>{if(box.hasPointerCapture(e.pointerId))put(e)}}
 
 /* 스탠드 단추(#lamp)를 누르면 나오는 시간대와 날씨 메뉴 */
