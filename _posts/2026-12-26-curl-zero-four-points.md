@@ -13,10 +13,9 @@ sidebar:
 ## 3차원 속 면(산맥)의 식
 $$du = \frac{\partial u}{\partial x}\,dx + \frac{\partial u}{\partial y}\,dy \qquad M = \frac{\partial u}{\partial x},\quad N = \frac{\partial u}{\partial y}$$
 
-
 ## 컬이 0인경우
 $$\dfrac{\partial M}{\partial y}=\dfrac{\partial N}{\partial x}$$. 3차원 면의 컬은 0이다. 3차원 면을 rowpoly스타일 4각형으로 나누면 이해가 쉽다.
 
-<img src="/photos/mycnu69s1-o83j.png" alt="사진" width="1600" height="992" loading="lazy">
-
 <iframe src="/demos/curl-zero-four-points.html" title="네 점으로 보는 컬 0 시뮬레이터" width="100%" height="1320" style="border:0"></iframe>
+
+<img src="/photos/mycnu69s1-o83j.png" alt="사진" width="800" height="486" loading="lazy">
