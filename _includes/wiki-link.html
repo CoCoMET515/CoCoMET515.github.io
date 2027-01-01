@@ -1,0 +1,60 @@
+<!-- 위키 링크 v1 : 글에서 [[글 제목]] 또는 [[글 제목>보일 글자]] 로 쓰면 링크가 됩니다 -->
+<script>
+(function () {
+  var posts = [
+    {% for p in site.posts %}[{{ p.title | jsonify }}, {{ p.url | relative_url | jsonify }}]{% unless forloop.last %},{% endunless %}
+    {% endfor %}
+  ];
+
+  // 띄어쓰기, 대소문자, 따옴표 모양 차이는 무시하고 제목을 비교
+  function key(s) {
+    return String(s).normalize('NFC').toLowerCase()
+      .replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"')
+      .replace(/[\u2013\u2014]|-+/g, '-').replace(/\s+/g, '');
+  }
+
+  var urls = new Map();
+  posts.forEach(function (p) {
+    if (!urls.has(key(p[0]))) urls.set(key(p[0]), p[1]);
+  });
+
+  function convert(node) {
+    var text = node.nodeValue, re = /\[\[([^\[\]]+)\]\]/g;
+    var out = document.createDocumentFragment(), last = 0, found = false, m;
+    while ((m = re.exec(text))) {
+      var title = m[1], label = m[1], url = urls.get(key(title)), cut = title.indexOf('>');
+      if (!url && cut > 0) {
+        label = title.slice(cut + 1).trim();
+        title = title.slice(0, cut);
+        url = urls.get(key(title));
+      }
+      if (!url || !label) continue; // 없는 제목은 글자 그대로 둠
+      found = true;
+      out.appendChild(document.createTextNode(text.slice(last, m.index)));
+      var a = document.createElement('a');
+      a.href = url;
+      a.textContent = label.trim();
+      a.title = title.trim();
+      out.appendChild(a);
+      last = re.lastIndex;
+    }
+    if (!found) return;
+    out.appendChild(document.createTextNode(text.slice(last)));
+    node.parentNode.replaceChild(out, node);
+  }
+
+  function run() {
+    var root = document.querySelector('.article__content') || document.querySelector('article');
+    if (!root) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [], n;
+    while ((n = walker.nextNode())) {
+      if (n.nodeValue.indexOf('[[') > -1 &&
+          !n.parentElement.closest('a, code, pre, script, style, textarea, mjx-container, .MathJax')) list.push(n);
+    }
+    list.forEach(convert);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+  else run();
+})();
+</script>
