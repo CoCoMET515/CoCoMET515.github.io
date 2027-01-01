@@ -79,10 +79,16 @@ const eye=v=>1.03-2/(2+Math.log10(v+1)),view=(dir,dif)=>1.05*Math.min(1,eye(57*(
 const ROOF=[30,36,.67];
 /* 화면 한계(1)를 넘은 색은 셋을 같은 비율로 줄임. 밝기는 실제와 달라도 색조는 실제 그대로 남음 */
 const clip=c=>{const p=Math.max(1,...c);return c.map(v=>v/p)};
+/* 눈의 색 적응: 눈은 둘레 빛의 평균 색을 흰색으로 느끼도록 원추세포(긴, 중간, 짧은 파장) 셋의 감도를 따로 바꿈(폰 크리스). 낮, 노을, 밤, 모든 날씨에 늘 적용.
+   RGB를 원추세포의 반응으로 바꾸고(CONE, CAT16 행렬), 셋을 저마다 몇 배 한 뒤 RGB로 되돌림(BACK). 화면의 흰색은 D65.
+   w: 눈이 익은 빛(선형 RGB), la: 눈이 익은 밝기(cd/m²). D: 적응하는 정도(CIECAM02, 0~1). 어두울수록 덜 적응해 빛의 색이 조금 남음 */
+const CONE=[[0.30279,0.60233,0.07043],[0.15381,0.77731,0.08535],[0.02798,0.14787,0.90892]],BACK=[[5.44616,-4.21516,-0.02621],[-1.07849,2.14460,-0.11780],[0.00780,-0.21914,1.12018]],
+ mul=(m,c)=>m.map(r=>r[0]*c[0]+r[1]*c[1]+r[2]*c[2]),white=mul(CONE,[1,1,1]),fit=la=>1-Math.exp(-(la+42)/92)/3.6;
+let gain=[1,1,1];const adapt=c=>{const l=mul(CONE,c);return mul(BACK,l.map((v,i)=>v*gain[i])).map(v=>Math.max(0,v))};
 const SUN=window.SUN={mode:'auto',sky:'clear',pick:'auto',
  /* 전구 밝기(W). watt: 홈 책상의 둥근 전구, post: 글 화면의 나무를 비추는 전구(종이와 글, 시뮬레이터는 그대로). 둘은 따로 담아 둠 */
- watt:5,setWatt(v){SUN.watt=watts(v)??5;try{localStorage.setItem('blog-watt',SUN.watt)}catch(e){}mark();dispatchEvent(new Event('sunchange'))},
- post:15,setPost(v){SUN.post=watts(v)??15;try{localStorage.setItem('blog-post-watt',SUN.post)}catch(e){}wood();mark()},
+ watt:5,setWatt(v){SUN.watt=watts(v)??5;see();try{localStorage.setItem('blog-watt',SUN.watt)}catch(e){}mark();dispatchEvent(new Event('sunchange'))},
+ post:15,setPost(v){SUN.post=watts(v)??15;see();try{localStorage.setItem('blog-post-watt',SUN.post)}catch(e){}wood();mark()},
  /* 칠판은 남쪽을 봄(봄과 여름에는 turn만큼 돌아감). 해는 아침에 오른쪽, 한낮에 등 뒤, 저녁에 왼쪽에 있음.
     side: 해가 있는 쪽(1 오른쪽, -1 왼쪽), 해 쪽으로 옆으로 1cm 갈 때 tan만큼 위로, dz만큼 칠판에서 멀어짐(해가 칠판 뒤에 있으면 -)
     face: 방향이 (0, ny, nz)인 면이 해를 마주 보는 정도(코사인. 등지면 0) */
@@ -95,13 +101,13 @@ const SUN=window.SUN={mode:'auto',sky:'clear',pick:'auto',
   const q=z/-SUN.dz,w=.3+.006*q*Math.hypot(1,SUN.tan,SUN.dz);return 1-soft(y+q*SUN.tan,-60,s.h+2,w)*soft(x+SUN.side*q,-s.w/2,s.w/2,w)},
  /* 화면 값(0~255 세 개). E: 전구 빛(5W 바로 아래가 1), b: 햇빛이 드는 정도, o: 하늘빛이 안 가려진 정도,
     k: 햇빛을 비스듬히 받아 약해진 정도. 그림자 가장자리만 붉어지지 않게, 그늘과 햇살의 화면 색을 먼저 정하고 그 사이를 b로 이음 */
- rgb(E,b,o=1,k=1){const v=[0,1,2].map(i=>SUN.on*(PEAK*E*BULB[i]**2.2+ROOM*AIR[i]*o)+SUN.amb[i]*o),c=clip(v);if(!SUN.sun[0])return c.map(w=>255*tone(w));
+ rgb(E,b,o=1,k=1){const u=[0,1,2].map(i=>SUN.on*(PEAK*E*BULB[i]**2.2+ROOM*AIR[i]*o)+SUN.amb[i]*o),v=adapt(u),c=clip(v);if(!SUN.sun[0])return c.map(w=>255*tone(w));
   /* 둘 다 한계에 닿으면 햇살이 든 곳이 그늘보다 어두워질 수 있어, 그늘을 색조 그대로 줄여 햇살이 1.1배는 밝게 함(실제 차이가 그보다 작으면 실제만큼) */
-  const t=v.map((w,i)=>w+SUN.sun[i]*k),s=clip(t),d=Math.min(1,LUM(s)/LUM(c)/Math.min(1.1,LUM(t)/LUM(v)));return c.map((w,i)=>255*tone(w*d+(s[i]-w*d)*b))},
+  const t=adapt(u.map((w,i)=>w+SUN.sun[i]*k)),s=clip(t),d=Math.min(1,LUM(s)/LUM(c)/Math.min(1.1,LUM(t)/LUM(v)));return c.map((w,i)=>255*tone(w*d+(s[i]-w*d)*b))},
  set(m){SUN.mode=mode(m)||'auto';try{localStorage.setItem('blog-time',SUN.mode)}catch(e){}update()},
  setSky(k){SUN.pick=SKIES[k]?k:'auto';try{localStorage.setItem('blog-weather',SUN.pick)}catch(e){}update()}};
 
-/* 종이색: 밤에는 낮 색에 전구 빛의 0.95배를 곱한 색. 해가 뜨면 낮 색으로 감. 화면 전체가 같은 색(태블릿처럼) */
+/* 종이색: 아래 밤 색은 낮 색에 전구 빛의 0.95배를 곱한 색이고, 화면에는 색 적응(see)을 거쳐 나감. 해가 뜨면 낮 색으로 감. 화면 전체가 같은 색(태블릿처럼) */
 const PAPER={'--paper':['f2e4cd','fffdf8'],'--memo':['f2e0c1','fff8ea'],'--rule':['c8c1b6','e2d5bf'],'--gray':['dad3c6','e6eaf0']},hex=(s,i)=>parseInt(s.substr(i*2,2),16);
 /* 날씨를 넣는 화면인지. 블로그는 홈, 편집 화면은 칠판과 책상(#room)이 보일 때만. pick: 고른 날씨, sky: 지금 화면의 날씨 */
 const home=()=>root.dataset.page?root.dataset.page==='home':!!document.getElementById('room')?.offsetHeight;
@@ -154,7 +160,16 @@ function locate(){
   e=>{finding=false;if(!place)nope=e.code===1?'허용 안 됨':'못 찾음';mark()},{maximumAge:18e5,timeout:15e3})}
 /* 꺼져 있으면 위치를 물어 켜고, 켜져 있으면 끄고 담아 둔 위치를 지움 */
 function here(){if(finding)return;const on=place&&SUN.pick==='auto';SUN.setSky('auto');if(on)settle('');else if(!place)locate()}
-let last='';
+let last='',day01=0,low=0,lux=0,part=0;
+/* 지금 눈이 익은 빛을 정하고(햇빛은 둘레의 바닥이 받는 만큼, 곧 해 높이의 사인(part)만큼 섞음. 그래서 한낮에는 햇빛이 하얘지고, 바닥에 해가 스치기만 하는 노을에는 하늘빛에 익어 햇살이 붉게 남음. 전구는 화면의 절반쯤에 닿는 것으로 봄) 종이색도 맞춤. lux: 낮의 둘레 밝기, 0이면 밤이라 전구에서 셈(화면 값 1이 400lx). 물체의 평균 반사율은 20% */
+function see(){
+ const w=(home()?SUN.watt:SUN.post)/5,W=[0,1,2].map(i=>SUN.amb[i]+part*SUN.sun[i]+SUN.on*(.5*PEAK*w*BULB[i]**2.2+ROOM*AIR[i])),Y=LUM(W),D=fit(.2/Math.PI*(lux||400*Y)),
+  to=c=>mul(CONE,c).map((v,i)=>D*LUM(c)*white[i]/v+1-D),lamp=BULB.map(v=>v**2.2);
+ /* 밤의 종이는 늘 전구 빛 아래 있는 것으로 봄 */
+ gain=to(lamp);const b=clip(adapt(lamp)).map((v,i)=>tone(v)/BULB[i]);gain=to(W);
+ /* 밤의 종이색은 전구 빛을 적응한 눈으로 본 색(b)으로 바꿈. 해가 낮을 때의 노란 기도 적응하지 못한 만큼만 남김 */
+ const p=Math.max(...b.map((v,i)=>v*BULB[i])),warm=low*(1-D);
+ for(const n in PAPER)root.style.setProperty(n,'rgb('+[0,1,2].map(i=>Math.round(mix(Math.min(255,hex(PAPER[n][0],i)*b[i]/p),hex(PAPER[n][1],i),day01)*(1-warm*[0,.012,.05][i])))+')')}
 function update(){
  ask();SUN.sky=!home()?'clear':SUN.pick==='auto'?real()||(live&&Math.abs(Date.now()-live.at)<108e5?live.k:'clear'):SUN.pick; /* 자리가 바뀌어 새로 받는 동안에는 앞의 날씨를 그대로 둠 */
  const t=times()[SUN.mode]??+SUN.mode,[al,az0]=sunAt(t),az=az0-turn(az0),key=SUN.mode+SUN.sky+al.toFixed(2)+'/'+az.toFixed(3);if(key===last)return mark();last=key;
@@ -169,8 +184,7 @@ function update(){
   soft3=wall(al,az).map((v,i)=>v*(1-(1-ROOF[2])*(1-lit))+.1*(c[4+i]*c[8]+c[1+i]*c[7]*up)*(lit<1?.35+.65*lit:1)),dif=LUM(soft3),lv=SUN.on?Math.min(.4,2.6*dif):view(dir,dif),q=lv/(dir+dif);
  SUN.amb=soft3.map(v=>v*q);if(q*dir>.0005)SUN.sun=c.slice(1,4).map(v=>v*q*dir);
  const dull=DULL[SUN.sky];if(dull){SUN.sun=[0,0,0];SUN.on=Math.max(SUN.on,dull[2]);SUN.amb=dull[1].map(v=>v*lv*dull[0])}
- const k=ease(al,-3,18)*(dull?dull[3]:1),warm=(1-SUN.on)*(1-ease(al,0,20));
- for(const n in PAPER)root.style.setProperty(n,'rgb('+[0,1,2].map(i=>Math.round(mix(hex(PAPER[n][0],i),hex(PAPER[n][1],i),k)*(1-warm*[0,.012,.05][i])))+')');
+ day01=ease(al,-3,18)*(dull?dull[3]:1);low=(1-SUN.on)*(1-ease(al,0,20));part=up;lux=al<-3.5?0:1000*(dif+up*dir);see();
  /* --led: 스스로 빛나는 그래프(80cd/m²)를 전구 밑 분필(120cd/m²)에 견준 화면 값 */
  root.style.setProperty('--led',mix(1,.832,SUN.on).toFixed(3));
  /* --snow: 쌓인 눈의 색 */
