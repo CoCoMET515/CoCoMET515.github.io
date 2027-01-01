@@ -275,7 +275,7 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents,#find,#tagd))>div{disp
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.2.4/purify.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="/assets/chalk.js?v=1"></script>
-<script src="/assets/artifact.js?v=5"></script><script src="/assets/photo.js?v=1"></script>
+<script src="/assets/artifact.js?v=5"></script><script src="/assets/photo.js?v=1"></script><script src="/assets/wiki-link.js?v=1"></script>
 <script>
 const pageOf=d=>{const c=d.body.cloneNode(true);c.querySelectorAll('canvas').forEach(x=>x.remove()); /* 캔버스는 그릴 때 크기가 적혀 코드가 같아도 달라 보이므로 뺌 */
  return [...d.querySelectorAll('style')].map(x=>x.textContent).join('')+c.innerHTML.trim()},MINE=pageOf(document); /* 화면이 바뀌기 전의 이 페이지. 새 버전 확인에 씀 */
@@ -530,7 +530,7 @@ $('save').onclick=()=>run(async()=>{const title=$('title').value.trim();if(!titl
  const fm={layout:'article',...cur.fm,title,tags:$('tags').value.split(',').map(t=>t.trim()).filter(Boolean),mathjax:true,aside:{toc:true},sidebar:{nav:'math'}};
  const olds=oldTitles(cur.fm,title);if(olds.length)fm.old_titles=olds;else delete fm.old_titles;
  const r=await write(path,`---\n${dump(fm)}---\n\n${$('body').value.replace(/\n+$/,'')}\n`,sha);
- Object.assign(cur,{path,url,sha:r.content.sha,fm});tagNow.set(url,fm.tags);
+ Object.assign(cur,{path,url,sha:r.content.sha,fm});wikiOld=[...wikiOld.filter(p=>p[1]!==url),[title,url,olds]];tagNow.set(url,fm.tags);
  await changeNav(m=>{const list=m[i].children=m[i].children||[];if(j===undefined){j=list.length;list.push({title,url})}else list[j]={title,url}});
  cur.j=j;$('del').hidden=false;seeLink();hold(sum(before),true,oldKey);drop(oldKey,true);dirty=snap()!==before;last='';if(dirty)keep();else $('auto').textContent='';say('저장했어요. 블로그에는 몇 분 뒤 반영돼요.')});
 $('del').onclick=async()=>{if(!await ask('확인',`'${$('title').value}'\n글을 정말 삭제하시겠습니까?\n삭제하면 블로그에서도 사라집니다.`))return;
@@ -542,6 +542,12 @@ $('close').onclick=()=>{if(dirty&&tabLost()){ses.tabWait=0;return tabCheck()}con
 /* 제목을 누르면 처음 화면으로: 쓰던 글은 임시 저장하고 닫고, 펴 둔 책은 덮음 */
 $('home').onclick=()=>{if(!$('ed').hidden)$('close').click();shut();scrollTo({top:0,behavior:still()?'auto':'smooth'})};
 const alone=(t,a,b)=>/(^|\n[ \t]*\n)[ \t]*$/.test(t.slice(0,a))&&/^[ \t]*(\n|$)/.test(t.slice(b)); /* 블로그처럼 혼자 있는 $$만 가운데 수식 */
+/* [[글 제목]]을 블로그처럼 링크로 보여 줌(assets/wiki-link.js). 지금 제목은 목차에서, 옛 제목은 블로그가 만드는 목록에서 가져옴 */
+let wikiOld=[];
+function wikiPosts(){const all=new Map(wikiOld.map(([t,u,o])=>[u,[t,u,[].concat(o||[])]]));
+ for(const c of nav?.math||[])for(const p of c.children||[]){const w=all.get(p.url);all.set(p.url,[p.title,p.url,w?[w[0],...w[2]]:[]])}
+ return [...all.values()]}
+fetch('/assets/wiki-posts.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(x=>{wikiOld=x;if(live&&!active&&!$('ed').hidden&&$('body').value.includes('[['))preview()}).catch(()=>{});
 function render1(text){
 const math=[];
  const src=text.replace(/(```[\s\S]*?```|`[^`\n]*`)|\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g,(all,code,block,line,at)=>code?code:'@@M'+(math.push([block||line,!!block&&alone(text,at,at+all.length)])-1)+'@@');
@@ -554,6 +560,7 @@ const math=[];
   if(canShow(code)){f.srcdoc=code;return makeArtifact(f,code)}
   const w=el('div','wait',`📎 ${f.title||'아티팩트'} — 올렸어요. 몇 분 뒤 여기에 저절로 나타나요.`);w.frame=f;f.replaceWith(w)});
  PHOTO.show(box,readRaw);
+ WIKI.links(box,wikiPosts());
  box.querySelectorAll('a').forEach(x=>{x.target='_blank';x.rel='noopener';x.onclick=e=>{if(!view||/^#|^$/.test(x.getAttribute('href')||''))e.preventDefault()}});
  return [...box.childNodes]}
 let blocks=[],active=null,live=true;

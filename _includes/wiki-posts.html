@@ -1,0 +1,2 @@
+[{% for p in site.posts %}[{{ p.title | jsonify }}, {{ p.url | relative_url | jsonify }}, {{ p.old_titles | jsonify }}]{% unless forloop.last %},{% endunless %}
+{% endfor %}]
