@@ -72,8 +72,13 @@ function svd(M){
   const idx=[0,1,2].sort((i,j)=>B[j][j]-B[i][i]);
   let vs=idx.map(i=>[E[0][i],E[1][i],E[2][i]]);
   if(det(tr(vs))<0)vs[2]=vs[2].map(x=>-x);
-  const sg=idx.map(i=>Math.sqrt(Math.max(B[i][i],0)));
-  let us=vs.map((v,i)=>{const w=mv(M,v);return sg[i]>1e-6?w.map(x=>x/sg[i]):null});
+  // σ는 |Av|로 잰다(√고유값보다 오차가 작음). 가장 큰 σ의 10억분의 1보다 작으면 계산 오차이므로 0으로 본다
+  let sg=vs.map(v=>norm(mv(M,v)));sg=sg.map(x=>x>1e-9*sg[0]?x:0);
+  let us=vs.map((v,i)=>sg[i]?mv(M,v).map(x=>x/sg[i]):null);
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  // u끼리 정확히 수직이 되게 다듬는다
+  if(us[1]){const k=dot(us[1],us[0]),w=us[1].map((x,i)=>x-k*us[0][i]),l=norm(w);us[1]=w.map(x=>x/l)}
+  if(us[2]){const w=cross(us[0],us[1]),k=dot(w,us[2])<0?-1:1;us[2]=w.map(x=>x*k)}
   if(!us[0]){us[0]=[1,0,0]}
   if(!us[1]){let a=Math.abs(us[0][0])<.9?[1,0,0]:[0,1,0];let w=cross(us[0],a);us[1]=w.map(x=>x/norm(w))}
   if(!us[2]){let w=cross(us[0],us[1]);us[2]=w}
@@ -85,7 +90,7 @@ function rotT(R,t){
   const c=Math.max(-1,Math.min(1,(R[0][0]+R[1][1]+R[2][2]-1)/2));let a=Math.acos(c);
   if(a<1e-6||t<=0)return t>=1?R:[[1,0,0],[0,1,0],[0,0,1]];
   let ax=[R[2][1]-R[1][2],R[0][2]-R[2][0],R[1][0]-R[0][1]];
-  if(Math.PI-a<1e-4){ax=[Math.sqrt(Math.max((R[0][0]+1)/2,0)),Math.sqrt(Math.max((R[1][1]+1)/2,0)),Math.sqrt(Math.max((R[2][2]+1)/2,0))];if(R[0][1]<0)ax[1]*=-1;if(R[0][2]<0)ax[2]*=-1;if(ax[0]<1e-6&&R[1][2]<0)ax[2]*=-1}
+  if(Math.PI-a<1e-4){const o=ax,i=[0,1,2].reduce((m,j)=>R[j][j]>R[m][m]?j:m,0);ax=[0,1,2].map(j=>j===i?R[i][i]+1:(R[i][j]+R[j][i])/2);if(ax[0]*o[0]+ax[1]*o[1]+ax[2]*o[2]<0)ax=ax.map(x=>-x)} // 180°: 가장 큰 대각 성분의 줄에서 축을 읽어야 부호가 맞는다
   const n=norm(ax);ax=ax.map(x=>x/n);const th=a*t,s=Math.sin(th),co=Math.cos(th),k=1-co,[x,y,z]=ax;
   return[[co+x*x*k,x*y*k-z*s,x*z*k+y*s],[y*x*k+z*s,co+y*y*k,y*z*k-x*s],[z*x*k-y*s,z*y*k+x*s,co+z*z*k]];
 }

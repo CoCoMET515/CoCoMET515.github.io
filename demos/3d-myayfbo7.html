@@ -229,7 +229,7 @@
                     {
                         id: 'c_inv_r',
                         short: 'μ = 1/r',
-                        name: '원뿔 (고깔모자)',
+                        name: '원뿔 (뒤집힌 고깔)',
                         eq: 'z = r = √(x² + y²)',
                         eval: (x, y) => Math.sqrt(x * x + y * y)
                     },
@@ -248,7 +248,7 @@
                         short: 'μ = e⁻ʳ²',
                         name: '가우시안 종 곡면',
                         eq: 'z = -0.5 e^(-(x²+y²))',
-                        eval: (x, y) => -0.5 * Math.exp(-(x * x + y * y)) * 4.0 // Scaled slightly for visual clarity
+                        eval: (x, y) => -0.5 * Math.exp(-(x * x + y * y))
                     }
                 ]
             },
@@ -304,7 +304,8 @@
 
         const COMPARE_OFFSET_X = 3.85;
         const DOMAIN = 2.4;
-        const FLOOR_Y = -2.2;
+        // 바닥은 곡면의 가장 낮은 곳(-clampZ)보다 늘 아래에 둔다
+        let FLOOR_Y = -2.45;
         const Z_SCALE = 0.65;
 
         // ==========================================
@@ -383,6 +384,7 @@
 
             const factor = getFactorObj(familyId, factorId);
             const clamp = state.clampZ;
+            FLOOR_Y = -clamp * Z_SCALE - 0.17;
 
             // Floor Reference Plane (z = FLOOR_Y)
             const floorGrid = new THREE.GridHelper(DOMAIN * 2.1, 10, 0x334155, 0x1e293b);
