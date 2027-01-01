@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>기울기 삼각형 → 화살표 (3D 곡면)</title>
+<meta name="claude:search" content="위에는 3D 곡면, 바로 아래에는 xy 평면을 둔 한 그림에서 곡면 위 점의 기울기 삼각형을 평면 화살표로 옮겨 보는 단계별 시뮬레이션. 점 위치, 간격, 시점을 슬라이더로 바꾸고 드래그로 회전한다. 편미분, 그래디언트 시각화.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#222;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+header{padding:14px 20px 4px}
+h1{margin:0;font-size:20px}
+.sub{color:#666;font-size:13px;margin-top:4px}
+.wrap{display:flex;flex-wrap:wrap;gap:12px;padding:8px 20px}
+.card{flex:1 1 440px;border:1px solid #e3e3e3;border-radius:10px;padding:8px}
+.card h2{margin:2px 6px 4px;font-size:14px;color:#2f9e44}
+canvas{width:100%;height:auto;display:block;touch-action:none;cursor:grab}
+.bar{padding:6px 20px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{border:1px solid #bbb;background:#fff;border-radius:8px;padding:7px 14px;font-size:14px;cursor:pointer;font-family:inherit}
+button.p{background:#2f9e44;color:#fff;border-color:#2f9e44}
+button:disabled{opacity:.4;cursor:default}
+.steps{display:flex;gap:6px;flex-wrap:wrap;padding:0 20px}
+.steps span{font-size:12px;padding:4px 10px;border-radius:14px;border:1px solid #ddd;color:#777;cursor:pointer}
+.steps span.on{background:#2f9e44;color:#fff;border-color:#2f9e44}
+.desc{padding:8px 20px;font-size:15px;min-height:48px}
+.ctl{display:flex;flex-wrap:wrap;gap:18px;padding:4px 20px 16px;font-size:13px}
+.ctl label{display:flex;align-items:center;gap:6px}
+.ctl input{width:130px}
+.b{color:#3b7cf0;font-weight:700}.r{color:#e8414b;font-weight:700}.pu{color:#8a3fc0;font-weight:700}
+.vid{display:flex;align-items:center;gap:10px;padding:8px 6px 2px}.vid button{min-width:44px;min-height:44px;padding:0}.vid input{flex:1;min-width:0;height:44px;margin:0;accent-color:#2f9e44;cursor:pointer}.vid span{font-size:13px;color:#666;font-variant-numeric:tabular-nums}
+.note{padding:0 20px 16px;font-size:12px;color:#777}
+</style>
+</head>
+<body>
+<header>
+<h1>기울기 삼각형 → 화살표</h1>
+<div class="sub">z = 1.2·sin(0.8x)·cos(0.8y) — 곡면 위 점에서 x·y 방향 접선 기울기를 보고, 그 값을 xy 평면 화살표로 옮겨요.</div>
+</header>
+<div class="bar">
+<button id="prev">◀ 이전</button><button id="next" class="p">다음 ▶</button>
+<button id="play">▶ 재생</button><button id="reset">↺ 초기화</button>
+</div>
+<div class="steps" id="steps"></div>
+<div class="desc" id="desc"></div>
+<div class="wrap">
+<div class="card" style="max-width:min(700px,84vh);margin:0 auto"><h2>1+2. 3D 곡면과 아래 xy 평면 (드래그로 회전)</h2><canvas id="c3" width="760" height="940"></canvas>
+<div class="vid"><button id="vp" aria-label="재생">▶</button><input type="range" id="seek" min="0" max="16.8" step="0.01" value="0" aria-label="재생 위치"><span id="tm">0:00 / 0:17</span></div></div>
+</div>
+<div class="ctl">
+<label>a <input type="range" id="sa" min="-2.5" max="2.5" step="0.05"><output id="oa"></output></label>
+<label>b <input type="range" id="sb" min="-2.5" max="2.5" step="0.05"><output id="ob"></output></label>
+<label>간격 h <input type="range" id="sh" min="-3" max="3" step="0.05"><output id="oh"></output></label>
+</div>
+<div class="note">파란색 = ∂z/∂x, 빨간색 = ∂z/∂y, 보라색 = 두 성분의 합(그래디언트, 별도 GIF에서 벡터장으로 확장). 점선 곡선은 실제 곡면 높이 변화이고, 삼각형 빗변은 접선 기울기예요.</div>
+<script>
+"use strict";
+const f=(x,y)=>1.2*Math.sin(.8*x)*Math.cos(.8*y);
+const fx=(x,y)=>.96*Math.cos(.8*x)*Math.cos(.8*y);
+const fy=(x,y)=>-.96*Math.sin(.8*x)*Math.sin(.8*y);
+const BLUE="#3b7cf0",RED="#e8414b",PUR="#8a3fc0",GRN="#2f9e44";
+const DEF={a:-.5,b:.8,h:2,yaw:-35,pit:38};
+const S={...DEF,step:0,zoom:0};
+const STEPS=[
+ ["곡면과 두 점","곡면 위에 두 점 (a, b), (a+h, b)를 잡아요. 슬라이더로 옮겨 보세요."],
+ ["작게 보기","점 근처를 작게 보면 x방향으로 dx, y방향으로 dy 움직일 때 높이가 dz만큼 변하는 작은 삼각형이 보여요."],
+ ["확대! 밑변 = 1","확대해서 밑변을 1로 맞추면 높이가 곧 기울기예요. 파랑 높이 = ∂z/∂x, 빨강 높이 = ∂z/∂y. 점선(실제 곡면)과 빗변(접선)은 조금 달라요."],
+ ["화살표로 옮기기 (a, b)","삼각형의 부호 있는 높이를 xy 평면 화살표로 옮겨요. 양수면 +방향, 음수면 −방향이에요."],
+ ["(a+h, b)와 비교","두 번째 점에서도 똑같이 옮기면 기울기가 달라진 것이 화살표 길이·방향 차이로 보여요. 음수는 반대 방향이에요."],
+ ["합치기 → 3번 GIF","파랑과 빨강을 벡터로 더하면 보라색 화살표가 돼요. 주변 점까지 펼친 벡터장은 별도 GIF에 있어요."]
+];
+const $=id=>document.getElementById(id);
+const st=$("steps");STEPS.forEach((s,i)=>{const e=document.createElement("span");e.textContent=i+". "+s[0];e.onclick=()=>go(i);st.appendChild(e)});
+const c3=$("c3"),g3=c3.getContext("2d");
+const fmt=v=>(v>=0?"+":"−")+Math.abs(v).toFixed(2);
+function pts(){return[[S.a,S.b],[S.a+S.h,S.b]]}
+// ---- 3D
+const VH=940;
+function layout(){const p=S.pit*Math.PI/180,h=4.243*Math.sin(p),z=Math.cos(p),d=1.94*h+.8*z,top=Math.max(h+.9*z,1.9*z),k=Math.min(78,(VH-90)/(top+d+h));return{k,D:d*k,y:45+top*k+((VH-90)-(top+d+h)*k)/2}}
+// 카메라: cam 0 = 전체 보기, 1 = 두 점의 삼각형 가까이
+let cam=0,ct=null,V={z:1,fx:0,fy:0,cx:0,cy:0};
+function aim(){V={z:1,fx:0,fy:0,cx:0,cy:0};if(!cam)return;const u=S.a+S.h/2+.4,q=base(u,S.b+.2,(f(S.a,S.b)+f(S.a+S.h,S.b))/2);V={z:1+1.1*cam,fx:q[0],fy:q[1],cx:q[0]+(380-q[0])*cam,cy:q[1]+(VH*.46-q[1])*cam}}
+function camTo(t){cancelAnimationFrame(ct);const from=cam;if(from===t)return;if(matchMedia("(prefers-reduced-motion:reduce)").matches){cam=t;return}
+ let t0=null;ct=requestAnimationFrame(function m(n){if(t0===null)t0=n;const u=Math.min((n-t0)/1100,1),e=u*u*(3-2*u);cam=u<1?from+(t-from)*e:t;draw();if(u<1)ct=requestAnimationFrame(m)})}
+// 두 손가락으로 벌린 만큼의 확대 (1~6배)
+let U={z:1,x:0,y:0},ub=null;
+function clampU(){U.z=Math.max(1,Math.min(6,U.z));U.x=Math.min(0,Math.max(760*(1-U.z),U.x));U.y=Math.min(0,Math.max(VH*(1-U.z),U.y))}
+function zoomAt(m,to,k){const n=Math.max(1,Math.min(6,U.z*k)),q=n/U.z;U.x=to[0]-(m[0]-U.x)*q;U.y=to[1]-(m[1]-U.y)*q;U.z=n;clampU()}
+function unzoom(){cancelAnimationFrame(ub);if(U.z===1)return;const s={...U};let t0=null;ub=requestAnimationFrame(function m(n){if(t0===null)t0=n;const u=Math.min((n-t0)/600,1),e=1-u*u*(3-2*u);U={z:1+(s.z-1)*e,x:s.x*e,y:s.y*e};draw();if(u<1)ub=requestAnimationFrame(m)})}
+function proj(x,y,z){const q=base(x,y,z);return[q[0]*U.z+U.x,q[1]*U.z+U.y,q[2]]}
+function base(x,y,z){
+ const yw=S.yaw*Math.PI/180,p=S.pit*Math.PI/180;
+ const xr=x*Math.cos(yw)-y*Math.sin(yw),yr=x*Math.sin(yw)+y*Math.cos(yw);
+ const up=z*Math.cos(p)+yr*Math.sin(p),d=yr*Math.cos(p)-z*Math.sin(p);
+ const l=layout();return[V.cx+(380+xr*l.k-V.fx)*V.z,V.cy+(l.y-up*l.k-V.fy)*V.z,d];
+}
+function line(g,p,q,c,w,dash){g.beginPath();g.setLineDash(dash||[]);g.strokeStyle=c;g.lineWidth=w;g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke();g.setLineDash([])}
+function head(g,p,q,c,sz){const a=Math.atan2(q[1]-p[1],q[0]-p[0]);g.fillStyle=c;g.beginPath();g.moveTo(q[0],q[1]);g.lineTo(q[0]-sz*Math.cos(a-.4),q[1]-sz*Math.sin(a-.4));g.lineTo(q[0]-sz*Math.cos(a+.4),q[1]-sz*Math.sin(a+.4));g.closePath();g.fill()}
+function arrow(g,p,q,c,w,sz){if(Math.hypot(q[0]-p[0],q[1]-p[1])<2)return;const L=Math.hypot(q[0]-p[0],q[1]-p[1]),s=Math.min(sz||12,L*.6),a=Math.atan2(q[1]-p[1],q[0]-p[0]);
+ line(g,p,[q[0]-s*.8*Math.cos(a),q[1]-s*.8*Math.sin(a)],c,w);head(g,p,q,c,s)}
+function txt(g,t,x,y,c,sz,al){g.fillStyle=c||"#222";g.font=(sz||14)+"px Pretendard,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif";g.textAlign=al||"left";g.fillText(t,x,y)}
+function draw3(){
+ const g=g3;g.clearRect(0,0,760,VH);g.fillStyle="#fff";g.fillRect(0,0,760,VH);
+ plane(g);
+ const N=26,lo=-3,hi=3,dx=(hi-lo)/N,quads=[];
+ for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+  const x0=lo+i*dx,y0=lo+j*dx,P=[[x0,y0],[x0+dx,y0],[x0+dx,y0+dx],[x0,y0+dx]].map(q=>proj(q[0],q[1],f(q[0],q[1])));
+  quads.push({P,d:(P[0][2]+P[1][2]+P[2][2]+P[3][2])/4,z:f(x0+dx/2,y0+dx/2)});
+ }
+ quads.sort((a,b)=>b.d-a.d);
+ for(const q of quads){const t=(q.z+1.2)/2.4,r=Math.round(235-40*t),gg=Math.round(245-25*t),b=Math.round(225-10*(1-t));
+  g.beginPath();g.moveTo(q.P[0][0],q.P[0][1]);for(let k=1;k<4;k++)g.lineTo(q.P[k][0],q.P[k][1]);g.closePath();
+  g.fillStyle=`rgb(${r},${gg},${b})`;g.fill();g.strokeStyle="rgba(60,120,70,.35)";g.lineWidth=.6;g.stroke()}
+ // axes
+ const o=proj(0,0,0);[["x",[3.6,0,0]],["y",[0,3.6,0]],["z",[0,0,1.9]]].forEach(([n,v])=>{const e=proj(...v);line(g,o,e,"#999",1.2);txt(g,n,e[0]+4,e[1]-4,"#888",13)});
+ const P=pts(),L=S.step>=1?(S.step>=2?S.zoom:0):0;
+ if(S.step>=0){P.forEach((p,k)=>{const q=proj(p[0],p[1],f(p[0],p[1]));g.beginPath();g.arc(q[0],q[1],6,0,7);g.fillStyle="#111";g.fill();
+   txt(g,k?"(a+h, b)":"(a, b)",q[0]+(k?10:-10),q[1]-10,"#111",13,k?"left":"right")})}
+ if(S.step>=1&&S.step<=2){
+  const s=.45+(1-.45)*S.zoom; // 밑변 길이
+  const big=S.step>=2&&S.zoom>.98;
+  P.forEach((p,k)=>{
+   if(S.step>=3)return;
+   const [x,y]=p,z=f(x,y),gx=fx(x,y),gy=fy(x,y);
+   const A=proj(x,y,z);
+   // x-triangle (blue)
+   const Bx=proj(x+s,y,z),Cx=proj(x+s,y,z+gx*s);
+   g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(Bx[0],Bx[1]);g.lineTo(Cx[0],Cx[1]);g.closePath();g.fillStyle="rgba(59,124,240,.15)";g.fill();
+   line(g,A,Bx,"#111",2);line(g,A,Cx,"#111",2);line(g,Bx,Cx,BLUE,4);
+   // actual surface curve along x
+   g.beginPath();g.setLineDash([4,3]);g.strokeStyle="#555";g.lineWidth=1.4;
+   for(let u=0;u<=20;u++){const w=proj(x+s*u/20,y,f(x+s*u/20,y));u?g.lineTo(w[0],w[1]):g.moveTo(w[0],w[1])}g.stroke();g.setLineDash([]);
+   // y-triangle (red)
+   const By=proj(x,y+s,z),Cy=proj(x,y+s,z+gy*s);
+   g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(By[0],By[1]);g.lineTo(Cy[0],Cy[1]);g.closePath();g.fillStyle="rgba(232,65,75,.13)";g.fill();
+   line(g,A,By,"#111",2);line(g,A,Cy,"#111",2);line(g,By,Cy,RED,4);
+   g.beginPath();g.setLineDash([4,3]);g.strokeStyle="#555";g.lineWidth=1.4;
+   for(let u=0;u<=20;u++){const w=proj(x,y+s*u/20,f(x,y+s*u/20));u?g.lineTo(w[0],w[1]):g.moveTo(w[0],w[1])}g.stroke();g.setLineDash([]);
+   if(!big){txt(g,"dx",(A[0]+Bx[0])/2,(A[1]+Bx[1])/2+16,"#111",12,"center");txt(g,"dz",Cx[0]+6,(Bx[1]+Cx[1])/2,BLUE,12);
+     txt(g,"dy",(A[0]+By[0])/2-10,(A[1]+By[1])/2+16,"#111",12,"center");txt(g,"dz",Cy[0]+6,(By[1]+Cy[1])/2,RED,12)}
+   else{txt(g,"1",(A[0]+Bx[0])/2,(A[1]+Bx[1])/2+16,"#111",13,"center");txt(g,"∂z/∂x = "+fmt(gx),Cx[0]+6,(Bx[1]+Cx[1])/2,BLUE,13);
+     txt(g,"1",(A[0]+By[0])/2-10,(A[1]+By[1])/2+16,"#111",13,"center");txt(g,"∂z/∂y = "+fmt(gy),Cy[0]+6,(By[1]+Cy[1])/2+14,RED,13)}
+  });
+ }
+ if(S.step>=3){txt(g,"밑변 1 삼각형의 높이를 아래 xy 평면으로",20,30,"#555",14)}
+ arrows(g);
+}
+// ---- xy 평면 (곡면 바로 아래)
+function pp(x,y){const q=proj(x,y,0);return[q[0],q[1]+layout().D*V.z*U.z]}
+function plane(g){
+ for(let v=-3;v<=3;v++){line(g,pp(v,-3.5),pp(v,3.5),v?"#ececec":"#bbb",1);line(g,pp(-3.5,v),pp(3.5,v),v?"#ececec":"#bbb",1);
+  const a=pp(v,0);txt(g,v,a[0],a[1]+16,"#aaa",11,"center");if(v){const b=pp(0,v);txt(g,v,b[0]-8,b[1]+4,"#aaa",11,"right")}}
+ const x=pp(3.6,0),y=pp(0,3.6);txt(g,"x",x[0]+4,x[1]+4,"#888",13);txt(g,"y",y[0]+4,y[1]-4,"#888",13);
+ pts().forEach(p=>line(g,proj(p[0],p[1],f(p[0],p[1])),pp(p[0],p[1]),"#bbb",1,[3,4]));
+}
+function arrows(g){
+ const P=pts(),n=S.step>=4?2:(S.step>=3?1:0);
+ P.forEach((p,k)=>{const [x,y]=p,o=pp(x,y);
+  g.beginPath();g.arc(o[0],o[1],6,0,7);g.fillStyle="#111";g.fill();
+  txt(g,k?"(a+h, b)일 때":"(a, b)일 때",o[0]+(k?12:-12),o[1]+(k?-8:5),"#111",13,k?"left":"right");
+  if(k>=n)return;
+  const gx=fx(x,y),gy=fy(x,y),sum=S.step>=5,ex=pp(x+gx,y),ey=pp(x,y+gy),e=pp(x+gx,y+gy);
+  arrow(g,o,ex,BLUE,4,16);
+  // 글자는 화살표 끝 바깥쪽에 둔다
+  const lab=(t,q,c)=>{const dx=q[0]-o[0],dy=q[1]-o[1],r=dx>=0;txt(g,t,q[0]+(r?8:-8),q[1]+(dy>=0?14:-6),c,12,r?"left":"right")};
+  if(!sum){lab("∂z/∂x = "+fmt(gx),ex,BLUE);arrow(g,o,ey,RED,4,16);lab("∂z/∂y = "+fmt(gy),ey,RED)}
+  else{
+   arrow(g,ex,e,RED,4,16);
+   line(g,ey,e,"#bbb",1,[4,3]);
+   arrow(g,o,e,PUR,5,18);
+   lab("("+gx.toFixed(2)+", "+gy.toFixed(2)+")",e,PUR);
+  }
+ });
+ g.globalAlpha=1-cam;
+ if(S.step<3)txt(g,"3D에서 본 높이를 이쪽으로 옮길 거예요",380,VH-10,"#999",13,"center");
+ if(S.step>=4){const a=P[0],b=P[1];const d=fx(b[0],b[1])-fx(a[0],a[1]),e=fy(b[0],b[1])-fy(a[0],a[1]);
+  txt(g,`두 점의 차이: ∂z/∂x ${fmt(d)}, ∂z/∂y ${fmt(e)}`,20,52,"#555",13)}
+ txt(g,"드래그: 회전",20,VH-30,"#999",12);
+ txt(g,"화살표 길이 = 기울기 × 1 (격자 1칸 = 1)",20,VH-12,"#999",12);
+ g.globalAlpha=1;
+}
+function draw(){aim();draw3();$("desc").innerHTML="<b>"+S.step+". "+STEPS[S.step][0]+"</b> — "+STEPS[S.step][1];
+ [...st.children].forEach((e,i)=>e.classList.toggle("on",i===S.step));
+ $("prev").disabled=S.step===0;$("next").disabled=S.step===STEPS.length-1;
+ $("oa").value=S.a.toFixed(2);$("ob").value=S.b.toFixed(2);$("oh").value=S.h.toFixed(2)}
+let tw=null;
+function zoomTo(t){cancelAnimationFrame(tw);const from=S.zoom,t0=performance.now();
+ (function f(now){const u=Math.min((now-t0)/900,1),e=u*u*(3-2*u);S.zoom=from+(t-from)*e;draw();if(u<1)tw=requestAnimationFrame(f)})(t0)}
+function go(i){S.step=Math.max(0,Math.min(STEPS.length-1,i));
+ if(S.step<2)S.zoom=0;if(S.step===2){S.zoom=0;zoomTo(1)}else if(S.step>2)S.zoom=1;const near=S.step===1||S.step===2?1:0;if(near!==S.near)unzoom();S.near=near;camTo(near);draw();tm=S.step?S.step*SEC+1.1:0;bar()}
+// 재생바: 한 단계 2.8초. 시각 tm 하나로 단계, 확대, 카메라가 정해진다
+const SEC=2.8,END=SEC*STEPS.length;let tm=0,timer=null,last=0;
+const ease=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)},mmss=t=>"0:"+String(Math.round(t)).padStart(2,"0");
+function bar(){$("seek").value=tm;$("tm").textContent=mmss(tm)+" / "+mmss(END)}
+function seek(t){cancelAnimationFrame(tw);cancelAnimationFrame(ct);tm=Math.max(0,Math.min(END,t));
+ const i=Math.min(STEPS.length-1,Math.floor(tm/SEC+1e-6)),u=tm-i*SEC,near=i===1||i===2?1:0;
+ S.step=i;S.zoom=i<2?0:i===2?ease(u/.9):1;cam=i===1?ease(u/1.1):i===2?1:i===3?1-ease(u/1.1):0;
+ if(near!==S.near)unzoom();S.near=near;draw();bar()}
+function label(p){$("play").textContent=p?"⏸ 멈춤":"▶ 재생";$("vp").textContent=p?"⏸":"▶";$("vp").setAttribute("aria-label",p?"멈춤":"재생")}
+function stop(){cancelAnimationFrame(timer);timer=null;label(false)}
+function start(){last=0;label(true);timer=requestAnimationFrame(function m(n){const d=last?Math.min(.1,(n-last)/1000):0;last=n;seek(tm+d);if(tm>=END)stop();else timer=requestAnimationFrame(m)})}
+const toggle=()=>{if(timer){stop();return}if(S.step>=STEPS.length-1)seek(0);start()};
+$("play").onclick=$("vp").onclick=toggle;
+let held=false;
+$("seek").oninput=e=>{if(timer){stop();held=true}seek(+e.target.value)};
+$("seek").onchange=()=>{if(held&&tm<END)start();held=false};
+// 설명이 한 줄이든 두 줄이든 재생바 자리가 움직이지 않게 높이를 맞춘다
+function fit(){const d=$("desc"),h=d.innerHTML;d.style.minHeight="";let m=0;for(const[i,x]of STEPS.entries()){d.innerHTML="<b>"+i+". "+x[0]+"</b> — "+x[1];m=Math.max(m,d.offsetHeight)}d.innerHTML=h;d.style.minHeight=m+"px"}
+addEventListener("resize",fit);
+$("next").onclick=()=>{stop();go(S.step+1)};$("prev").onclick=()=>{stop();go(S.step-1)};
+$("reset").onclick=()=>{stop();Object.assign(S,DEF,{step:0,zoom:0});S.near=0;unzoom();camTo(0);sync();draw();tm=0;bar()};
+function sync(){$("sa").value=S.a;$("sb").value=S.b;$("sh").value=S.h}
+[["sa","a"],["sb","b"],["sh","h"]].forEach(([id,k])=>$(id).oninput=e=>{S[k]=+e.target.value;draw()});
+// drag rotate
+const fp=new Map,at=e=>{const b=c3.getBoundingClientRect();return[(e.clientX-b.left)*760/b.width,(e.clientY-b.top)*VH/b.height]};
+c3.addEventListener("pointerdown",e=>{cancelAnimationFrame(ub);fp.set(e.pointerId,{c:[e.clientX,e.clientY],p:at(e)});c3.setPointerCapture(e.pointerId);c3.style.cursor="grabbing"});
+c3.addEventListener("pointermove",e=>{const o=fp.get(e.pointerId);if(!o)return;const n={c:[e.clientX,e.clientY],p:at(e)};
+ if(fp.size===1){S.yaw=((S.yaw+(n.c[0]-o.c[0])*.5+180)%360+360)%360-180;S.pit=Math.max(5,Math.min(85,S.pit+(n.c[1]-o.c[1])*.4));fp.set(e.pointerId,n);sync();draw();return}
+ const two=()=>{const[a,b]=[...fp.values()].map(v=>v.p);return{m:[(a[0]+b[0])/2,(a[1]+b[1])/2],d:Math.max(20,Math.hypot(a[0]-b[0],a[1]-b[1]))}},x=two();fp.set(e.pointerId,n);const y=two();zoomAt(x.m,y.m,y.d/x.d);draw()});
+for(const t of["pointerup","pointercancel"])c3.addEventListener(t,e=>{fp.delete(e.pointerId);if(!fp.size)c3.style.cursor="grab"});
+// 트랙패드로 벌리기, Ctrl+휠
+c3.addEventListener("wheel",e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const p=at(e);zoomAt(p,p,Math.exp(-e.deltaY*.01));draw()},{passive:false});
+sync();go(0);fit();
+</script>
+<script src="/assets/demo-frame.js"></script>
+</body>
+</html>
