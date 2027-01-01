@@ -75,8 +75,8 @@ const WALL=[
  wall=(al,az)=>{let i=0;while(i<WALL.length-2&&WALL[i+1][0]<al)i++;const a=WALL[i],b=WALL[i+1],k=Math.max(0,Math.min(1,(al-a[0])/(b[0]-a[0]))),d=Math.acos(-Math.cos(az))/rad/40,j=Math.min(3,Math.floor(d)),u=Math.min(1,d-j),v=(r,c)=>r[1+j*3+c]*(1-u)+r[4+j*3+c]*u;return[0,1,2].map(c=>v(a,c)+(v(b,c)-v(a,c))*k)};
 /* 눈이 밝기에 익는 정도(Krawczyk 외 2005): 둘레의 평균 밝기(cd/m²)가 v일 때 화면을 얼마나 밝게 보일지. 노을은 한낮보다 실제로 20배쯤 어두워도 눈에는 조금만 어두워 보임 */
 const eye=v=>1.03-2/(2+Math.log10(v+1)),view=(dir,dif)=>1.05*Math.min(1,eye(57*(dif+.5*dir))/eye(3400));
-/* 지붕 그늘: 해 높이가 ROOF[0]도를 넘으면 켜지기 시작해 ROOF[1]도에 다 켜짐(맑은 날만. 대략 2월 초~11월 중순의 한낮). 글씨가 늘 읽히게 그림자 경계 없이 화면 전체에서 햇살을 고르게 줄임. ROOF[2]: 그때 지붕에 안 가리고 보이는 하늘의 몫(지붕이 햇빛을 다 막는 크기일 때를 형태 계수로 셈함) */
-const ROOF=[35,40,.73];
+/* 지붕 그늘: 해 높이가 ROOF[0]도를 넘으면 켜지기 시작해 ROOF[1]도에 다 켜짐(맑은 날만. 대략 1월 초~12월 초의 한낮). 글씨가 늘 읽히게 그림자 경계 없이 화면 전체에서 햇살을 고르게 줄임. ROOF[2]: 그때 지붕에 안 가리고 보이는 하늘의 몫(지붕이 햇빛을 다 막는 크기일 때를 형태 계수로 셈함) */
+const ROOF=[30,36,.67];
 /* 화면 한계(1)를 넘은 색은 셋을 같은 비율로 줄임. 밝기는 실제와 달라도 색조는 실제 그대로 남음 */
 const clip=c=>{const p=Math.max(1,...c);return c.map(v=>v/p)};
 const SUN=window.SUN={mode:'auto',sky:'clear',pick:'auto',
