@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ko" data-fit>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>컬 시뮬레이션 v5</title>
+<meta name="claude:search" content="3차원 화살표 격자 위에서 파란 공을 직접 끌어 옮기는 게임 같은 컬(curl) 시뮬레이션. 공이 지나간 화살표 길이만큼 새 화살표가 위로 쌓이고 공이 그 위에 올라탄다. 같은 자리로 돌아왔을 때 컬이 0이면 높이가 같고, 0이 아니면 높이가 다르다.">
+<style>
+:root{color-scheme:light;--fg:#1d232c;--mu:#5a6472;--soft:#f3f5f8;--c1:#2f6cad;--c2:#c8560f;--pu:#8238b3}
+*{box-sizing:border-box}html{background:#fff}
+body{margin:0 auto;max-width:1100px;padding:14px;background:#fff;color:var(--fg);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all}
+h1{margin:0 0 10px;font-size:22px;line-height:1.3}h1 small{color:var(--mu);font-size:15px;font-weight:600}p{margin:0}
+.seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--soft)}
+button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.seg button{flex:1;min-height:44px;border:0;border-radius:9px;background:none;color:var(--mu)}
+.seg button[aria-pressed=true]{background:var(--c1);color:#fff;font-weight:700}
+:focus-visible{outline:3px solid #1a73e8;outline-offset:2px}
+#stage{position:relative;margin-top:10px;height:clamp(460px,calc(100vh - 205px),780px);border-radius:16px;overflow:hidden;background:#eef3f9}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+#hud{position:absolute;left:16px;top:12px;pointer-events:none}#hud small{display:block;color:var(--mu);font-size:14px}#hud b{display:block;color:var(--pu);font-size:42px;line-height:1.05}
+#say{position:absolute;left:50%;top:14px;transform:translateX(-50%);max-width:calc(100% - 200px);padding:8px 14px;border-radius:12px;background:#fffffff0;box-shadow:0 2px 10px #1e2d4526;font-weight:700;text-align:center;pointer-events:none}
+#say:empty{display:none}#say.bad{background:var(--pu);color:#fff}
+#acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+#acts button{min-height:46px;padding:0 4px;border:0;border-radius:12px;background:var(--soft);color:var(--fg);font-size:15px}#acts button[aria-pressed=true]{background:var(--pu);color:#fff}
+#pad button{border:0;border-radius:12px;box-shadow:0 1px 4px #1e2d4522}
+#pad{position:absolute;right:12px;bottom:12px;display:grid;grid-template-columns:repeat(3,54px);grid-auto-rows:54px;gap:5px}
+#pad button{font-size:24px;font-weight:700;color:#fff;background:var(--c1)}#pad .y{background:var(--c2)}#pad button:active{transform:scale(.93)}
+button:disabled{opacity:.35;cursor:default}
+#sum{min-height:30px;margin-top:10px;font-size:17px;line-height:1.7;overflow-wrap:anywhere}#sum span{font-weight:700}
+@media(max-width:560px){body{padding:10px}h1{font-size:19px}#say{top:74px;max-width:calc(100% - 24px);width:max-content}#hud b{font-size:36px}#pad{grid-template-columns:repeat(3,50px);grid-auto-rows:50px}}
+</style>
+</head>
+<body>
+<h1>지나간 화살표만큼 위로 쌓인다 <small>v5</small></h1>
+<div class="seg" role="group" aria-label="컬"><button data-q="0">컬 = 0</button><button data-q="1">컬 ≠ 0</button></div>
+<div id="stage">
+<div id="hud"><small>높이 z</small><b id="z">0</b></div>
+<p id="say" aria-live="polite">파란 공을 끌어 보세요</p>
+<div id="pad"><i></i><button class="y" data-d="0,1" aria-label="y 방향으로">↑</button><i></i><button data-d="-1,0" aria-label="x 반대 방향으로">←</button><button class="y" data-d="0,-1" aria-label="y 반대 방향으로">↓</button><button data-d="1,0" aria-label="x 방향으로">→</button></div>
+</div>
+<div id="acts"><button id="log" aria-pressed="false">높이 기록</button><button id="top">위에서 보기</button><button id="undo">되돌리기</button><button id="reset">처음으로</button></div>
+<p id="sum"></p>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),stage=$('stage'),G=3,U=.2,R=.15;
+const C1='#2f6cad',C2='#c8560f',PU='#8238b3';
+const num=n=>String(Math.round(n*10)/10).replace(/^-0$/,'0').replace('-','−');
+// 가로 화살표 M(j), 세로 화살표 N(i). 화살표 길이 = 한 칸 갈 때 늘어나는 높이
+const FLD=[{M:j=>1+j,N:i=>1+i},{M:j=>4-j,N:i=>1+i}];
+let q=0,path=[[0,0]],cur=null,auto=null,queue=[],moved=false;
+const gain=(a,b)=>a[1]===b[1]?(b[0]-a[0])*FLD[q].M(a[1]):(b[1]-a[1])*FLD[q].N(a[0]);
+const tip=()=>path[path.length-1];
+const heights=()=>{const z=[0];for(let k=1;k<path.length;k++)z.push(z[k-1]+gain(path[k-1],path[k]));return z};
+// 쌓기: 화살표를 따라가면 위에 얹고, 거슬러 가면 맨 위부터 그만큼 덜어 낸다
+function put(S,d,c){while(Math.abs(d)>1e-9){const t=S[S.length-1];if(t&&t.v*d<0){const m=Math.min(Math.abs(t.v),Math.abs(d))*Math.sign(d);t.v+=m;d-=m;if(Math.abs(t.v)<1e-9)S.pop()}else{S.push({v:d,c});d=0}}}
+function state(){const S=[];for(let k=1;k<path.length;k++)put(S,gain(path[k-1],path[k]),path[k][1]===path[k-1][1]?C1:C2);
+let[x,y]=tip();if(cur){const[a,b]=cur.m;put(S,gain([x,y],cur.m)*cur.t,b===y?C1:C2);x+=(a-x)*cur.t;y+=(b-y)*cur.t}
+return{S,x,y,h:S.reduce((a,b)=>a+b.v,0)}}
+
+if(!window.THREE){$('say').textContent='3차원 그림을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.'}else{
+const T=THREE,ren=new T.WebGLRenderer({antialias:true,alpha:true}),cv=ren.domElement;stage.prepend(cv);
+cv.tabIndex=0;cv.setAttribute('role','img');cv.setAttribute('aria-label','3차원 화살표 격자. 방향키로 파란 공을 옮긴다');
+ren.setPixelRatio(Math.min(2,devicePixelRatio||1));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
+const sc=new T.Scene,cam=new T.PerspectiveCamera(32,1,.1,200),V=(x,y,h)=>new T.Vector3(x,h,-y);
+sc.add(new T.HemisphereLight('#ffffff','#cfd9e6',.74));
+const sun=new T.DirectionalLight('#fff',.45);sun.position.set(-1.5,12,3);sun.target.position.set(1.5,0,-1.5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-4,right:4,top:4,bottom:-4,far:40});sun.shadow.radius=4;sc.add(sun,sun.target);
+const mat=(c,o=1)=>new T.MeshStandardMaterial({color:c,roughness:.8,transparent:o<1,opacity:o,depthWrite:o===1});
+const mesh=(g,m,cast=1)=>{const o=new T.Mesh(g,m);o.castShadow=!!cast;return o};
+// 바닥
+const floor=mesh(new T.BoxGeometry(4,.06,4),mat('#ffffff'),0);floor.position.copy(V(1.5,1.5,-.05));floor.receiveShadow=true;sc.add(floor);
+const gl=mat('#e3e9f0'),dotG=new T.SphereGeometry(.035,16,12),dotM=mat('#8b97a6');
+for(let i=0;i<=G;i++){const a=mesh(new T.BoxGeometry(3,.012,.018),gl,0),b=mesh(new T.BoxGeometry(.018,.012,3),gl,0);a.position.copy(V(1.5,i,-.015));b.position.copy(V(i,1.5,-.015));sc.add(a,b);
+for(let j=0;j<=G;j++){const d=mesh(dotG,dotM);d.position.copy(V(i,j,0));sc.add(d)}}
+// 글자판
+const tex={};
+function label(t,c,size,bg){const k=t+c+bg;if(!tex[k]){const e=document.createElement('canvas'),g=e.getContext('2d'),f='700 56px system-ui,sans-serif';g.font=f;e.width=Math.ceil(g.measureText(t).width)+44;e.height=84;g.font=f;g.textAlign='center';g.textBaseline='middle';
+if(bg){g.fillStyle=bg;g.beginPath();g.moveTo(28,4);g.arcTo(e.width-4,4,e.width-4,80,24);g.arcTo(e.width-4,80,4,80,24);g.arcTo(4,80,4,4,24);g.arcTo(4,4,e.width-4,4,24);g.fill()}else{g.lineJoin='round';g.lineWidth=12;g.strokeStyle='#fff';g.strokeText(t,e.width/2,44)}
+g.fillStyle=c;g.fillText(t,e.width/2,44);const x=new T.CanvasTexture(e);x.minFilter=T.LinearFilter;tex[k]={x,r:e.width/84}}
+const s=new T.Sprite(new T.SpriteMaterial({map:tex[k].x,depthTest:true,transparent:true}));s.scale.set(size*tex[k].r,size,1);if(bg)s.renderOrder=9;return s}
+// 화살표: 아래(0)에서 위(길이)로 향하는 모양
+const cyl=new T.CylinderGeometry(1,1,1,18).translate(0,.5,0),cone=new T.ConeGeometry(1,1,22).translate(0,.5,0),P1='#bcd0e8',P2='#f0cfba',MT={[C1]:mat(C1),[C2]:mat(C2),[P1]:mat(P1),[P2]:mat(P2)};
+function arrow(w){const g=new T.Group,a=mesh(cyl,MT[C1]),b=mesh(cone,MT[C1]);g.add(a,b);g.set=(L,c)=>{const n=Math.abs(L),h=Math.min(w*4.2,n*.62);g.visible=n>.004;a.scale.set(w,Math.max(.001,n-h),w);b.position.y=n-h;b.scale.set(Math.min(w*2.1,h*.75),h,Math.min(w*2.1,h*.75));a.material=b.material=MT[c];g.rotation.x=L<0?Math.PI:0};return g}
+// 바닥 화살표
+let ground=new T.Group,items=[];sc.add(ground);
+function near(){const p=tip().join();for(const o of items){const on=o.e.includes(p);o.a.set(o.L,on?o.c:o.c===C1?P1:P2);o.l.material.opacity=on?1:.32;const k=on?.27:.2;o.l.scale.set(k*o.r,k,1)}}
+function lay(){sc.remove(ground);ground=new T.Group;sc.add(ground);items=[];const f=FLD[q];
+for(let i=0;i<=G;i++)for(let j=0;j<=G;j++){
+if(i<G){const v=f.M(j),h=new T.Group,a=arrow(.023);a.set(v*U,C1);h.add(a);h.rotation.z=-Math.PI/2;h.position.copy(V(i+.5-v*U/2,j,.035));const l=label(num(v),C1,.24);l.position.copy(V(i+.5,j-.33,.14));ground.add(h,l);items.push({a,l,L:v*U,c:C1,r:l.scale.x/l.scale.y,e:[i+','+j,i+1+','+j]})}
+if(j<G){const v=f.N(i),h=new T.Group,a=arrow(.023);a.set(v*U,C2);h.add(a);h.rotation.x=-Math.PI/2;h.position.copy(V(i,j+.5-v*U/2,.035));const l=label(num(v),C2,.24);l.position.copy(V(i+.24,j+.5,.14));ground.add(h,l);items.push({a,l,L:v*U,c:C2,r:l.scale.x/l.scale.y,e:[i+','+j,i+','+(j+1)]})}}
+for(const[t,x,y]of[['x',3.4,-.28],['y',-.28,3.4]]){const l=label(t,'#8b97a6',.26);l.position.copy(V(x,y,.14));ground.add(l)}}
+// 공과 탑
+const ball=mesh(new T.SphereGeometry(R,40,28),new T.MeshStandardMaterial({color:'#1e9bff',roughness:.25,metalness:.05}));
+const ring=mesh(new T.RingGeometry(.2,.25,40).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#1e9bff',transparent:true,opacity:.75}),0);
+const tower=new T.Group,trail=new T.Group,sky=new T.Group;let marks=new T.Group;sc.add(ball,ring,tower,trail,sky,marks);
+const skyM=new T.MeshBasicMaterial({color:PU,transparent:true,opacity:.28,depthWrite:false}),trailM=new T.MeshBasicMaterial({color:'#9ed2ff'}),poleM=mat(PU,.3),wide=new T.CylinderGeometry(.25,.25,.03,36),gapM=mat(PU),disc=new T.CylinderGeometry(.11,.11,.025,24);
+const rod=(o,a,b,w)=>{const d=b.clone().sub(a),n=d.length();o.visible=n>.002;if(!o.visible)return;o.position.copy(a);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.divideScalar(n));o.scale.set(w,n,w)};
+// 들른 점마다 그때의 높이를 남긴다
+function visits(){const z=heights(),m=new Map;path.forEach((p,k)=>{const s=p.join();if(!m.has(s))m.set(s,{p,z:[]});const a=m.get(s).z;if(!a.includes(z[k]))a.push(z[k])});return m}
+function mark(){sc.remove(marks);marks=new T.Group;sc.add(marks);const here=tip().join(),now=heights().pop();
+visits().forEach(({p,z},k)=>{if(k!==here&&!log)return;
+if(k===here){z.filter(v=>v!==now).forEach(v=>{const d=mesh(wide,gapM,0);d.position.copy(V(...p,v*U+.02));const l=label(num(v),PU,.3);l.position.copy(V(p[0]-.42,p[1],v*U+.14));marks.add(d,l)});return}
+const hi=Math.max(...z),lo=Math.min(...z);
+const po=mesh(cyl,poleM,0);rod(po,V(...p,Math.min(0,lo)*U),V(...p,lo*U),.012);if(k!==here||z.length>1)marks.add(po);
+if(hi>lo){const r=mesh(cyl,gapM,0);rod(r,V(p[0],p[1],lo*U),V(p[0],p[1],hi*U),.02);if(k!==here)marks.add(r)}
+z.forEach(v=>{if(k===here&&v===now)return;if(k==='0,0'&&v===0&&path.length<2)return;const d=mesh(disc,gapM,0);d.position.copy(V(...p,v*U));const l=label(num(v),PU,.27);l.position.copy(V(p[0],p[1],v*U+.17));marks.add(d,l)})})}
+// 시점
+let th=-.32,el=.72,topv=false,log=false,cy=.6,cd=0;
+function view(h){const W=stage.clientWidth,H=stage.clientHeight,asp=W/H;if(cam.aspect!==asp||ren.domElement.width!==Math.floor(W*ren.getPixelRatio())){cam.aspect=asp;cam.updateProjectionMatrix();ren.setSize(W,H,false)}
+const hi=Math.max(0,h,Math.max(...heights())*(log?1:.8))*U,ty=hi*.42-.2,td=(7.7+hi*.95)*Math.max(1,1.2/asp)*(topv?1.08:1),k=cd?.06:1;
+cy+=((topv?0:ty)-cy)*k;cd+=(td-cd)*k;const e=topv?1.5:el,t=topv?0:th;
+cam.position.set(1.5+cd*Math.cos(e)*Math.sin(t),cy+cd*Math.sin(e),-1.5+cd*Math.cos(e)*Math.cos(t));cam.lookAt(1.5,cy,-1.5);cam.updateMatrixWorld();return Math.abs(td-cd)+Math.abs((topv?0:ty)-cy)>.004}
+const scr=(x,y,h)=>{const p=V(x,y,h).project(cam);return[(p.x+1)/2*stage.clientWidth,(1-p.y)/2*stage.clientHeight]};
+const ballAt=s=>[s.x,s.y,s.h*U+(s.h<0?-R:R)+.02];
+let raf=0,before=0;
+function frame(t){raf=0;const dt=Math.min(.05,(t-before)/1000||.016);before=t;let more=false;
+if(auto){cur.t+=Math.sign(auto.to-cur.t)*dt/.36;if(auto.to?cur.t>=1:cur.t<=0){const done=auto.to;auto=null;if(done)commit();else cur=null;next()}more=!!auto}
+const s=state();let y=0;s.S.forEach((a,k)=>{if(!tower.children[k])tower.add(arrow(.052));const o=tower.children[k];o.set(a.v*U,a.c);o.position.copy(V(s.x,s.y,y));y+=a.v*U});
+for(let k=s.S.length;k<tower.children.length;k++)tower.children[k].visible=false;
+ball.position.copy(V(...ballAt(s)));ring.position.copy(V(s.x,s.y,.012));
+const pts=path.map(p=>V(...p,.004));if(cur)pts.push(V(s.x,s.y,.004));
+for(let k=0;k<Math.max(pts.length-1,trail.children.length);k++){if(!trail.children[k])trail.add(mesh(cyl,trailM,0));const o=trail.children[k];if(k<pts.length-1)rod(o,pts[k],pts[k+1],.03);else o.visible=false}
+const zs=heights(),air=path.map((p,k)=>V(...p,zs[k]*U));if(cur)air.push(V(s.x,s.y,s.h*U));
+for(let k=0;k<Math.max(air.length-1,sky.children.length);k++){if(!sky.children[k])sky.add(mesh(cyl,skyM,0));const o=sky.children[k];if(k<air.length-1)rod(o,air[k],air[k+1],.014);else o.visible=false}
+$('z').textContent=num(s.h);if(view(s.h))more=true;ren.render(sc,cam);if(more)wake()}
+function wake(){if(!raf)raf=requestAnimationFrame(frame)}
+function ui(){$('undo').disabled=$('reset').disabled=path.length<2;document.querySelectorAll('[data-q]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.q===q));$('log').setAttribute('aria-pressed',log);$('top').textContent=topv?'비스듬히 보기':'위에서 보기';
+const r=[];for(let k=Math.max(1,path.length-24);k<path.length;k++){const d=gain(path[k-1],path[k]);r.push('<span style="color:'+(path[k][1]===path[k-1][1]?C1:C2)+'">'+(d<0?'− ':'+ ')+num(Math.abs(d))+'</span>')}
+$('sum').innerHTML=r.length?'높이 = '+(path.length>25?'… ':'')+r.join(' ')+' = <b style="color:'+PU+'">'+num(heights().pop())+'</b>':'화살표를 따라가면 쌓이고, 거슬러 가면 그만큼 줄어든다.';
+const z=heights(),now=z.pop(),me=tip().join(),old=[];path.slice(0,-1).forEach((p,k)=>{if(p.join()===me&&!old.includes(z[k]))old.push(z[k])});
+const dif=old.filter(v=>v!==now),b=$('say');b.className=dif.length?'bad':'';
+b.textContent=dif.length?'같은 자리인데 아까는 '+num(dif[dif.length-1])+', 지금은 '+num(now):old.length?'같은 자리, 같은 높이 '+num(now):moved?'':'파란 공을 끌어 보세요'}
+function commit(){path.push(cur.m);cur=null;moved=true;near();mark();ui()}
+const ok=(x,y)=>x>=0&&y>=0&&x<=G&&y<=G&&path.length<200;
+function next(){if(auto||cur||!queue.length)return;const d=queue.shift(),p=tip(),m=[p[0]+d[0],p[1]+d[1]];if(!ok(...m)){queue=[];return}cur={m,t:0};auto={to:1};wake()}
+const go=d=>{if(queue.length<6)queue.push(d);next()};
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>go(b.dataset.d.split(',').map(Number)));
+addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(d){e.preventDefault();go(d)}});
+const halt=()=>{auto=null;cur=null;queue=[]},redo=()=>{near();mark();ui();wake()};
+$('undo').onclick=()=>{halt();if(path.length>1)path.pop();redo()};$('reset').onclick=()=>{halt();path=[[0,0]];redo()};$('log').onclick=()=>{log=!log;redo()};$('top').onclick=()=>{topv=!topv;ui();wake()};
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{halt();q=+b.dataset.q;lay();redo()});
+// 공 끌기: 손가락에 가장 가까운, 격자 선 위의 위치로 공을 옮긴다
+function follow(px,py){for(let n=0;n<4;n++){const p=tip(),h=heights().pop(),opts=cur?[cur.m]:[[1,0],[-1,0],[0,1],[0,-1]].map(d=>[p[0]+d[0],p[1]+d[1]]).filter(m=>ok(...m));let best={d:1e9};
+for(const m of opts){const g=gain(p,m);for(let i=0;i<=40;i++){const t=i/40,a=scr(p[0]+(m[0]-p[0])*t,p[1]+(m[1]-p[1])*t,(h+g*t)*U+R),d=Math.hypot(a[0]-px,a[1]-py);if(d<best.d-.01)best={d,t,m}}}
+if(!best.m||best.t<.04){if(cur){cur=null;continue}return}
+cur={m:best.m,t:best.t};if(best.t<.97)return;commit()}}
+let drag=null;
+const pos=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+cv.onpointerdown=e=>{if(drag)return;const p=pos(e),b=scr(...ballAt(state()));cv.setPointerCapture(e.pointerId);
+const near=Math.hypot(p[0]-b[0],p[1]-b[1])<46;if(near){auto=null;queue=[]}drag={id:e.pointerId,ball:near,p,l:p,o:[p[0]-b[0],p[1]-b[1]],far:0};cv.style.cursor='grabbing'};
+cv.onpointermove=e=>{const p=pos(e);if(!drag){const b=scr(...ballAt(state()));cv.style.cursor=Math.hypot(p[0]-b[0],p[1]-b[1])<46?'pointer':'grab';return}
+if(e.pointerId!==drag.id)return;drag.far=Math.max(drag.far,Math.hypot(p[0]-drag.p[0],p[1]-drag.p[1]));
+if(drag.ball)follow(p[0]-drag.o[0],p[1]-drag.o[1]);else if(drag.far>6&&!topv){th=Math.max(-1.1,Math.min(1.1,th-(p[0]-drag.l[0])*.008));el=Math.max(.15,Math.min(1.45,el+(p[1]-drag.l[1])*.006))}drag.l=p;wake()};
+cv.onpointerup=cv.onpointercancel=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;cv.style.cursor='grab';
+if(d.ball){if(cur)auto={to:cur.t>=.5?1:0}}
+else if(d.far<=6&&!auto&&!cur){let b={d:38};for(let i=0;i<=G;i++)for(let j=0;j<=G;j++){const a=scr(i,j,0),r=Math.hypot(a[0]-d.p[0],a[1]-d.p[1]);if(r<b.d)b={d:r,i,j}}
+if(b.i!==undefined){const[x,y]=tip(),dx=b.i-x,dy=b.j-y;if(!dx!==!dy)for(let k=0;k<Math.abs(dx+dy);k++)queue.push([Math.sign(dx),Math.sign(dy)]);next()}}wake()};
+const ro=new ResizeObserver(wake);ro.observe(stage);
+const hot=window.claude?.hot;
+function start(d){if(d&&d.path){path=d.path;q=d.q;moved=path.length>1}lay();redo()}
+hot?.snapshot(()=>({path,q}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+}
+</script>
+<script src="/assets/demo-frame.js"></script>
+</body>
+</html>
