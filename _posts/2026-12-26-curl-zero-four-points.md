@@ -1,6 +1,6 @@
 ---
 layout: article
-title: curl의 시각화
+title: curl
 tags:
   - 미분방정식
 mathjax: true
@@ -8,6 +8,8 @@ aside:
   toc: true
 sidebar:
   nav: math
+old_titles:
+  - curl의 시각화
 ---
 
 ## 전미분
