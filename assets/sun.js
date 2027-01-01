@@ -75,6 +75,8 @@ const WALL=[
  wall=(al,az)=>{let i=0;while(i<WALL.length-2&&WALL[i+1][0]<al)i++;const a=WALL[i],b=WALL[i+1],k=Math.max(0,Math.min(1,(al-a[0])/(b[0]-a[0]))),d=Math.acos(-Math.cos(az))/rad/40,j=Math.min(3,Math.floor(d)),u=Math.min(1,d-j),v=(r,c)=>r[1+j*3+c]*(1-u)+r[4+j*3+c]*u;return[0,1,2].map(c=>v(a,c)+(v(b,c)-v(a,c))*k)};
 /* 눈이 밝기에 익는 정도(Krawczyk 외 2005): 둘레의 평균 밝기(cd/m²)가 v일 때 화면을 얼마나 밝게 보일지. 노을은 한낮보다 실제로 20배쯤 어두워도 눈에는 조금만 어두워 보임 */
 const eye=v=>1.03-2/(2+Math.log10(v+1)),view=(dir,dif)=>1.05*Math.min(1,eye(57*(dif+.5*dir))/eye(3400));
+/* 지붕 그늘: 해 높이가 ROOF[0]도를 넘으면 켜지기 시작해 ROOF[1]도에 다 켜짐(맑은 날만. 대략 2월 초~11월 중순의 한낮). 글씨가 늘 읽히게 그림자 경계 없이 화면 전체에서 햇살을 고르게 줄임. ROOF[2]: 그때 지붕에 안 가리고 보이는 하늘의 몫(지붕이 햇빛을 다 막는 크기일 때를 형태 계수로 셈함) */
+const ROOF=[35,40,.73];
 /* 화면 한계(1)를 넘은 색은 셋을 같은 비율로 줄임. 밝기는 실제와 달라도 색조는 실제 그대로 남음 */
 const clip=c=>{const p=Math.max(1,...c);return c.map(v=>v/p)};
 const SUN=window.SUN={mode:'auto',sky:'clear',pick:'auto',
@@ -163,7 +165,8 @@ function update(){
  SUN.sun=[0,0,0];
  /* dir: 해를 마주 본 면에 닿는 햇빛, soft3, dif: 서 있는 면에 오는 하늘빛(wall)과 땅에서 되비친 빛(klx).
     lv: 해를 마주 본 흰 면의 화면 밝기(view). 햇빛과 그늘의 비는 실제 그대로. 전구가 켜진 뒤에는 전구 바로 아래(5W, 30cm에서 0.4klx)를 1로 보고 하늘빛을 그 비율대로 더함(글씨가 바래지 않게 .4까지) */
- const c=air(al),dir=c[7],up=Math.sin(Math.max(al,0)*rad),soft3=wall(al,az).map((v,i)=>v+.1*(c[4+i]*c[8]+c[1+i]*dir*up)),dif=LUM(soft3),lv=SUN.on?Math.min(.4,2.6*dif):view(dir,dif),q=lv/(dir+dif);
+ const c=air(al),up=Math.sin(Math.max(al,0)*rad),lit=DULL[SUN.sky]?1:1-ease(al,ROOF[0],ROOF[1]),dir=c[7]*lit, /* lit: 지붕에 안 가린 햇살의 몫 */
+  soft3=wall(al,az).map((v,i)=>v*(1-(1-ROOF[2])*(1-lit))+.1*(c[4+i]*c[8]+c[1+i]*c[7]*up)*(lit<1?.35+.65*lit:1)),dif=LUM(soft3),lv=SUN.on?Math.min(.4,2.6*dif):view(dir,dif),q=lv/(dir+dif);
  SUN.amb=soft3.map(v=>v*q);if(q*dir>.0005)SUN.sun=c.slice(1,4).map(v=>v*q*dir);
  const dull=DULL[SUN.sky];if(dull){SUN.sun=[0,0,0];SUN.on=Math.max(SUN.on,dull[2]);SUN.amb=dull[1].map(v=>v*lv*dull[0])}
  const k=ease(al,-3,18)*(dull?dull[3]:1),warm=(1-SUN.on)*(1-ease(al,0,20));
