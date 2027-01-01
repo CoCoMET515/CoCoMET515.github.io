@@ -180,8 +180,9 @@ function update(){
  SUN.sun=[0,0,0];
  /* dir: 해를 마주 본 면에 닿는 햇빛, soft3, dif: 서 있는 면에 오는 하늘빛(wall)과 땅에서 되비친 빛(klx).
     lv: 해를 마주 본 흰 면의 화면 밝기(view). 햇빛과 그늘의 비는 실제 그대로. 전구가 켜진 뒤에는 전구 바로 아래(5W, 30cm에서 0.4klx)를 1로 보고 하늘빛을 그 비율대로 더함(글씨가 바래지 않게 .4까지) */
- const c=air(al),up=Math.sin(Math.max(al,0)*rad),lit=DULL[SUN.sky]?1:1-ease(al,ROOF[0],ROOF[1]),dir=c[7]*lit, /* lit: 지붕에 안 가린 햇살의 몫 */
-  soft3=wall(al,az).map((v,i)=>v*(1-(1-ROOF[2])*(1-lit))+.1*(c[4+i]*c[8]+c[1+i]*c[7]*up)*(lit<1?.35+.65*lit:1)),dif=LUM(soft3),lv=SUN.on?Math.min(.4,2.6*dif):view(dir,dif),q=lv/(dir+dif);
+ /* gone: 표는 -6도까지라, 그 아래에서는 하늘빛을 1도마다 약 1/3로 줄임(맑은 날 바닥의 밝기가 -6도 약 5lx에서 -12도 약 0.008lx가 되는 비율). 한밤중에는 하늘빛이 없음 */
+ const gone=10**(-.47*Math.max(0,-6-al)),c=air(al),up=Math.sin(Math.max(al,0)*rad),lit=DULL[SUN.sky]?1:1-ease(al,ROOF[0],ROOF[1]),dir=c[7]*lit, /* lit: 지붕에 안 가린 햇살의 몫 */
+  soft3=wall(al,az).map((v,i)=>v*(1-(1-ROOF[2])*(1-lit))+.1*(c[4+i]*c[8]+c[1+i]*c[7]*up)*(lit<1?.35+.65*lit:1)).map(v=>v*gone),dif=LUM(soft3),lv=SUN.on?Math.min(.4,2.6*dif):view(dir,dif),q=lv/(dir+dif);
  SUN.amb=soft3.map(v=>v*q);if(q*dir>.0005)SUN.sun=c.slice(1,4).map(v=>v*q*dir);
  const dull=DULL[SUN.sky];if(dull){SUN.sun=[0,0,0];SUN.on=Math.max(SUN.on,dull[2]);SUN.amb=dull[1].map(v=>v*lv*dull[0])}
  day01=ease(al,-3,18)*(dull?dull[3]:1);low=(1-SUN.on)*(1-ease(al,0,20));part=up;lux=al<-3.5?0:1000*(dif+up*dir);see();
