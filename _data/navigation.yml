@@ -14,6 +14,8 @@ math:
         url: /2026/12/31/post-1798684801334.html
       - title: 전미분과 평면 그림
         url: /2027/01/01/post-1798840319939.html
+      - title: ∂z/∂x, ∂z/∂y 시각화
+        url: /2027/01/01/post-1798846358528.html
     color: '#2f5d8a'
   - title: 선형대수
     children:
