@@ -6,7 +6,7 @@ header:
 math:
   - title: 미적분
     children:
-      - title: 변수분리를 눈으로 보기
+      - title: 변수분리
         url: /2026/12/25/separation-of-variables.html
       - title: curl의 시각화
         url: /2026/12/26/curl-zero-four-points.html
