@@ -9,8 +9,8 @@ const dot=(s,f)=>{const d=document.createElement('canvas'),q=d.getContext('2d'),
 const room=document.getElementById('room');if(!room)return;let W=0,H=0,kind='',P=[],raf=0,past=0;
 const settle=()=>{if(!c.parentElement)room.append(c);
  const w=c.clientWidth,h=c.clientHeight;if(w!==W||h!==H){const k=Math.min(1.5,devicePixelRatio||1);W=w;H=h;c.width=Math.round(W*k);c.height=Math.round(H*k);g.setTransform(k,0,0,k,0,0);fill()}};
-/* 비의 모습(2027-01-01에 데모에서 고름). FAST: 속력과 줄기 길이의 배율, MANY: 개수의 배율, FADE: 진하기의 배율(가장 가까운 줄기의 투명도 65%. 그 전은 48%). 셋 다 1이면 처음 모습 */
-const FAST=2.5,MANY=.5,FADE=.35/.52;
+/* 비의 모습(2027-01-01에 데모에서 고름). FAST: 속력과 줄기 길이의 배율, MANY: 개수의 배율, FADE: 진하기의 배율(가장 가까운 줄기의 투명도 50%. 그 전은 48%). 셋 다 1이면 처음 모습 */
+const FAST=2.5,MANY=.5,FADE=.5/.52;
 /* z: 가까운 정도(0~1) */
 const fresh=(p,first)=>{p.z=Math.random()**1.4;p.x=R(-.05*W,1.12*W);p.y=first?R(-20,H):-R(10,kind==='rain'?H*.6:60);p.a=R(0,6.3);return p};
 function fill(){const n=kind==='rain'?MANY*Math.max(45,Math.min(130,W*H/8500)):kind==='snow'?Math.max(42,Math.min(120,W*H/7600)):0;P=Array.from({length:Math.round(n)},()=>fresh({},true))}
