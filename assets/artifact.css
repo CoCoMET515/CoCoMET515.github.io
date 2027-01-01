@@ -21,11 +21,11 @@
 /* 밤: 5400K 전구에 비친 종이와 회색 종이(색 계산은 _includes/head/custom.html) */
 .artifact{background:var(--paper)}
 [data-lamp=night] .artifact{border-color:var(--rule)}
-[data-lamp=night] .artifact__bar{border-color:var(--rule);background:#dad3c6}
-[data-lamp=night] .artifact__bar button,[data-lamp=night] .artifact__tabs,[data-lamp=night] .artifact__zoom{background:#cac4bb}
+[data-lamp=night] .artifact__bar{border-color:var(--rule);background:var(--gray,#dad3c6)}
+[data-lamp=night] .artifact__bar button,[data-lamp=night] .artifact__tabs,[data-lamp=night] .artifact__zoom{background:color-mix(in srgb,var(--gray,#dad3c6) 93%,#000)}
 [data-lamp=night] .artifact__tabs button{background:none}[data-lamp=night] .artifact__tabs button[aria-pressed=true]{background:var(--paper)}
-[data-lamp=night] .artifact__bar button:hover{background:#bcb8b1}
-[data-lamp=night] :is(.article__content,.blk) .artifact .artifact__code{background:#1d1b19;color:#e4d8c6}
+[data-lamp=night] .artifact__bar button:hover{background:color-mix(in srgb,var(--gray,#dad3c6) 87%,#000)}
+[data-lamp=night] :is(.article__content,.blk) .artifact .artifact__code{background:#1d1b19;color:color-mix(in srgb,var(--paper) 94%,#000)}
 [data-lamp=night] .artifact:not([data-synced]) iframe{mix-blend-mode:multiply}
 .artifact--full{position:fixed;top:0;right:0;bottom:0;left:0;z-index:99999;margin:0;border:0;border-radius:0}
 .artifact:fullscreen{margin:0;border:0;border-radius:0}
