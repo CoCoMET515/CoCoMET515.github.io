@@ -30,3 +30,5 @@ $$M = \frac{\partial z}{\partial x},\quad N = \frac{\partial z}{\partial y}$$
 <iframe src="/demos/v5-myd22qyb.html" title="컬 시뮬레이션 v5" sandbox="allow-scripts allow-forms allow-modals allow-popups" width="100%" height="650" style="border:0"></iframe>
 
 방금은 쌓인 화살표를 위치에너지로 표현했다. 컬(회전)에 대한 감을 느끼려면 운동에너지로 표현해도 될것이다. 편의상 음의 운동에너지는 역방향의 운동에너지라고 생각하자.
+
+아티팩트에서 화살표에 대한 이해는 
