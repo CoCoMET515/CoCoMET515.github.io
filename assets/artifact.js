@@ -16,25 +16,30 @@ function makeArtifact(frame, given) {
   var codeTab = button('코드', function () { show(true); }), viewTab = button('미리보기', function () { show(false); });
   tabs.append(codeTab, viewTab);
 
-  var steps = [50, 60, 70, 80, 90, 100, 110, 125, 150, 175, 200], at = steps.indexOf(100), zoom = make('div', 'artifact__zoom');
+  /* 배율: 글 너비를 꽉 채운 것이 100%이고 처음에는 2/3(67%). 100%까지는 상자도 같이 커지고, 그보다 크면 안쪽만 커짐(artifact.css의 --z).
+     휴대폰은 글 너비가 좁아 처음부터 100%. 전체화면의 배율은 따로(처음 100%) */
+  var steps = [50, 60, 67, 75, 90, 100, 110, 125, 150, 175, 200], full1 = steps.indexOf(100), phone = matchMedia('(max-width:600px)');
+  function first() { return phone.matches ? full1 : steps.indexOf(67); }
+  var at = first(), atFull = full1, zoom = make('div', 'artifact__zoom');
+  function now() { return isFull() ? atFull : at; }
   /* assets/demo-frame.js를 넣은 시뮬레이터는 내용 길이를 알려 줌. 틀 높이를 거기에 맞춤 */
-  var tall = 0;
-  function fit() { if (tall) stage.style.setProperty('--h', Math.ceil(tall * steps[at] / 100) + 'px'); }
+  var tall = 0, given0 = parseInt(frame.getAttribute('height'), 10) || 650;
+  function fit() { var z = steps[at] / 100; stage.style.setProperty('--h', Math.ceil(tall ? tall * z : given0 * Math.min(1, z)) + 'px'); }
   /* 낮·밤과 종이색을 안쪽에도 전함. 받지 못하는 시뮬레이터는 artifact.css의 multiply로 종이색에 맞춤 */
   function sync() {
     var root = document.documentElement;
     if (tall) frame.contentWindow.postMessage({ type: 'demo-lamp', lamp: root.getAttribute('data-lamp'), paper: getComputedStyle(root).getPropertyValue('--paper').trim() }, '*');
   }
   function setZoom(i) {
-    at = Math.max(0, Math.min(steps.length - 1, i));
-    stage.style.setProperty('--z', steps[at] / 100); reset.textContent = steps[at] + '%';
-    smaller.disabled = at === 0; bigger.disabled = at === steps.length - 1; fit();
+    i = Math.max(0, Math.min(steps.length - 1, i));
+    if (isFull()) atFull = i; else at = i;
+    box.style.setProperty('--z', steps[i] / 100); reset.textContent = steps[i] + '%';
+    smaller.disabled = i === 0; bigger.disabled = i === steps.length - 1; fit();
   }
-  var smaller = button('−', function () { setZoom(at - 1); }), bigger = button('+', function () { setZoom(at + 1); });
-  var reset = button('100%', function () { setZoom(steps.indexOf(100)); });
-  smaller.setAttribute('aria-label', '작게'); bigger.setAttribute('aria-label', '크게'); reset.title = '원래 크기로';
-  zoom.append(smaller, reset, bigger);
-  stage.style.setProperty('--h', (parseInt(frame.getAttribute('height'), 10) || 650) + 'px');
+  var smaller = button('−', function () { setZoom(now() - 1); }), bigger = button('+', function () { setZoom(now() + 1); });
+  var reset = button('', function () { setZoom(isFull() ? full1 : first()); });
+  smaller.setAttribute('aria-label', '작게'); bigger.setAttribute('aria-label', '크게'); reset.title = '처음 크기로';
+  zoom.append(smaller, reset, bigger); setZoom(at);
 
   var copy = button('복사', function () {
     if (code === null) return;
@@ -47,7 +52,7 @@ function makeArtifact(frame, given) {
   });
 
   function isFull() { return document.fullscreenElement === box || box.classList.contains('artifact--full'); }
-  function label() { full.textContent = isFull() ? '전체화면 닫기' : '전체화면'; }
+  function label() { full.textContent = isFull() ? '전체화면 닫기' : '전체화면'; setZoom(now()); }
   function cover(on) { box.classList.toggle('artifact--full', on); document.documentElement.style.overflow = on ? 'hidden' : ''; label(); }
   var full = button('전체화면', function () {
     if (document.fullscreenElement === box) document.exitFullscreen();
@@ -67,7 +72,7 @@ function makeArtifact(frame, given) {
   var near = true;
   function play() { if (tall && frame.contentWindow) frame.contentWindow.postMessage({ type: 'demo-play', on: near }, '*'); }
   if (window.IntersectionObserver) new IntersectionObserver(function (l) { var v = l[l.length - 1].isIntersecting; if (v !== near) { near = v; play(); } }, { rootMargin: '200px', scrollMargin: '200px' }).observe(stage);
-  makeArtifact.all.push({ box: box, frame: frame, label: label, sync: sync,
+  makeArtifact.all.push({ box: box, frame: frame, label: label, turn: function () { at = first(); setZoom(now()); }, sync: sync,
     escape: function () { if (box.classList.contains('artifact--full')) cover(false); },
     size: function (h, night) { tall = Math.min(h, 20000); fit(); if (night) box.setAttribute('data-synced', ''); sync(); play(); } });
   return box;
@@ -81,6 +86,7 @@ makeArtifact.all = [];
     each(function (a) { if (a.frame.contentWindow === e.source) a.size(d.height, d.night !== false); });
   });
   new MutationObserver(function () { each(function (a) { a.sync(); }); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lamp'] });
+  matchMedia('(max-width:600px)').addEventListener('change', function () { each(function (a) { a.turn(); }); });
   document.addEventListener('fullscreenchange', function () { each(function (a) { a.label(); }); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') each(function (a) { a.escape(); }); });
 })();
