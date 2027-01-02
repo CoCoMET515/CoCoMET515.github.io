@@ -15,7 +15,6 @@ math:
       - title: ∂z/∂x, ∂z/∂y 시각화
         url: /2027/01/01/post-1798846358528.html
     color: '#2f5d8a'
-    sort: recent
   - title: 선형대수
     children:
       - title: 특이값 분해(SVD)
