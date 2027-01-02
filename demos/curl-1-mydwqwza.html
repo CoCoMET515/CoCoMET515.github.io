@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>컬(Curl)의 기하학적 직관: 크기를 1로 키운 뒤 화살표 더하기</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --purple: #9333ea;
+      --green: #22c55e;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .math-font {
+      font-family: 'STIX Two Text', 'Times New Roman', serif;
+    }
+
+    /* Digital math notebook dotted background */
+    .notebook-bg {
+      background-color: #ffffff;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Clean HTML Fraction Styling */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 0.2em;
+      line-height: 1.15;
+    }
+    .frac .num {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 0.22em 0.1em;
+      font-size: 0.92em;
+    }
+    .frac .den {
+      padding: 0.1em 0.22em 0;
+      font-size: 0.92em;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #0f172a;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      transition: transform 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    input[type="range"].slider-red::-webkit-slider-thumb { background: #ef4444; }
+    input[type="range"].slider-blue::-webkit-slider-thumb { background: #3b82f6; }
+    input[type="range"].slider-purple::-webkit-slider-thumb { background: #9333ea; }
+    input[type="range"].slider-green::-webkit-slider-thumb { background: #16a34a; }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: pan-y;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-10">
+  <div class="max-w-5xl mx-auto px-3 sm:px-5 lg:px-6 pt-4 sm:pt-6 space-y-5">
+
+    <!-- 1. MAIN INTERACTIVE VISUALIZATION CARD (Full Width) -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-100 space-y-3.5">
+        <!-- Card Header with v3 badge and compact inline curl pill -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+          <div>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2 flex-wrap">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block shrink-0"></span>
+              <span>미소 사각형(dx × dy) ⇒ 단위 사각형(1 × 1) 변환 &amp; 한 바퀴 더하기</span>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-purple-100 text-purple-700 border border-purple-200">v3</span>
+            </h1>
+            <p class="text-xs text-slate-500 mt-0.5">
+              왼쪽 아래 모서리를 고정한 채 가로(dx → 1), 세로(dy → 1)로 확장하면 화살표 끝이 보라색 직선 궤적을 따라 이동합니다.
+            </p>
+          </div>
+
+          <!-- Compact Inline Curl Pill -->
+          <div id="curlPill" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-800 shrink-0 self-start sm:self-center">
+            <span class="math-font text-slate-500 font-semibold">curl =</span>
+            <span id="headerCurlValue" class="tabular-nums text-blue-600">+0.30</span>
+          </div>
+        </div>
+
+        <!-- Expansion Progress Slider + Play/Pause & Reset -->
+        <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center gap-3">
+          <div class="flex-1 space-y-1">
+            <div class="flex items-center justify-between text-xs font-semibold">
+              <span class="text-emerald-900">크기 확장 (dx, dy → 1)</span>
+              <span id="scalePercentLabel" class="tabular-nums text-emerald-700 bg-white px-2 py-0.5 rounded border border-emerald-200">100%</span>
+            </div>
+            <input id="scaleSlider" type="range" min="0" max="1" step="0.005" value="1" class="w-full slider-green" />
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="playScaleBtn" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors flex items-center gap-1.5">
+              <span id="playBtnIcon">▶</span>
+              <span id="playBtnText">확장 재생</span>
+            </button>
+            <button id="resetScaleBtn" class="px-3 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold transition-colors">
+              초기화
+            </button>
+          </div>
+        </div>
+
+        <!-- Step-by-step Counterclockwise Loop Tabs -->
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-semibold text-slate-500">한 바퀴 더하기 (반시계 방향 단계별 보기)</div>
+          <div class="flex flex-wrap gap-1.5" role="group" aria-label="한 바퀴 더하기 단계">
+            <button data-step="0" class="step-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors bg-slate-900 text-white border-slate-900">
+              0. 전체
+            </button>
+            <button data-step="1" class="step-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors bg-white text-slate-700 border-slate-200 hover:bg-slate-50">
+              1. 아래변 (+M)
+            </button>
+            <button data-step="2" class="step-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors bg-white text-slate-700 border-slate-200 hover:bg-slate-50">
+              2. 오른쪽 +(N + ∂N/∂x)
+            </button>
+            <button data-step="3" class="step-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors bg-white text-slate-700 border-slate-200 hover:bg-slate-50">
+              3. 윗변 -(M + ∂M/∂y)
+            </button>
+            <button data-step="4" class="step-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors bg-white text-slate-700 border-slate-200 hover:bg-slate-50">
+              4. 왼쪽 (-N)
+            </button>
+            <button data-step="5" class="step-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors bg-purple-50 text-purple-700 border-purple-200 hover:bg-purple-100">
+              5. 상쇄 후 결과
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Canvas Container -->
+      <div class="relative notebook-bg w-full h-[380px] sm:h-[440px]">
+        <canvas id="mainCanvas"></canvas>
+      </div>
+
+      <!-- Contextual Caption Bar Below Canvas -->
+      <div id="stepHintBox" class="px-4 py-2.5 bg-slate-50 border-t border-slate-100 text-xs text-slate-700">
+        슬라이더를 움직여 <span class="font-semibold text-emerald-700">dx × dy</span> 사각형이 <span class="font-semibold text-emerald-700">1 × 1</span>로 커지는 과정을 확인하세요.
+      </div>
+    </section>
+
+    <!-- 2. BOTTOM PARAMETERS & PRESETS CARD -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-5">
+      <!-- Presets Row -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-100">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900">파라미터 조절 및 프리셋</h2>
+          <p class="text-xs text-slate-500">dx, dy를 서로 다르게 설정하거나 기본 M, N을 바꿔도 컬(Curl) 값은 변하지 않습니다.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button data-preset="default" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition-colors">
+            기본 예시
+          </button>
+          <button data-preset="ccw" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition-colors">
+            반시계 회전 (Curl &gt; 0)
+          </button>
+          <button data-preset="cw" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition-colors">
+            시계 방향 회전 (Curl &lt; 0)
+          </button>
+          <button data-preset="zero" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition-colors">
+            회전 없음 / 보존장 (Curl = 0)
+          </button>
+          <button data-preset="shiftMN" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 transition-colors">
+            M·N만 변경 실험
+          </button>
+        </div>
+      </div>
+
+      <!-- 6 Separated Sliders Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- 1. dx -->
+        <div class="bg-purple-50/50 rounded-xl p-3 border border-purple-200/70 space-y-2">
+          <div class="flex justify-between items-center text-xs">
+            <label for="sliderDx" class="font-semibold text-purple-700">미소 가로 구간 dx</label>
+            <span id="valDx" class="font-mono font-bold text-purple-800">0.45</span>
+          </div>
+          <input id="sliderDx" type="range" min="0.15" max="0.90" step="0.05" value="0.45" class="w-full slider-purple" />
+          <div class="text-[11px] text-purple-600/80">초기 사각형 가로 길이 (x방향)</div>
+        </div>
+
+        <!-- 2. dy -->
+        <div class="bg-purple-50/50 rounded-xl p-3 border border-purple-200/70 space-y-2">
+          <div class="flex justify-between items-center text-xs">
+            <label for="sliderDy" class="font-semibold text-purple-700">미소 세로 구간 dy</label>
+            <span id="valDy" class="font-mono font-bold text-purple-800">0.55</span>
+          </div>
+          <input id="sliderDy" type="range" min="0.15" max="0.90" step="0.05" value="0.55" class="w-full slider-purple" />
+          <div class="text-[11px] text-purple-600/80">초기 사각형 세로 길이 (y방향)</div>
+        </div>
+
+        <!-- 3. Base M -->
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70 space-y-2">
+          <div class="flex justify-between items-center text-xs">
+            <label for="sliderM" class="font-semibold text-rose-600">기본 가로 성분 M</label>
+            <span id="valM" class="font-mono font-bold text-slate-800">0.50</span>
+          </div>
+          <input id="sliderM" type="range" min="-0.50" max="1.20" step="0.05" value="0.50" class="w-full slider-red" />
+          <div class="text-[11px] text-slate-500">바꿔도 Curl 불변</div>
+        </div>
+
+        <!-- 4. Base N -->
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70 space-y-2">
+          <div class="flex justify-between items-center text-xs">
+            <label for="sliderN" class="font-semibold text-blue-600">기본 세로 성분 N</label>
+            <span id="valN" class="font-mono font-bold text-slate-800">0.50</span>
+          </div>
+          <input id="sliderN" type="range" min="-0.50" max="1.20" step="0.05" value="0.50" class="w-full slider-blue" />
+          <div class="text-[11px] text-slate-500">바꿔도 Curl 불변</div>
+        </div>
+
+        <!-- 5. dM/dy -->
+        <div class="bg-rose-50/50 rounded-xl p-3 border border-rose-200/70 space-y-2">
+          <div class="flex justify-between items-center text-xs">
+            <label for="sliderDMdy" class="font-semibold text-rose-700">∂M/∂y (y방향 M 변화율)</label>
+            <span id="valDMdy" class="font-mono font-bold text-rose-800">+0.40</span>
+          </div>
+          <input id="sliderDMdy" type="range" min="-1.00" max="1.00" step="0.05" value="0.40" class="w-full slider-red" />
+          <div class="text-[11px] text-rose-600/80">윗변을 오른쪽으로 밀어줌 (−)</div>
+        </div>
+
+        <!-- 6. dN/dx -->
+        <div class="bg-blue-50/50 rounded-xl p-3 border border-blue-200/70 space-y-2">
+          <div class="flex justify-between items-center text-xs">
+            <label for="sliderDNdx" class="font-semibold text-blue-700">∂N/∂x (x방향 N 변화율)</label>
+            <span id="valDNdx" class="font-mono font-bold text-blue-800">+0.70</span>
+          </div>
+          <input id="sliderDNdx" type="range" min="-1.00" max="1.00" step="0.05" value="0.70" class="w-full slider-blue" />
+          <div class="text-[11px] text-blue-600/80">오른쪽 변을 위로 밀어줌 (+)</div>
+        </div>
+      </div>
+
+      <!-- Live Formula Comparison Box -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2">
+        <!-- Left Formula Box: Infinitesimal dx != dy -->
+        <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700">미소 사각형 (dx × dy) ÷ 넓이</span>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-500">dx ≠ dy 여도 동일</span>
+          </div>
+          <div id="infinitesimalCalc" class="text-xs sm:text-sm text-slate-800 leading-relaxed overflow-x-auto"></div>
+        </div>
+
+        <!-- Right Formula Box: Unit Square 1 x 1 -->
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-emerald-900">단위 사각형 (1 × 1) 한 바퀴 합</span>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-white border border-emerald-200 text-emerald-700">기하학적 직관</span>
+          </div>
+          <div id="unitSquareCalc" class="text-xs sm:text-sm text-slate-800 leading-relaxed overflow-x-auto"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // STATE MANAGEMENT (v3: independent dx & dy, streamlined layout)
+    // =========================================================================
+    const state = {
+      M: 0.50,
+      N: 0.50,
+      dMdy: 0.40,
+      dNdx: 0.70,
+      dx: 0.45,
+      dy: 0.55,
+      scaleT: 1.0,     // 0 (dx×dy) -> 1 (1×1)
+      step: 0,         // 0: all, 1: bottom, 2: right, 3: top, 4: left, 5: net result
+      animating: false,
+      animStartTime: 0,
+      animStartT: 0
+    };
+
+    const COLORS = {
+      red: '#e11d48',
+      blue: '#2563eb',
+      purple: '#9333ea',
+      purpleTrail: 'rgba(147, 51, 234, 0.45)',
+      purpleMarker: 'rgba(147, 51, 234, 0.75)',
+      greenFill: 'rgba(34, 197, 94, 0.14)',
+      greenBorder: 'rgba(22, 163, 74, 0.60)',
+      ink: '#0f172a'
+    };
+
+    // DOM Elements
+    const mainCanvas = document.getElementById('mainCanvas');
+    const mainCtx = mainCanvas.getContext('2d');
+
+    const sliderDx = document.getElementById('sliderDx');
+    const sliderDy = document.getElementById('sliderDy');
+    const sliderM = document.getElementById('sliderM');
+    const sliderN = document.getElementById('sliderN');
+    const sliderDMdy = document.getElementById('sliderDMdy');
+    const sliderDNdx = document.getElementById('sliderDNdx');
+    const scaleSlider = document.getElementById('scaleSlider');
+
+    const valDx = document.getElementById('valDx');
+    const valDy = document.getElementById('valDy');
+    const valM = document.getElementById('valM');
+    const valN = document.getElementById('valN');
+    const valDMdy = document.getElementById('valDMdy');
+    const valDNdx = document.getElementById('valDNdx');
+    const scalePercentLabel = document.getElementById('scalePercentLabel');
+
+    const headerCurlValue = document.getElementById('headerCurlValue');
+    const infinitesimalCalc = document.getElementById('infinitesimalCalc');
+    const unitSquareCalc = document.getElementById('unitSquareCalc');
+    const stepHintBox = document.getElementById('stepHintBox');
+    const playScaleBtn = document.getElementById('playScaleBtn');
+    const playBtnIcon = document.getElementById('playBtnIcon');
+    const playBtnText = document.getElementById('playBtnText');
+    const resetScaleBtn = document.getElementById('resetScaleBtn');
+
+    // =========================================================================
+    // UTILITY HELPERS
+    // =========================================================================
+    function fmt(num, showSign = false) {
+      const fixed = (Math.abs(num) < 1e-6 ? 0 : num).toFixed(2);
+      if (showSign && num > 1e-6) return '+' + fixed;
+      return fixed;
+    }
+
+    function setupHiDPI(canvas, ctx) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const width = Math.max(240, Math.floor(rect.width));
+      const height = Math.max(240, Math.floor(rect.height));
+      if (canvas.width !== Math.floor(width * dpr) || canvas.height !== Math.floor(height * dpr)) {
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w: width, h: height };
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, lineWidth = 2.8, headLen = 9, alpha = 1) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = lineWidth;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (len < 2) {
+        ctx.beginPath();
+        ctx.arc(x1, y1, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        return;
+      }
+
+      const angle = Math.atan2(dy, dx);
+      const actualHead = Math.min(headLen, len * 0.45);
+
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2 - Math.cos(angle) * (actualHead * 0.65), y2 - Math.sin(angle) * (actualHead * 0.65));
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - actualHead * Math.cos(angle - Math.PI / 6), y2 - actualHead * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - actualHead * Math.cos(angle + Math.PI / 6), y2 - actualHead * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawPillLabel(ctx, text, x, y, color = '#0f172a', bg = 'rgba(255,255,255,0.92)', border = null, align = 'center') {
+      ctx.save();
+      ctx.font = '600 12px "Noto Sans KR", "Inter", sans-serif';
+      const metrics = ctx.measureText(text);
+      const padX = 7;
+      const boxW = metrics.width + padX * 2;
+      const boxH = 22;
+      let bx = x - boxW / 2;
+      if (align === 'left') bx = x;
+      if (align === 'right') bx = x - boxW;
+      const by = y - boxH / 2;
+
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, boxW, boxH, 6);
+      ctx.fill();
+
+      if (border) {
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = color;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, bx + boxW / 2, y + 0.5);
+      ctx.restore();
+    }
+
+    function syncPlayButton() {
+      if (state.animating) {
+        playBtnIcon.textContent = '⏸';
+        playBtnText.textContent = '일시정지';
+      } else {
+        playBtnIcon.textContent = '▶';
+        playBtnText.textContent = '확장 재생';
+      }
+    }
+
+    // =========================================================================
+    // MAIN CANVAS: FIXED BOTTOM-LEFT, INDEPENDENT dx & dy MORPHING
+    // =========================================================================
+    function renderMainCanvas() {
+      const { w, h } = setupHiDPI(mainCanvas, mainCtx);
+      const ctx = mainCtx;
+      ctx.clearRect(0, 0, w, h);
+
+      const { M, N, dMdy, dNdx, dx, dy, scaleT, step } = state;
+      const curl = dNdx - dMdy;
+
+      // Independent interpolation for width w(t) and height h(t)
+      const curW = dx + scaleT * (1.0 - dx);
+      const curH = dy + scaleT * (1.0 - dy);
+      const curDM = dMdy * curH;
+      const curDN = dNdx * curW;
+
+      // Generous unit box size & vector scale so negative values never clip
+      const maxBoxPx = Math.min(w * 0.34, h * 0.44, 175);
+      const boxW = maxBoxPx * curW;
+      const boxH = maxBoxPx * curH;
+      const vecScale = maxBoxPx * 0.44;
+
+      // FIXED BOTTOM-LEFT CORNER (0, 0)
+      const left = step === 5 ? Math.max(96, w * 0.18) : Math.max(108, w * 0.33);
+      const bottom = h * 0.68;
+      const right = left + boxW;
+      const top = bottom - boxH;
+
+      const centerX = left + boxW / 2;
+      const centerY = bottom - boxH / 2;
+
+      // 1. Draw green shaded expanding rectangle
+      ctx.save();
+      ctx.fillStyle = COLORS.greenFill;
+      ctx.strokeStyle = COLORS.greenBorder;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.rect(left, top, boxW, boxH);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // 1.2 Lightly show initial dx × dy dashed inner reference box when t > 0
+      const initW = maxBoxPx * dx;
+      const initH = maxBoxPx * dy;
+      if (scaleT > 0.01) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(22, 163, 74, 0.38)';
+        ctx.fillStyle = 'rgba(34, 197, 94, 0.06)';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.rect(left, bottom - initH, initW, initH);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Dynamic dimension labels on bottom & left edges
+      const widthLabel = scaleT > 0.99 ? '1' : (scaleT < 0.01 ? `dx = ${dx.toFixed(2)}` : curW.toFixed(2));
+      const heightLabel = scaleT > 0.99 ? '1' : (scaleT < 0.01 ? `dy = ${dy.toFixed(2)}` : curH.toFixed(2));
+
+      drawPillLabel(ctx, widthLabel, centerX, bottom + 24, '#15803d', 'rgba(255,255,255,0.95)', '#bbf7d0');
+      drawPillLabel(ctx, heightLabel, left - 24, centerY, '#15803d', 'rgba(255,255,255,0.95)', '#bbf7d0', 'right');
+
+      // Static center rotation arc indicator
+      const minSide = Math.min(boxW, boxH);
+      if (minSide >= 36) {
+        ctx.save();
+        const rLoop = Math.max(11, Math.min(26, minSide * 0.24));
+        const isPos = curl > 0.01;
+        const isNeg = curl < -0.01;
+        const arcColor = isPos ? 'rgba(37, 99, 235, 0.55)' : (isNeg ? 'rgba(225, 29, 72, 0.55)' : 'rgba(100, 116, 139, 0.38)');
+        ctx.strokeStyle = arcColor;
+        ctx.fillStyle = arcColor;
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = 'round';
+
+        if (isPos || isNeg) {
+          const sweep = Math.min(Math.PI * 1.55, Math.max(Math.PI * 0.7, Math.abs(curl) * 1.0));
+          const startA = isPos ? 0.35 : -0.35;
+          const endA = isPos ? startA - sweep : startA + sweep;
+          ctx.beginPath();
+          ctx.arc(centerX, centerY, rLoop, startA, endA, isPos);
+          ctx.stroke();
+
+          const tipX = centerX + rLoop * Math.cos(endA);
+          const tipY = centerY + rLoop * Math.sin(endA);
+          const tangent = endA + (isPos ? -Math.PI / 2 : Math.PI / 2);
+          const ah = 6.5;
+          ctx.beginPath();
+          ctx.moveTo(tipX, tipY);
+          ctx.lineTo(tipX - ah * Math.cos(tangent - Math.PI / 5), tipY - ah * Math.sin(tangent - Math.PI / 5));
+          ctx.lineTo(tipX - ah * Math.cos(tangent + Math.PI / 5), tipY - ah * Math.sin(tangent + Math.PI / 5));
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.arc(centerX, centerY, rLoop * 0.75, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 1.5 PURPLE SEMI-TRANSPARENT DASHED TRAJECTORIES (drawn BEHIND arrows)
+      // Full straight-line trajectory from t = 0 (dx × dy) to t = 1 (1 × 1)
+      const topTipT0X = left + (M + dMdy * dy) * vecScale;
+      const topTipT0Y = bottom - dy * maxBoxPx;
+      const topTipT1X = left + (M + dMdy * 1.0) * vecScale;
+      const topTipT1Y = bottom - 1.0 * maxBoxPx;
+
+      const rightTipT0X = left + dx * maxBoxPx;
+      const rightTipT0Y = bottom - (N + dNdx * dx) * vecScale;
+      const rightTipT1X = left + 1.0 * maxBoxPx;
+      const rightTipT1Y = bottom - (N + dNdx * 1.0) * vecScale;
+
+      ctx.save();
+      ctx.strokeStyle = COLORS.purpleTrail;
+      ctx.fillStyle = COLORS.purpleMarker;
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([6, 5]);
+      ctx.lineCap = 'round';
+
+      // Top red arrow tip trajectory (t=0 -> t=1)
+      ctx.beginPath();
+      ctx.moveTo(topTipT0X, topTipT0Y);
+      ctx.lineTo(topTipT1X, topTipT1Y);
+      ctx.stroke();
+
+      // Right blue arrow tip trajectory (t=0 -> t=1)
+      ctx.beginPath();
+      ctx.moveTo(rightTipT0X, rightTipT0Y);
+      ctx.lineTo(rightTipT1X, rightTipT1Y);
+      ctx.stroke();
+
+      // Small purple circle markers at t = 0 starting tip positions
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.arc(topTipT0X, topTipT0Y, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(rightTipT0X, rightTipT0Y, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Step-based alpha & active edge path highlight
+      const isStep = (s) => step === 0 || step === s;
+      const alphaBottom = step === 5 ? 0.20 : (isStep(1) ? 1.0 : 0.22);
+      const alphaRight  = step === 5 ? 1.0  : (isStep(2) ? 1.0 : 0.22);
+      const alphaTop    = step === 5 ? 1.0  : (isStep(3) ? 1.0 : 0.22);
+      const alphaLeft   = step === 5 ? 0.20 : (isStep(4) ? 1.0 : 0.22);
+
+      if (step >= 1 && step <= 4) {
+        ctx.save();
+        ctx.setLineDash([5, 3]);
+        if (step === 1) drawArrow(ctx, left, bottom, right, bottom, '#0f172a', 2.4, 8, 0.65);
+        if (step === 2) drawArrow(ctx, right, bottom, right, top, '#0f172a', 2.4, 8, 0.65);
+        if (step === 3) drawArrow(ctx, right, top, left, top, '#0f172a', 2.4, 8, 0.65);
+        if (step === 4) drawArrow(ctx, left, top, left, bottom, '#0f172a', 2.4, 8, 0.65);
+        ctx.restore();
+      }
+
+      // 2. Draw the 4 Boundary Field Vectors
+      const bX2 = left + M * vecScale;
+      const tX2 = left + (M + curDM) * vecScale;
+      const lY2 = bottom - N * vecScale;
+      const rY2 = bottom - (N + curDN) * vecScale;
+
+      // Bottom edge: M (fixed)
+      drawArrow(ctx, left, bottom, bX2, bottom, COLORS.red, 3.2, 9.5, alphaBottom);
+
+      // Top edge: M + curDM
+      if (step === 5) {
+        drawArrow(ctx, left, top, left + M * vecScale, top, COLORS.red, 2.5, 8, 0.20);
+        drawArrow(ctx, left + M * vecScale, top, tX2, top, COLORS.red, 3.8, 10.5, 1.0);
+      } else {
+        drawArrow(ctx, left, top, tX2, top, COLORS.red, 3.2, 9.5, alphaTop);
+      }
+
+      // Left edge: N (fixed)
+      drawArrow(ctx, left, bottom, left, lY2, COLORS.blue, 3.2, 9.5, alphaLeft);
+
+      // Right edge: N + curDN
+      if (step === 5) {
+        drawArrow(ctx, right, bottom, right, bottom - N * vecScale, COLORS.blue, 2.5, 8, 0.20);
+        drawArrow(ctx, right, bottom - N * vecScale, right, rY2, COLORS.blue, 3.8, 10.5, 1.0);
+      } else {
+        drawArrow(ctx, right, bottom, right, rY2, COLORS.blue, 3.2, 9.5, alphaRight);
+      }
+
+      // Fixed bottom-left corner anchor pin
+      ctx.save();
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(left, bottom, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // Vector Labels
+      const dMLabel = scaleT > 0.99 ? '∂M/∂y' : (scaleT < 0.01 ? 'dM' : fmt(curDM, true));
+      const dNLabel = scaleT > 0.99 ? '∂N/∂x' : (scaleT < 0.01 ? 'dN' : fmt(curDN, true));
+
+      if (step === 1) {
+        drawPillLabel(ctx, `아래변: +M = ${fmt(M, true)}`, centerX, bottom + 50, COLORS.red, '#fff', '#fecdd3');
+      } else if (step === 2) {
+        drawPillLabel(ctx, `오른쪽: +(N + ${dNLabel}) = ${fmt(N + curDN, true)}`, right + 16, (bottom + rY2) / 2, COLORS.blue, '#fff', '#bfdbfe', 'left');
+      } else if (step === 3) {
+        drawPillLabel(ctx, `윗변(반대방향): −(M + ${dMLabel}) = ${fmt(-(M + curDM), true)}`, centerX, top - 24, COLORS.red, '#fff', '#fecdd3');
+      } else if (step === 4) {
+        drawPillLabel(ctx, `왼쪽(반대방향): −N = ${fmt(-N, true)}`, left - 16, (bottom + lY2) / 2, COLORS.blue, '#fff', '#bfdbfe', 'right');
+      } else if (step === 5) {
+        // Cancellation cross marks on M and N
+        ctx.save();
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.6;
+        const midBX = (left + bX2) / 2;
+        ctx.beginPath();
+        ctx.moveTo(midBX - 6, bottom - 6); ctx.lineTo(midBX + 6, bottom + 6);
+        ctx.moveTo(midBX + 6, bottom - 6); ctx.lineTo(midBX - 6, bottom + 6);
+        ctx.stroke();
+
+        const midLY = (bottom + lY2) / 2;
+        ctx.beginPath();
+        ctx.moveTo(left - 6, midLY - 6); ctx.lineTo(left + 6, midLY + 6);
+        ctx.moveTo(left + 6, midLY - 6); ctx.lineTo(left - 6, midLY + 6);
+        ctx.stroke();
+        ctx.restore();
+
+        // Net visual bars panel on the right side
+        const panelX = Math.max(right + 42, w * 0.64);
+        const panelW = Math.min(240, w - panelX - 20);
+        if (panelW >= 140) {
+          const baseY = h * 0.50;
+          const barScale = Math.min(54, h * 0.16);
+
+          ctx.save();
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.roundRect(panelX - 10, 28, panelW + 14, h - 56, 12);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '700 12px "Noto Sans KR", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('상쇄 후 남은 순수 변화량', panelX + panelW / 2 - 3, 52);
+
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(panelX, baseY);
+          ctx.lineTo(panelX + panelW - 6, baseY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          const barW = Math.min(34, panelW * 0.22);
+          const xBar1 = panelX + panelW * 0.18 - barW / 2;
+          const xBar2 = panelX + panelW * 0.50 - barW / 2;
+          const xBar3 = panelX + panelW * 0.82 - barW / 2;
+
+          // Bar 1: +(∂N/∂x)·w
+          const h1 = curDN * barScale;
+          ctx.fillStyle = COLORS.blue;
+          ctx.beginPath();
+          ctx.roundRect(xBar1, h1 >= 0 ? baseY - h1 : baseY, barW, Math.abs(h1), 4);
+          ctx.fill();
+          ctx.font = '600 11px "Inter", sans-serif';
+          ctx.fillText(fmt(curDN, true), xBar1 + barW / 2, h1 >= 0 ? baseY - h1 - 7 : baseY + Math.abs(h1) + 13);
+
+          // Bar 2: -(∂M/∂y)·h
+          const h2 = -curDM * barScale;
+          ctx.fillStyle = COLORS.red;
+          ctx.beginPath();
+          ctx.roundRect(xBar2, h2 >= 0 ? baseY - h2 : baseY, barW, Math.abs(h2), 4);
+          ctx.fill();
+          ctx.fillText(fmt(-curDM, true), xBar2 + barW / 2, h2 >= 0 ? baseY - h2 - 7 : baseY + Math.abs(h2) + 13);
+
+          // Bar 3: Net sum
+          const netVal = curDN - curDM;
+          const h3 = netVal * barScale;
+          ctx.fillStyle = COLORS.purple;
+          ctx.beginPath();
+          ctx.roundRect(xBar3, h3 >= 0 ? baseY - h3 : baseY, barW, Math.abs(h3), 4);
+          ctx.fill();
+          ctx.font = '700 11px "Inter", sans-serif';
+          ctx.fillText(fmt(netVal, true), xBar3 + barW / 2, h3 >= 0 ? baseY - h3 - 7 : baseY + Math.abs(h3) + 13);
+
+          ctx.fillStyle = '#475569';
+          ctx.font = '600 10px "Noto Sans KR", sans-serif';
+          ctx.fillText('+∂N/∂x·w', xBar1 + barW / 2, h - 44);
+          ctx.fillText('−∂M/∂y·h', xBar2 + barW / 2, h - 44);
+          ctx.fillStyle = COLORS.purple;
+          ctx.fillText(scaleT > 0.99 ? '합(Curl)' : '순수 합', xBar3 + barW / 2, h - 44);
+          ctx.restore();
+        }
+      } else {
+        drawPillLabel(ctx, `M`, (left + bX2) / 2, bottom - 16, COLORS.red, 'rgba(255,255,255,0.90)');
+        drawPillLabel(ctx, `M + ${dMLabel}`, (left + tX2) / 2, top - 18, COLORS.red, 'rgba(255,255,255,0.90)');
+        drawPillLabel(ctx, `N`, left - 18, (bottom + lY2) / 2, COLORS.blue, 'rgba(255,255,255,0.90)', null, 'right');
+        drawPillLabel(ctx, `N + ${dNLabel}`, right + 14, (bottom + rY2) / 2, COLORS.blue, 'rgba(255,255,255,0.90)', null, 'left');
+      }
+    }
+
+    // =========================================================================
+    // UI & FORMULA UPDATES
+    // =========================================================================
+    function updateUI() {
+      const { M, N, dNdx, dMdy, dx, dy, scaleT, step } = state;
+      const curl = dNdx - dMdy;
+      const dM = dMdy * dy;
+      const dN = dNdx * dx;
+      const area = dx * dy;
+      const loopSumSmall = dN * dy - dM * dx;
+
+      // Slider readouts
+      valDx.textContent = dx.toFixed(2);
+      valDy.textContent = dy.toFixed(2);
+      valM.textContent = fmt(M);
+      valN.textContent = fmt(N);
+      valDMdy.textContent = fmt(dMdy, true);
+      valDNdx.textContent = fmt(dNdx, true);
+      scalePercentLabel.textContent = `${Math.round(scaleT * 100)}%`;
+
+      // Compact inline curl value pill
+      headerCurlValue.textContent = fmt(curl, true);
+      if (curl > 0.01) {
+        headerCurlValue.className = 'tabular-nums text-blue-600';
+      } else if (curl < -0.01) {
+        headerCurlValue.className = 'tabular-nums text-rose-600';
+      } else {
+        headerCurlValue.className = 'tabular-nums text-emerald-600';
+      }
+
+      // Contextual caption bar
+      const hints = [
+        '슬라이더를 움직여 <span class="font-semibold text-emerald-700">dx × dy</span> 사각형이 <span class="font-semibold text-emerald-700">1 × 1</span>로 커지는 과정을 확인하세요. 보라색 점선은 화살표 머리끝의 이동 궤적입니다.',
+        '<span class="font-semibold text-rose-600">1단계 (아래변 →):</span> 이동 방향과 같은 방향이므로 <span class="font-semibold">+M</span>을 더합니다.',
+        '<span class="font-semibold text-blue-600">2단계 (오른쪽 ↑):</span> 이동 방향과 같은 방향이므로 <span class="font-semibold">+(N + ∂N/∂x·w)</span>를 더합니다.',
+        '<span class="font-semibold text-rose-600">3단계 (윗변 ←):</span> 화살표 방향과 반대이므로 <span class="font-semibold">−(M + ∂M/∂y·h)</span>를 더합니다.',
+        '<span class="font-semibold text-blue-600">4단계 (왼쪽 ↓):</span> 화살표 방향과 반대이므로 <span class="font-semibold">−N</span>을 더합니다.',
+        '<span class="font-semibold text-purple-700">5단계 (상쇄 후 결과):</span> (+M, −M)과 (+N, −N)이 상쇄되어 <span class="font-semibold text-blue-600">+(∂N/∂x)·w</span>와 <span class="font-semibold text-rose-600">−(∂M/∂y)·h</span>만 남습니다!'
+      ];
+      stepHintBox.innerHTML = hints[step];
+
+      // Live Formula Comparison Box (proving dx != dy gives exact same curl)
+      infinitesimalCalc.innerHTML = `
+        <div class="flex items-center flex-wrap gap-1">
+          <span class="frac">
+            <span class="num"><span class="text-blue-600">dN</span>·dy − <span class="text-rose-600">dM</span>·dx</span>
+            <span class="den">dx · dy</span>
+          </span>
+          <span>=</span>
+          <span class="frac">
+            <span class="num">(${fmt(dN)})(${dy.toFixed(2)}) − (${fmt(dM)})(${dx.toFixed(2)})</span>
+            <span class="den">${dx.toFixed(2)} × ${dy.toFixed(2)}</span>
+          </span>
+          <span>=</span>
+          <span class="frac">
+            <span class="num">${loopSumSmall.toFixed(4)}</span>
+            <span class="den">${area.toFixed(4)}</span>
+          </span>
+          <span>=</span>
+          <span class="font-bold text-slate-900 text-base">${fmt(curl, true)}</span>
+        </div>
+      `;
+
+      unitSquareCalc.innerHTML = `
+        <div class="flex items-center flex-wrap gap-1">
+          <span>(<span class="line-through decoration-slate-400 text-blue-400">${fmt(N)}</span> <span class="text-blue-600 font-semibold">${fmt(dNdx, true)}</span>)</span>
+          <span>−</span>
+          <span>(<span class="line-through decoration-slate-400 text-rose-400">${fmt(M)}</span> <span class="text-rose-600 font-semibold">${fmt(dMdy, true)}</span>)</span>
+          <span class="line-through decoration-slate-400 text-blue-400">− ${fmt(N)}</span>
+          <span class="line-through decoration-slate-400 text-rose-400">+ ${fmt(M)}</span>
+          <span>=</span>
+          <span class="text-blue-600 font-semibold">${fmt(dNdx)}</span>
+          <span>−</span>
+          <span class="text-rose-600 font-semibold">(${fmt(dMdy)})</span>
+          <span>=</span>
+          <span class="font-bold text-emerald-800 text-base">${fmt(curl, true)}</span>
+        </div>
+      `;
+
+      renderMainCanvas();
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    function bindSlider(el, key) {
+      el.addEventListener('input', () => {
+        state[key] = parseFloat(el.value);
+        if (key === 'scaleT' && state.animating) {
+          state.animating = false;
+          syncPlayButton();
+        }
+        updateUI();
+      });
+    }
+
+    bindSlider(sliderDx, 'dx');
+    bindSlider(sliderDy, 'dy');
+    bindSlider(sliderM, 'M');
+    bindSlider(sliderN, 'N');
+    bindSlider(sliderDMdy, 'dMdy');
+    bindSlider(sliderDNdx, 'dNdx');
+    bindSlider(scaleSlider, 'scaleT');
+
+    // Step buttons
+    document.querySelectorAll('.step-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.step = parseInt(btn.dataset.step, 10);
+        document.querySelectorAll('.step-btn').forEach((b) => {
+          const s = parseInt(b.dataset.step, 10);
+          const active = s === state.step;
+          if (s === 5) {
+            b.className = active
+              ? 'step-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors bg-purple-600 text-white border-purple-600'
+              : 'step-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors bg-purple-50 text-purple-700 border-purple-200 hover:bg-purple-100';
+          } else {
+            b.className = active
+              ? 'step-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors bg-slate-900 text-white border-slate-900'
+              : 'step-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors bg-white text-slate-700 border-slate-200 hover:bg-slate-50';
+          }
+        });
+        updateUI();
+      });
+    });
+
+    // Play / Pause scale animation
+    function animateScale(ts) {
+      if (!state.animating) return;
+      if (!state.animStartTime) state.animStartTime = ts;
+      const elapsed = ts - state.animStartTime;
+      const remaining = 1 - state.animStartT;
+      const duration = Math.max(300, 1600 * remaining);
+      const rawT = Math.min(1, elapsed / duration);
+      const eased = rawT < 0.5 ? 4 * rawT * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
+      state.scaleT = state.animStartT + eased * remaining;
+      scaleSlider.value = state.scaleT.toFixed(3);
+      updateUI();
+      if (rawT < 1) {
+        requestAnimationFrame(animateScale);
+      } else {
+        state.animating = false;
+        syncPlayButton();
+      }
+    }
+
+    playScaleBtn.addEventListener('click', () => {
+      if (state.animating) {
+        state.animating = false;
+        syncPlayButton();
+        return;
+      }
+      if (state.scaleT >= 0.99) {
+        state.scaleT = 0;
+        scaleSlider.value = 0;
+      }
+      state.animStartT = state.scaleT;
+      state.animStartTime = 0;
+      state.animating = true;
+      syncPlayButton();
+      requestAnimationFrame(animateScale);
+    });
+
+    resetScaleBtn.addEventListener('click', () => {
+      state.animating = false;
+      syncPlayButton();
+      state.scaleT = 0;
+      scaleSlider.value = 0;
+      updateUI();
+    });
+
+    // Presets
+    const PRESETS = {
+      default: { M: 0.50, N: 0.50, dMdy: 0.40, dNdx: 0.70, dx: 0.45, dy: 0.55 },
+      ccw:     { M: 0.40, N: 0.40, dMdy: -0.30, dNdx: 0.60, dx: 0.40, dy: 0.60 },
+      cw:      { M: 0.50, N: 0.50, dMdy: 0.80, dNdx: 0.20, dx: 0.50, dy: 0.40 },
+      zero:    { M: 0.50, N: 0.50, dMdy: 0.50, dNdx: 0.50, dx: 0.40, dy: 0.60 }
+    };
+
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.preset;
+        if (key === 'shiftMN') {
+          state.M = +(Math.round((Math.random() * 1.4 - 0.3) * 20) / 20).toFixed(2);
+          state.N = +(Math.round((Math.random() * 1.4 - 0.3) * 20) / 20).toFixed(2);
+          sliderM.value = state.M;
+          sliderN.value = state.N;
+          updateUI();
+          return;
+        }
+        const p = PRESETS[key];
+        if (!p) return;
+        Object.assign(state, p);
+        sliderDx.value = p.dx;
+        sliderDy.value = p.dy;
+        sliderM.value = p.M;
+        sliderN.value = p.N;
+        sliderDMdy.value = p.dMdy;
+        sliderDNdx.value = p.dNdx;
+        updateUI();
+      });
+    });
+
+    // Responsive canvas redraw on resize
+    const resizeObserver = new ResizeObserver(() => {
+      renderMainCanvas();
+    });
+    resizeObserver.observe(mainCanvas.parentElement);
+
+    window.addEventListener('load', updateUI);
+  </script>
+<script src="/assets/demo-frame.js"></script>
+</body>
+</html>
