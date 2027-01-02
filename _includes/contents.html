@@ -7,12 +7,12 @@
     {%- assign _i = forloop.index0 | modulo: 6 -%}
     <details open{% if cat.light %} data-light{% endif %} style="--c:{{ cat.color | default: _colors[_i] | escape }}"><summary><i>{% include book-art.html title=cat.title index=forloop.index0 %}</i><b>{{ cat.title | escape }}</b><small>{{ cat.children | size }}편</small></summary>
     <ul>
-    {%- assign _items = "" | split: "" -%}{%- if cat.children -%}{%- assign _items = cat.children | sort: "url" | reverse -%}{%- endif -%}
-    {%- comment -%} 최신 글이 위로: 주소가 날짜로 시작하므로 주소의 역순 {%- endcomment -%}
+    {%- assign _items = "" | split: "" -%}{%- if cat.children -%}{%- assign _items = cat.children -%}{%- if cat.sort == "recent" -%}{%- assign _items = _items | sort: "url" | reverse -%}{%- endif -%}{%- endif -%}
+    {%- comment -%} 글 순서(편집 앱의 카테고리 편집에서 고름): 적힌 순서대로 번호를 붙임. sort: recent면 번호 없이 최신 글이 위로(주소가 날짜로 시작하므로 주소의 역순) {%- endcomment -%}
     {%- for item in _items -%}
       {%- assign _post = site.posts | where: "url", item.url | first -%}
       {%- assign _text = _post.content | strip_html | strip -%}
-      <li><a href="{{ item.url | relative_url }}"{% if item.url == page.url %} aria-current="page"{% endif %}><span>{{ item.title | escape }}</span>{% if _post and _text == "." or _post and _text == "" %}<small>준비 중</small>{% endif %}</a></li>
+      <li><a href="{{ item.url | relative_url }}"{% if item.url == page.url %} aria-current="page"{% endif %}><span{% unless cat.sort == "recent" %} data-n="{{ forloop.index }}"{% endunless %}>{{ item.title | escape }}</span>{% if _post and _text == "." or _post and _text == "" %}<small>준비 중</small>{% endif %}</a></li>
     {%- else -%}<li class="none">아직 글이 없어요.</li>
     {%- endfor -%}
     </ul></details>
@@ -43,7 +43,7 @@
 #contents ul{margin:0 0 10px 16px;padding:0;border-left:3px solid var(--c);list-style:none}
 #contents li{margin:0}
 #contents li a,#contents .none{display:flex;align-items:center;gap:10px;min-height:44px;box-sizing:border-box;padding:8px 10px 8px 26px;border-radius:0 8px 8px 0;color:var(--ink);font-size:16px;line-height:1.4;font-weight:400;text-decoration:none}
-#contents li span{flex:1}
+#contents li span{flex:1}#contents [data-n]::before{content:attr(data-n)". ";font-variant-numeric:tabular-nums}
 #contents li a:hover{background:rgba(150,100,40,.13)}
 #contents li a[aria-current]{background:var(--c);color:var(--cw,#fff);font-weight:700}
 #contents li a[aria-current] small{color:inherit}

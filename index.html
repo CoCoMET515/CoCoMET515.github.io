@@ -55,6 +55,8 @@ full_width: true
 .cover.book{width:auto;aspect-ratio:auto;transform:rotateY(180deg);box-shadow:none;transition:none}
 #desk .leaf h2{color:inherit}.leaf h2{margin:8px 0 4px;font-size:27px;line-height:1.25;overflow-wrap:anywhere}.leaf svg{width:78%}.leaf p{margin:0;color:var(--soft);font-size:15px}
 .leaf a{display:block;padding:12px 2px;border-bottom:1px solid var(--rule);color:var(--ink);font-size:17px;font-weight:700;line-height:1.4;text-decoration:none}
+/* 글 번호. 편집 화면(edit.html)의 .r button[data-n]과 같은 모양 */
+.leaf a[data-n]{position:relative;padding-left:1.35em}.leaf:has([data-n="10"]) a[data-n]{padding-left:1.95em}.leaf a[data-n]::before{content:attr(data-n)". ";position:absolute;left:2px;color:var(--red);font-variant-numeric:tabular-nums}
 .leaf a:hover b{text-decoration:underline;text-underline-offset:5px}.leaf small{display:block;color:var(--soft);font-size:14px;font-weight:400}
 @media(max-width:820px){.doodles .cat{left:12px}}
 @media(max-width:600px){.doodles .plane{top:14px;left:auto;right:10px;width:88px}.doodles .cat{left:10px;width:62px}
@@ -91,12 +93,12 @@ full_width: true
     <div class="spread"{% if cat.light %} data-light{% endif %} style="--c:{{ cat.color | default: _colors[_i] | escape }}" hidden>
       <div class="half l"><div class="leaf">{% include book-art.html title=cat.title index=forloop.index0 %}<div><h2>{{ cat.title | escape }}</h2><p>글 {{ cat.children | size }}편</p></div></div><div class="cover book" aria-hidden="true">{% include book-art.html title=cat.title index=forloop.index0 %}<span>{{ cat.title | escape }}</span></div></div>
       <div class="half r"><div class="leaf">
-      {%- assign _items = "" | split: "" -%}{%- if cat.children -%}{%- assign _items = cat.children | sort: "url" | reverse -%}{%- endif -%}
-      {%- comment -%} 최신 글이 위로: 주소가 날짜로 시작하므로 주소의 역순 {%- endcomment -%}
+      {%- assign _items = "" | split: "" -%}{%- if cat.children -%}{%- assign _items = cat.children -%}{%- if cat.sort == "recent" -%}{%- assign _items = _items | sort: "url" | reverse -%}{%- endif -%}{%- endif -%}
+      {%- comment -%} 글 순서(편집 앱의 카테고리 편집에서 고름): 적힌 순서대로 번호를 붙임. sort: recent면 번호 없이 최신 글이 위로(주소가 날짜로 시작하므로 주소의 역순) {%- endcomment -%}
       {%- for item in _items -%}
         {%- assign _post = site.posts | where: "url", item.url | first -%}
         {%- assign _text = _post.content | strip_html | strip -%}
-        <a href="{{ item.url | relative_url }}"><b>{{ item.title | escape }}</b>{% if _post %}<small>{{ _post.date | date: "%Y. %-m. %-d." }}{% if _text == "." or _text == "" %} 준비 중{% endif %}</small>{% endif %}</a>
+        <a href="{{ item.url | relative_url }}"{% unless cat.sort == "recent" %} data-n="{{ forloop.index }}"{% endunless %}><b>{{ item.title | escape }}</b>{% if _post %}<small>{{ _post.date | date: "%Y. %-m. %-d." }}{% if _text == "." or _text == "" %} 준비 중{% endif %}</small>{% endif %}</a>
       {%- else -%}<p>아직 글이 없어요.</p>
       {%- endfor -%}
       </div></div>
