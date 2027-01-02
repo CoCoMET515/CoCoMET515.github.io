@@ -17,9 +17,8 @@ $$A^+=V\Sigma^+U^T$$
 
 $$A$$가 $$3\times3$$ 행렬이고 $$\sigma_1,\sigma_2,\sigma_3$$가 모두 $$0$$이 아닐 때, $$\Sigma$$와 그 유사역행렬 $$\Sigma^+$$는 다음과 같다.
 
-$$\Sigma=\begin{pmatrix}\sigma_1&0&0\\0&\sigma_2&0\\0&0&\sigma_3\end{pmatrix}$$
+$$\Sigma=\begin{pmatrix}\sigma_1&0&0\\0&\sigma_2&0\\0&0&\sigma_3\end{pmatrix} \qquad \Sigma^+=\begin{pmatrix}\frac{1}{\sigma_1}&0&0\\0&\frac{1}{\sigma_2}&0\\0&0&\frac{1}{\sigma_3}\end{pmatrix}$$
 
-$$\Sigma^+=\begin{pmatrix}\frac{1}{\sigma_1}&0&0\\0&\frac{1}{\sigma_2}&0\\0&0&\frac{1}{\sigma_3}\end{pmatrix}$$
 
 <iframe src="/demos/svd-ata.html" title="AᵀA와 A⁺A의 여섯 단계" width="100%" height="760" style="border:0"></iframe>
 
