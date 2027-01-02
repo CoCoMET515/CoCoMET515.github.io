@@ -49,7 +49,7 @@
     if (last && last.w === w && v > last.v + 1) chase = h - last.h > (v - last.v) * .95 ? chase + 1 : 0;
     last = { h: h, v: v, w: w };
     if (chase > 1) { stop = true; h = base; }
-    parent.postMessage({ type: 'demo-size', height: h < 200 ? base : h, night: night }, '*');
+    parent.postMessage({ type: 'demo-size', height: h < 200 ? base : h, night: night, view: innerHeight }, '*');
   }
   addEventListener('load', tell); addEventListener('resize', tell);
   new ResizeObserver(tell).observe(document.body);

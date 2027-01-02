@@ -18,7 +18,19 @@ function makeArtifact(frame, given) {
 
   var steps = [50, 60, 70, 80, 90, 100, 110, 125, 150, 175, 200], at = steps.indexOf(100), zoom = make('div', 'artifact__zoom');
   /* assets/demo-frame.js를 넣은 시뮬레이터는 내용 길이를 알려 줌. 틀 높이를 거기에 맞춤 */
-  var tall = 0;
+  var tall = 0, given0 = parseInt(frame.getAttribute('height'), 10) || 650;
+  /* 높이를 화면(100vh)에 맞추는 시뮬레이터는 한 번 길어진 틀에서는 다시 짧아지지 않음. 배율이나 너비가 바뀌면 안쪽 화면을 잠깐 LOW로 줄여
+     내용 길이를 새로 잼. 바깥 상자 높이는 그동안 그대로라 글이 들썩이지 않음. 답이 없으면 전의 높이를 씀 */
+  var LOW = 200, probe = 0, found = 0;
+  function measure() {
+    if (!tall || isFull()) return;
+    clearTimeout(probe); found = 0; frame.style.height = LOW + 'px'; probe = setTimeout(measured, 500);
+  }
+  function measured() {
+    clearTimeout(probe); probe = 0; frame.style.height = '';
+    if (found) tall = found > LOW + 2 ? found : given0;
+    fit();
+  }
   function fit() { if (tall) stage.style.setProperty('--h', Math.ceil(tall * steps[at] / 100) + 'px'); }
   /* 낮·밤과 종이색을 안쪽에도 전함. 받지 못하는 시뮬레이터는 artifact.css의 multiply로 종이색에 맞춤 */
   function sync() {
@@ -28,13 +40,13 @@ function makeArtifact(frame, given) {
   function setZoom(i) {
     at = Math.max(0, Math.min(steps.length - 1, i));
     stage.style.setProperty('--z', steps[at] / 100); reset.textContent = steps[at] + '%';
-    smaller.disabled = at === 0; bigger.disabled = at === steps.length - 1; fit();
+    smaller.disabled = at === 0; bigger.disabled = at === steps.length - 1; if (tall && !isFull()) measure(); else fit();
   }
   var smaller = button('−', function () { setZoom(at - 1); }), bigger = button('+', function () { setZoom(at + 1); });
   var reset = button('100%', function () { setZoom(steps.indexOf(100)); });
   smaller.setAttribute('aria-label', '작게'); bigger.setAttribute('aria-label', '크게'); reset.title = '원래 크기로';
   zoom.append(smaller, reset, bigger);
-  stage.style.setProperty('--h', (parseInt(frame.getAttribute('height'), 10) || 650) + 'px');
+  stage.style.setProperty('--h', given0 + 'px');
 
   var copy = button('복사', function () {
     if (code === null) return;
@@ -67,9 +79,20 @@ function makeArtifact(frame, given) {
   var near = true;
   function play() { if (tall && frame.contentWindow) frame.contentWindow.postMessage({ type: 'demo-play', on: near }, '*'); }
   if (window.IntersectionObserver) new IntersectionObserver(function (l) { var v = l[l.length - 1].isIntersecting; if (v !== near) { near = v; play(); } }, { rootMargin: '200px', scrollMargin: '200px' }).observe(stage);
+  /* 화면을 돌리거나 창 너비를 바꾸거나 전체화면을 닫으면 새로 잼 */
+  var wide = 0, later = 0;
+  if (window.ResizeObserver) new ResizeObserver(function () {
+    var w = stage.clientWidth; if (!w || isFull() || w === wide) return;
+    if (wide) { clearTimeout(later); later = setTimeout(measure, 150); } wide = w;
+  }).observe(stage);
   makeArtifact.all.push({ box: box, frame: frame, label: label, sync: sync,
     escape: function () { if (box.classList.contains('artifact--full')) cover(false); },
-    size: function (h, night) { tall = Math.min(h, 20000); fit(); if (night) box.setAttribute('data-synced', ''); sync(); play(); } });
+    size: function (h, night, view) {
+      h = Math.min(h, 20000);
+      if (probe) { if (!(view > LOW + 2)) { found = h; clearTimeout(probe); probe = setTimeout(measured, 90); } }
+      /* 늘 틀보다 1px 안팎 크다고 하는 시뮬레이터는 따라 키우면 끝없이 자람. 그만한 차이는 넘김 */
+      else if (!tall || !(h > view - 1 && h - view <= 4)) { tall = h; fit(); }
+       if (night) box.setAttribute('data-synced', ''); sync(); play(); } });
   return box;
 }
 makeArtifact.all = [];
@@ -78,7 +101,7 @@ makeArtifact.all = [];
   function each(fn) { makeArtifact.all = makeArtifact.all.filter(function (a) { return a.box.isConnected; }); makeArtifact.all.forEach(fn); }
   addEventListener('message', function (e) {
     var d = e.data; if (!d || d.type !== 'demo-size' || !(d.height > 0)) return;
-    each(function (a) { if (a.frame.contentWindow === e.source) a.size(d.height, d.night !== false); });
+    each(function (a) { if (a.frame.contentWindow === e.source) a.size(d.height, d.night !== false, d.view); });
   });
   new MutationObserver(function () { each(function (a) { a.sync(); }); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lamp'] });
   document.addEventListener('fullscreenchange', function () { each(function (a) { a.label(); }); });
