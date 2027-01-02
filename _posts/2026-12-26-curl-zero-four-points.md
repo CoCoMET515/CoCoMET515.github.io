@@ -29,7 +29,7 @@ $$F_{x}=M\qquad F_{y}=N\qquad dz=Fds\qquad컬->바람개비$$
 
 <iframe src="/demos/0-mycu01kn.html" title="네 점으로 보는 컬 0" sandbox="allow-scripts allow-forms allow-modals allow-popups" width="100%" height="650" style="border:0"></iframe>
 
-아티팩트에서 화살표에 대한 이해는 [[∂z/∂x, ∂z/∂y 시각화]] 에서 더 할 수 있다. 그냥 기울기는 밑변을 1로 늘린만큼 높이를 늘린 값이다.
+아티팩트에서 화살표에 대한 이해는 [[∂z/∂x, ∂z/∂y 시각화]] 에서 더 할 수 있다. 그냥 기울기는 밑변을 1로 늘린만큼 높이를 늘린 값이다. 컬은 반시계 방향으로 돌면서 화살표들을 더한 값인 듯 하다
 
 <img src="/photos/mycrujde0-0we9.png" alt="사진" width="1600" height="883" loading="lazy">
 
