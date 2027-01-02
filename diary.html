@@ -133,9 +133,9 @@ header :focus-visible,#desk :focus-visible,#board :focus-visible{outline:3px sol
 .tabs [aria-pressed=true]{background:var(--field);font-weight:700;box-shadow:0 1px 2px rgba(60,30,10,.3)}
 #auto{flex:1;min-width:0;color:var(--soft);font-size:13px;line-height:1.35;text-align:right}
 #body{min-height:60vh;margin:0;overflow:hidden;resize:none;font:15px/1.75 Menlo,Monaco,Consolas,monospace}
-#memo{flex:none;position:sticky;top:92px;width:220px;max-height:calc(100vh - 120px);padding:38px 18px 16px;overflow-y:auto;background:var(--memo);box-shadow:4px 8px 15px var(--sh);transform:rotate(1deg)}
+#memo{flex:none;position:sticky;top:92px;width:172px;max-height:calc(100vh - 120px);padding:32px 13px 11px;font-size:12.5px;overflow-y:auto;background:var(--memo);box-shadow:4px 8px 15px var(--sh);transform:rotate(1deg)}
 #memo::before{content:"";position:absolute;top:11px;left:calc(50% - 8px);width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a86,#c22f22 55%,#861a12);box-shadow:3px 5px 4px rgba(35,14,0,.4)}
-#memo button{display:block;width:100%;padding:8px 2px;border:0;border-top:1px solid var(--rule);border-radius:0;background:none;line-height:1.45;text-align:left;overflow-wrap:anywhere}#memo button:hover{color:var(--red)}#memo .h3{padding-left:14px}
+#memo button{display:block;width:100%;min-height:0;padding:6px 1px;font-size:inherit;border:0;border-top:1px solid var(--rule);border-radius:0;background:none;line-height:1.4;text-align:left;overflow-wrap:anywhere}#memo button:hover{color:var(--red)}#memo .h3{padding-left:10px}
 @media(max-width:1130px){#memo{display:none}}
 /* 본문: 블로그 글과 같은 글자 크기와 간격 */
 #view{width:100%;min-height:50vh;line-height:1.8;overflow-wrap:break-word}#view img{max-width:100%}#view .photo{display:block;height:auto;margin:14px auto;color:var(--soft)}
@@ -186,8 +186,8 @@ header :focus-visible,#desk :focus-visible,#board :focus-visible{outline:3px sol
 [data-mode=view] .blk .katex-display{margin:-.5em 0;padding:.5em 0;overflow-x:auto;overflow-y:hidden}[data-mode=view] .blk table{display:block;overflow-x:auto}
 [data-mode=view] .artifact{margin:1.5rem 0}
 @media(min-width:1024px){[data-mode=view] #memo{display:block}}
-/* 오른쪽 목차 쪽지가 있어도 종이는 화면 가운데(보기, 편집 모두) */
-@media(min-width:1200px){#ed:has(#memo:not([hidden])) #sheet{margin-left:252px}}
+/* 블로그(edit.html)처럼 종이는 넓게, 오른쪽 목차 쪽지는 작게(보기, 편집 모두) */
+@media(min-width:1024px){#ed #sheet{flex-basis:1000px}#ed{gap:24px!important}}
 @media(max-width:1023px){[data-mode=view] #ed{padding:26px 10px 40px}[data-mode=view] #sheet{flex:0 1 780px;padding-top:18px}}
 @media(max-width:600px){[data-mode=view] #sheet{flex:1}[data-mode=view] .artifact{margin-inline:-12px}}
 @media(max-width:499px){[data-mode=view] #head{margin-top:32px}#head h1{margin-bottom:26px;font-size:32px}}
@@ -195,7 +195,7 @@ header :focus-visible,#desk :focus-visible,#board :focus-visible{outline:3px sol
 .katex .nulldelimiter{width:.22em!important}
 /* 차례 메모지에서 지금 읽는 곳 */
 #memo [aria-current]{color:var(--red);font-weight:700}
-[data-mode=view] #memo button{padding:8px 2px 9px;color:#222;font-weight:700}[data-mode=view] #memo .h3{padding-left:14px}[data-mode=view] #memo button:hover,[data-mode=view] #memo [aria-current]{color:#fc4d50}[data-lamp=night][data-mode=view] #memo :is([aria-current],button:hover){color:var(--red)}
+[data-mode=view] #memo button{padding:6px 1px 7px;color:#222;font-weight:700}[data-mode=view] #memo .h3{padding-left:10px}[data-mode=view] #memo button:hover,[data-mode=view] #memo [aria-current]{color:#fc4d50}[data-lamp=night][data-mode=view] #memo :is([aria-current],button:hover){color:var(--red)}
 /* 돋보기: 블로그의 찾기 화면과 같은 모습 */
 #find{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;padding:0;border-radius:0;color:#fff;background:rgba(0,0,0,.85);overflow-y:auto}#find .in{max-width:854px;margin:auto;padding:24px 16px}
 #find h2{margin:0;font-size:40px;line-height:1.6}#find .line{display:flex;gap:8px;margin:16px 0 24px}
