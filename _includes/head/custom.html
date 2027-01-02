@@ -78,8 +78,9 @@
 .toc-aside .toc li{margin:0;border-top:1px solid var(--rule)}.toc-aside .toc li a,.toc-aside .toc li.toc-h1 a{display:block;padding:6px 1px;color:var(--ink);font-size:12.5px;line-height:1.4;white-space:normal;overflow-wrap:anywhere}
 .toc-aside .toc li::before,.toc-aside .toc li.active::before{display:none}
 .toc-aside .toc li.toc-h3 a{padding-left:10px}.toc-aside .toc li a:hover,.toc-aside .toc li.active a{color:var(--red)}.toc-aside .toc li.active a{font-weight:700}
-/* 본문 종이는 넓게(1000px), 차례 메모지는 그 오른쪽에 작게. 둘을 합쳐 화면 가운데. 편집 화면(edit.html)의 #sheet, #memo와 같은 크기 */
+/* 본문 종이는 넓게(1000px), 차례 메모지는 그 오른쪽에 작게. 1200px부터는 메모지만큼 왼쪽도 비워(196px) 종이가 화면 한가운데에 옴. 편집 화면(edit.html, diary.html)의 #sheet, #memo와 같은 크기 */
 @media(min-width:1024px){[data-page=post] .has-aside .page__content>.main{max-width:1236px}}
+@media(min-width:1200px){[data-page=post] .has-aside .page__content>.main{max-width:1432px}[data-page=post] .has-aside .col-main{margin-left:196px}}
 @media(max-width:1023px){[data-page=post] .page__content>.main{max-width:800px;padding:0 10px}[data-page=post] .col-main{margin:26px 0 40px;padding-top:18px}}
 /* 아주 좁은 휴대폰: 긴 이름이 단추를 밀어내지 않게 */
 @media(max-width:380px){.header__title{min-width:0;overflow:hidden}.header__brand>svg{width:22px;height:22px;margin-right:5px}.header__brand>a{overflow:hidden;font-size:14px;text-overflow:ellipsis;white-space:nowrap}.header .main{padding:0 2px 0 10px}#contents-open{padding:0 5px}.tools{flex:none;margin:0}.tools button{min-width:34px;padding:0 5px}}
