@@ -60,8 +60,8 @@
 /* 태그와 링크 색도 낮·밤을 바꿀 때 배경과 함께 바로 바뀜(테마 기본값은 0.2초 동안 천천히 변함) */
 .page__main :is(.button,a){-webkit-transition:none !important;transition:none !important}
 /* 밤: 태그, 코드 칸, 표 선도 종이색에 맞춤 */
-/* 태그: 비치는 나무 갈색이라 낮과 밤 종이에 모두 어울림. 편집 화면(edit.html, diary.html)과 같은 색 */
-.page__main .button--secondary:not(.focus){background:rgba(138,75,38,.14);color:#7a3f1d}.page__main .button--secondary:not(.focus):hover{background:rgba(138,75,38,.25);color:#7a3f1d}
+/* 태그: 아티팩트처럼 하늘색. 낮과 밤이 같음. 편집 화면(edit.html, diary.html)과 같은 색 */
+.page__main .button--secondary:not(.focus){background:#d8eafa;color:#1f5488}.page__main .button--secondary:not(.focus):hover{background:#c2ddf4;color:#1f5488}
 [data-lamp=night] .article__content pre.highlight{background:var(--gray,#dad3c6) !important}[data-lamp=night] .article__content table :is(th,td){border-color:var(--rule)}
 /* 노란 종이에서 흐려지는 링크와 회색 글자는 진하게 */
 [data-lamp=night] .page__main :is(.article__content a:not(.button),.edit-on-github){color:var(--red)}
