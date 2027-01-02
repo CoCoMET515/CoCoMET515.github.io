@@ -21,7 +21,7 @@ $$M = \frac{\partial z}{\partial x},\quad N = \frac{\partial z}{\partial y}$$
 
 점에서 측정한
 
- x축 F = M                  y축 F = N                  dz = F ds                   컬 -> 바람개비 
+ x축 F = M \qquad y축 F = N  \qquad dz = F ds \qquad 컬 -> 바람개비 
 
 <img src="/photos/mydquoxm0-ntvc.png" alt="사진" width="538" height="514" loading="lazy">
 
