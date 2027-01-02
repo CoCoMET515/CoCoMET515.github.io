@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>기울기 벡터장 v4</title>
+<meta name="claude:search" content="두 점에서 편미분 ∂z/∂x(파랑), ∂z/∂y(빨강)를 더해 보라색 그래디언트를 만들고, 모든 격자점에 파랑과 빨강이 다 나온 뒤 한꺼번에 보라색 벡터장으로 바뀌는 애니메이션. 7단계로 끊겨 있어 단계 버튼이나 재생 막대로 원하는 장면을 볼 수 있다. 흰 바탕의 격자 그래프.">
+<style>
+:root{color-scheme:light}html{background:#fff}
+body{margin:0;background:#fff;color:#222;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+main{max-width:min(760px,112vh);margin:0 auto;padding:8px 12px 14px;box-sizing:border-box}
+canvas{display:block;width:100%}
+.vid{display:flex;align-items:center;gap:10px;padding:8px 6px 2px}
+.vid button{min-width:44px;min-height:44px;border:1px solid #bbb;border-radius:8px;background:#fff;color:#222;font:inherit;font-size:14px;cursor:pointer}
+.vid input{flex:1;min-width:0;height:44px;margin:0;accent-color:#2f9e44;cursor:pointer}
+.vid span{font-size:13px;color:#666;font-variant-numeric:tabular-nums}
+.steps{display:flex;flex-wrap:wrap;gap:6px;padding:4px 6px}
+.steps button{min-height:44px;border:1px solid #ccc;border-radius:22px;background:#fff;color:#555;padding:0 13px;font:inherit;font-size:14px;cursor:pointer}
+.steps button.p{border-radius:8px;color:#222}.steps button.on{background:#268a42;color:#fff;border-color:#268a42}.steps button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #1a73e8;outline-offset:2px}
+</style></head><body><main>
+<canvas id="c" role="img" aria-label="두 점의 파랑, 빨강 기울기 화살표가 보라색으로 합쳐지고 모든 격자점으로 퍼져 벡터장이 되는 애니메이션"></canvas>
+<div class="vid"><button id="vp" aria-label="재생">▶</button><input type="range" id="seek" min="0" max="12.7" step="0.01" value="0" aria-label="재생 위치"><span id="tm"></span></div>
+<div class="steps" id="steps"></div>
+</main><script>
+"use strict";
+const $=i=>document.getElementById(i),c=$("c"),g=c.getContext("2d");
+const fx=(x,y)=>.96*Math.cos(.8*x)*Math.cos(.8*y),fy=(x,y)=>-.96*Math.sin(.8*x)*Math.sin(.8*y);
+const A=-1,B=1,H=2,BLUE="#3b7cf0",RED="#e8414b",PUR="#8a3fc0";
+const X=x=>367.5+62.6*x,Y=y=>309-62.6*y,BIG=[[A,B],[A+H,B]],PTS=[];
+for(let x=-3;x<4;x++)for(let y=-3;y<4;y++)if(!BIG.some(p=>p[0]===x&&p[1]===y))PTS.push([x,y]);
+const ease=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)};
+function arrow(x0,y0,x1,y1,col,w,hl,hw){const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy);if(L<.8)return;const u=dx/L,v=dy/L,s=Math.min(1,L/(hl*1.15)),a=hl*s,b=hw*s/2;
+ g.strokeStyle=g.fillStyle=col;g.lineWidth=w*Math.max(.5,s);g.beginPath();g.moveTo(x0,y0);g.lineTo(x1-u*a*.8,y1-v*a*.8);g.stroke();
+ g.beginPath();g.moveTo(x1,y1);g.lineTo(x1-u*a-v*b,y1-v*a+u*b);g.lineTo(x1-u*a+v*b,y1-v*a-u*b);g.fill()}
+function dot(x,y,r,col){g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=col;g.fill()}
+// q[i]: i단계가 얼마나 진행됐는지(0~1)
+const STEP=["두 점","파랑","빨강","보라","다른 점 파랑","다른 점 빨강","한꺼번에 보라"],SEC=1.7,MOVE=[0,.7,.7,.7,.7,.7,1.1],END=STEP.length*SEC+.8;
+const at=t=>Math.min(STEP.length-1,Math.floor(t/SEC+1e-6));
+function draw(t){const q=STEP.map((_,i)=>Math.max(0,Math.min(1,(t-i*SEC)/(MOVE[i]||1))));
+ const cw=c.clientWidth||720,f=Math.max(1,Math.min(1.6,600/cw)),h=594+(f-1)*60,d=window.DPR||Math.min(3,devicePixelRatio||1),s=cw*d/720;
+ c.style.aspectRatio="720/"+h;const pw=Math.round(cw*d),ph=Math.round(h*s);if(c.width!==pw||c.height!==ph){c.width=pw;c.height=ph}
+ g.setTransform(s,0,0,s,0,0);g.fillStyle="#fff";g.fillRect(0,0,720,h);
+ const txt=(t,x,y,z,col,al)=>{g.font=z*f+'px Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif';g.fillStyle=col;g.textAlign=al||"center";g.textBaseline="middle";g.fillText(t,x,y)};
+ const two=at(t)>=4;
+ txt(two?"주변 점에도 똑같이 → 벡터장":"두 점에서 기울기 성분 확인",360,21,20,"#000");
+ txt(two?"모든 점에서 같은 과정을 반복하면 기울기 벡터장이 나타나요":"파랑 = x방향 ∂z/∂x, 빨강 = y방향 ∂z/∂y (부호 있는 값)",360,51,13.3,"#555");
+ g.lineWidth=1;
+ for(let v=-3;v<4;v++){g.strokeStyle="#e5e5e5";g.beginPath();g.moveTo(X(v),77.5);g.lineTo(X(v),541);g.moveTo(136,Y(v));g.lineTo(599,Y(v));g.stroke();
+  g.strokeStyle="#aaa";g.beginPath();g.moveTo(X(v),541);g.lineTo(X(v),545);g.moveTo(132,Y(v));g.lineTo(136,Y(v));g.stroke();
+  txt(v,X(v),547+6.5*f,10,"#999");txt(v,128,Y(v),10,"#999","right")}
+ g.strokeStyle="#c9c9c9";g.strokeRect(136.5,77.5,463,463);
+ txt("x",367,547+22*f,12,"#666");g.save();g.translate(128-22*f,309);g.rotate(-Math.PI/2);txt("y",0,0,12,"#666");g.restore();
+ const fo=h-11,e=f>1?24:58;txt("z = 1.2·sin(0.8x)·cos(0.8y)   a="+String(A).replace("-","−")+", b="+B+", h="+H,e,fo,11,"#888","left");txt("파랑 ∂z/∂x · 빨강 ∂z/∂y · 보라 그래디언트",f>1?704:677,fo,11,"#888","right");
+ // 다른 점들: 파랑이 한꺼번에, 빨강이 한꺼번에, 그다음 한꺼번에 보라
+ if(two){const m=ease(q[6]/.75),fade=1-ease((q[6]-.7)/.3);for(const[x,y]of PTS){const a=X(x),b=Y(y),p=fx(x,y)*62.6,w=-fy(x,y)*62.6;
+  dot(a,b,2.5,"#444");g.globalAlpha=.9*fade;
+  if(fade>0){arrow(a,b,a+p*ease(q[4]),b,BLUE,1.8,7.5,5.5);arrow(a+p*m,b,a+p*m,b+w*ease(q[5]),RED,1.8,7.5,5.5)}
+  g.globalAlpha=1;arrow(a,b,a+p*m,b+w*m,PUR,2.2,8.5,7)}}
+ // 두 점: 파랑, 빨강, 보라
+ BIG.forEach(([x,y],i)=>{const a=X(x),b=Y(y),p=fx(x,y)*62.6,w=-fy(x,y)*62.6,r=ease(q[1]),e=ease(q[2]),m=ease(q[3]);
+  arrow(a,b,a+p*r,b,BLUE,4,14,11);arrow(a+p*m,b,a+p*m,b+w*e,RED,4,14,11);arrow(a,b,a+p*m,b+w*m,PUR,5,17,14);dot(a,b,5.7,"#000");
+  i?txt("(a+h, b)",a+10,b-18*f,13.5,"#000","left"):txt("(a, b)",a-10,b+17*f,13.5,"#000","right")})}
+let tm=0,run=0,last=0,held=false,until=0;
+$("steps").innerHTML='<button class="p" id="prev">◀ 이전</button><button class="p" id="next">다음 ▶</button>'+STEP.map((x,i)=>`<button data-i="${i}">${i}. ${x}</button>`).join("");
+const mmss=t=>"0:"+String(Math.floor(t)).padStart(2,"0");
+function show(t){tm=t;draw(t);$("seek").value=t;$("tm").textContent=mmss(t)+" / "+mmss(END);const i=at(t);document.querySelectorAll("[data-i]").forEach((b,j)=>b.classList.toggle("on",i===j));$("prev").disabled=i===0;$("next").disabled=i===STEP.length-1}
+// 단계 버튼: 그 단계의 움직임만 보여 주고 멈춘다. 뒤로 갈 때는 다 그려진 장면으로 바로 간다
+function go(i){const back=i<at(tm);stop();if(i===0)return show(0);const e=i*SEC+MOVE[i];if(back||matchMedia("(prefers-reduced-motion:reduce)").matches)return show(e);show(i*SEC);until=e;start()}
+$("steps").onclick=e=>{const b=e.target.closest("button");if(b)go(b.id==="prev"?at(tm)-1:b.id==="next"?at(tm)+1:+b.dataset.i)};
+function label(p){$("vp").textContent=p?"⏸":"▶";$("vp").setAttribute("aria-label",p?"멈춤":"재생")}
+function stop(){cancelAnimationFrame(run);run=0;until=0;label(false)}
+function start(){last=0;label(true);run=requestAnimationFrame(function m(n){const d=last?Math.min(.1,(n-last)/1000):0;last=n;if(until&&tm+d>=until){show(until);stop();return}show((tm+d)%END);run=requestAnimationFrame(m)})}
+$("vp").onclick=()=>run?stop():start();
+$("seek").oninput=e=>{if(run){stop();held=true}show(Math.min(END-.001,+e.target.value))};
+$("seek").onchange=()=>{if(held)start();held=false};
+const ro=new ResizeObserver(()=>draw(tm));ro.observe(c);
+show(0);if(matchMedia("(prefers-reduced-motion:reduce)").matches)show(END-.01);else start();
+</script><script src="/assets/demo-frame.js"></script>
+</body></html>
