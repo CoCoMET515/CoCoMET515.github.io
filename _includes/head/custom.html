@@ -70,16 +70,16 @@
 .article__content h1,.article__content h2,.article__content h3{scroll-margin-top:76px}
 .article__section-navigator{border-top:1px solid var(--rule)}
 /* 글 차례 메모지 */
-.has-aside .col-aside{width:252px}
-.has-aside .col-aside>.page__aside{position:-webkit-sticky !important;position:sticky !important;top:92px !important;left:auto !important;width:auto;padding-left:32px;overflow:visible}
+.has-aside .col-aside{width:196px}
+.has-aside .col-aside>.page__aside{position:-webkit-sticky !important;position:sticky !important;top:92px !important;left:auto !important;width:auto;padding-left:24px;overflow:visible}
 .page__aside .toc-aside{display:none}
-.page__aside .toc-aside:not(:empty){display:block;position:relative;box-sizing:border-box;width:220px;max-height:calc(100vh - 120px);margin-top:40px;padding:38px 18px 16px;overflow-y:auto;background:var(--memo);box-shadow:4px 8px 15px var(--sh);transform:rotate(1deg)}
+.page__aside .toc-aside:not(:empty){display:block;position:relative;box-sizing:border-box;width:172px;max-height:calc(100vh - 120px);margin-top:40px;padding:32px 13px 11px;overflow-y:auto;background:var(--memo);box-shadow:4px 8px 15px var(--sh);transform:rotate(1deg)}
 .page__aside .toc-aside::before{content:"";position:absolute;top:11px;left:calc(50% - 8px);width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a86,#c22f22 55%,#861a12);box-shadow:3px 5px 4px rgba(35,14,0,.4)}
-.toc-aside .toc li{margin:0;border-top:1px solid var(--rule)}.toc-aside .toc li a,.toc-aside .toc li.toc-h1 a{display:block;padding:8px 2px;color:var(--ink);font-size:14px;line-height:1.45;white-space:normal}
+.toc-aside .toc li{margin:0;border-top:1px solid var(--rule)}.toc-aside .toc li a,.toc-aside .toc li.toc-h1 a{display:block;padding:6px 1px;color:var(--ink);font-size:12.5px;line-height:1.4;white-space:normal;overflow-wrap:anywhere}
 .toc-aside .toc li::before,.toc-aside .toc li.active::before{display:none}
-.toc-aside .toc li.toc-h3 a{padding-left:14px}.toc-aside .toc li a:hover,.toc-aside .toc li.active a{color:var(--red)}.toc-aside .toc li.active a{font-weight:700}
-/* 본문 종이는 화면 가운데, 차례 메모지는 그 오른쪽 */
-@media(min-width:1200px){[data-page=post] .has-aside .page__content>.main{max-width:1324px}[data-page=post] .has-aside .col-main{margin-left:252px}}
+.toc-aside .toc li.toc-h3 a{padding-left:10px}.toc-aside .toc li a:hover,.toc-aside .toc li.active a{color:var(--red)}.toc-aside .toc li.active a{font-weight:700}
+/* 본문 종이는 넓게(1000px), 차례 메모지는 그 오른쪽에 작게. 둘을 합쳐 화면 가운데. 편집 화면(edit.html)의 #sheet, #memo와 같은 크기 */
+@media(min-width:1024px){[data-page=post] .has-aside .page__content>.main{max-width:1236px}}
 @media(max-width:1023px){[data-page=post] .page__content>.main{max-width:800px;padding:0 10px}[data-page=post] .col-main{margin:26px 0 40px;padding-top:18px}}
 /* 아주 좁은 휴대폰: 긴 이름이 단추를 밀어내지 않게 */
 @media(max-width:380px){.header__title{min-width:0;overflow:hidden}.header__brand>svg{width:22px;height:22px;margin-right:5px}.header__brand>a{overflow:hidden;font-size:14px;text-overflow:ellipsis;white-space:nowrap}.header .main{padding:0 2px 0 10px}#contents-open{padding:0 5px}.tools{flex:none;margin:0}.tools button{min-width:34px;padding:0 5px}}
