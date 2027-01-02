@@ -20,6 +20,7 @@ $$M = \frac{\partial z}{\partial x},\quad N = \frac{\partial z}{\partial y}$$
 컬이 0일 때 z를 위치에너지라고 보면 산맥이 그려질 수 있다.  이 때 $$\vec{v}=(M,N)$$에서 $\vec{v}$는 반중력 구슬이 올라가는 방향이다. 아래 2D 아티팩트에서 화살표는 z증가량과 비례한다.
 
 점에서 측정한
+
  x축 F = M                  y축 F = N                  dz = F ds                   컬 -> 바람개비 
 
 <img src="/photos/mydquoxm0-ntvc.png" alt="사진" width="538" height="514" loading="lazy">
