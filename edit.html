@@ -136,7 +136,7 @@ header :focus-visible,#desk :focus-visible,#board :focus-visible{outline:3px sol
 #memo{flex:none;position:sticky;top:92px;width:172px;max-height:calc(100vh - 120px);padding:32px 13px 11px;font-size:12.5px;overflow-y:auto;background:var(--memo);box-shadow:4px 8px 15px var(--sh);transform:rotate(1deg)}
 #memo::before{content:"";position:absolute;top:11px;left:calc(50% - 8px);width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a86,#c22f22 55%,#861a12);box-shadow:3px 5px 4px rgba(35,14,0,.4)}
 #memo button{display:block;width:100%;min-height:0;padding:6px 1px;font-size:inherit;border:0;border-top:1px solid var(--rule);border-radius:0;background:none;line-height:1.4;text-align:left;overflow-wrap:anywhere}#memo button:hover{color:var(--red)}#memo .h3{padding-left:10px}
-@media(max-width:1130px){#memo{display:none}}
+@media(max-width:1199.98px){#memo{display:none}}
 /* 본문: 블로그 글과 같은 글자 크기와 간격 */
 #view{width:100%;min-height:50vh;line-height:1.8;overflow-wrap:break-word}#view img{max-width:100%}#view .photo{display:block;height:auto;margin:14px auto;color:var(--soft)}
 .blk{margin:0 -10px;padding:1px 10px;border-radius:6px;cursor:text;overflow-x:auto;overflow-y:hidden}.blk:focus{background:var(--memo)}
@@ -180,12 +180,11 @@ header :focus-visible,#desk :focus-visible,#board :focus-visible{outline:3px sol
 #head div{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:32px;font-size:13.6px}
 #head span{padding:5px 8px;border-radius:96px;background:#f2f2f2;color:#333;font-weight:700;line-height:1}#head time{margin-left:auto;color:#888}
 
-[data-lamp=night] #head span{background:#cac4bb;color:var(--ink)}[data-lamp=night] #head time{color:var(--soft)}
+[data-lamp=night] #head time{color:var(--soft)}
 [data-mode=view] .blk{margin:0;padding:0;overflow:visible;background:none;cursor:auto}[data-mode=view] .blk>*{margin:1rem 0}
 [data-mode=view] .blk :is(h1,h2,h3,h4){margin:1.5rem 0 1rem;color:#000;line-height:1.8}
 [data-mode=view] .blk .katex-display{margin:-.5em 0;padding:.5em 0;overflow-x:auto;overflow-y:hidden}[data-mode=view] .blk table{display:block;overflow-x:auto}
 [data-mode=view] .artifact{margin:1.5rem 0}
-@media(min-width:1024px){[data-mode=view] #memo{display:block}}
 /* 블로그 글(_includes/head/custom.html)처럼 종이는 넓게, 오른쪽 목차 쪽지는 작게(보기, 편집 모두) */
 @media(min-width:1024px){#ed #sheet{flex-basis:1000px}#ed{gap:24px!important}}
 /* 메모지만큼 왼쪽도 비워 종이가 화면 한가운데에 옴 */
@@ -206,10 +205,9 @@ header :focus-visible,#desk :focus-visible,#board :focus-visible{outline:3px sol
 #findr p{margin:16px 0 8px;color:#ccc;font-size:20px;font-weight:700}#findr button{display:block;min-height:40px;max-width:100%;padding:6px 16px;border:0;border-radius:0;color:#fff;background:none;font-size:15px;font-weight:700;text-align:left;overflow-wrap:anywhere}#findr button.on{color:#222;background:#e6e6e6}
 @media(max-width:499px){#find h2{display:none}#findq{flex:1}}
 /* 태그: 블로그의 Archive처럼 태그와 그 글 목록 */
-#head span{padding:0;background:none}#head span button,#tagl button{min-height:24px;padding:5px 8px;border:0;border-radius:96px;background:#f2f2f2;color:#333;font-size:13.6px;font-weight:700;line-height:1}
+#head span{padding:0;background:none}#head span button,#tagl button{min-height:24px;padding:5px 8px;border:0;border-radius:96px;background:rgba(138,75,38,.14);color:#7a3f1d;font-size:13.6px;font-weight:700;line-height:1}
 #tagl button{min-height:32px;padding:5px 12px;font-size:15px}#tagl [aria-pressed=true]{background:var(--accent);color:#fff}#tagl sup{margin-left:3px;font-size:11px}
-[data-lamp=night] #head span button,[data-lamp=night] #tagl button:not([aria-pressed=true]){background:#cac4bb;color:var(--ink)}
-@media(hover:hover){#head span button:hover,#tagl button:not([aria-pressed=true]):hover{background:var(--rule)}}
+@media(hover:hover){#head span button:hover,#tagl button:not([aria-pressed=true]):hover{background:rgba(138,75,38,.25)}}
 #tagd{width:min(620px,calc(100vw - 24px));max-height:80vh;padding:20px 24px 28px;background:var(--paper)}#tagd .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:22px}#tagx{width:44px;height:44px;border:0;background:none}
 #tagl{display:flex;flex-wrap:wrap;gap:6px}#tagr h2{margin:20px 0 4px;font-size:24px}#tagr button{display:flex;gap:16px;align-items:baseline;width:100%;min-height:44px;padding:8px 4px;border:0;border-radius:6px;background:none;font-size:16px;font-weight:700;text-align:left;overflow-wrap:anywhere}#tagr small{flex:none;width:3.6em;color:var(--soft);font-weight:400}
 @media(hover:hover){#tagr button:hover{background:var(--memo)}}

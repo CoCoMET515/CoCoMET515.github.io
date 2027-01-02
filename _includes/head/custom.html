@@ -60,7 +60,8 @@
 /* 태그와 링크 색도 낮·밤을 바꿀 때 배경과 함께 바로 바뀜(테마 기본값은 0.2초 동안 천천히 변함) */
 .page__main :is(.button,a){-webkit-transition:none !important;transition:none !important}
 /* 밤: 태그, 코드 칸, 표 선도 종이색에 맞춤 */
-[data-lamp=night] .page__main .button--secondary:not(.focus){background:#cac4bb;color:var(--ink)}[data-lamp=night] .page__main .button--secondary:not(.focus):hover{background:#bcb8b1}
+/* 태그: 비치는 나무 갈색이라 낮과 밤 종이에 모두 어울림. 편집 화면(edit.html, diary.html)과 같은 색 */
+.page__main .button--secondary:not(.focus){background:rgba(138,75,38,.14);color:#7a3f1d}.page__main .button--secondary:not(.focus):hover{background:rgba(138,75,38,.25);color:#7a3f1d}
 [data-lamp=night] .article__content pre.highlight{background:var(--gray,#dad3c6) !important}[data-lamp=night] .article__content table :is(th,td){border-color:var(--rule)}
 /* 노란 종이에서 흐려지는 링크와 회색 글자는 진하게 */
 [data-lamp=night] .page__main :is(.article__content a:not(.button),.edit-on-github){color:var(--red)}
@@ -78,8 +79,8 @@
 .toc-aside .toc li{margin:0;border-top:1px solid var(--rule)}.toc-aside .toc li a,.toc-aside .toc li.toc-h1 a{display:block;padding:6px 1px;color:var(--ink);font-size:12.5px;line-height:1.4;white-space:normal;overflow-wrap:anywhere}
 .toc-aside .toc li::before,.toc-aside .toc li.active::before{display:none}
 .toc-aside .toc li.toc-h3 a{padding-left:10px}.toc-aside .toc li a:hover,.toc-aside .toc li.active a{color:var(--red)}.toc-aside .toc li.active a{font-weight:700}
-/* 본문 종이는 넓게(1000px), 차례 메모지는 그 오른쪽에 작게. 1200px부터는 메모지만큼 왼쪽도 비워(196px) 종이가 화면 한가운데에 옴. 편집 화면(edit.html, diary.html)의 #sheet, #memo와 같은 크기 */
-@media(min-width:1024px){[data-page=post] .has-aside .page__content>.main{max-width:1236px}}
+/* 본문 종이는 넓게(1000px), 차례 메모지는 그 오른쪽에 작게. 메모지만큼 왼쪽도 비워(196px) 종이가 화면 한가운데에 옴. 1200px보다 좁으면(아이패드 세로) 메모지를 숨기고 종이만 가운데에 넓게. 편집 화면(edit.html, diary.html)의 #sheet, #memo와 같은 크기 */
+@media(min-width:1024px) and (max-width:1199.98px){[data-page=post] .has-aside .page__content>.main{max-width:1040px}[data-page=post] .has-aside .col-aside{display:none}}
 @media(min-width:1200px){[data-page=post] .has-aside .page__content>.main{max-width:1432px}[data-page=post] .has-aside .col-main{margin-left:196px}}
 @media(max-width:1023px){[data-page=post] .page__content>.main{max-width:800px;padding:0 10px}[data-page=post] .col-main{margin:26px 0 40px;padding-top:18px}}
 /* 아주 좁은 휴대폰: 긴 이름이 단추를 밀어내지 않게 */
