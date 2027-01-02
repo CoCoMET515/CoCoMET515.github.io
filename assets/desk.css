@@ -14,7 +14,7 @@
 [data-lit] .tray i{filter:brightness(var(--lit,.7)) sepia(.1)}
 [data-page=home][data-bulb] .footer{border-color:rgba(255,215,150,.16);background:linear-gradient(rgba(14,6,2,.84),rgba(9,3,0,.92)),var(--desk) var(--wood) 50% 0/900px auto;background-blend-mode:normal,multiply}
 /* 3D 켜고 끄기: 칠판에 분필로 그린 네모 */
-#board #depth{display:inline-flex;align-items:center;gap:9px;min-height:44px;margin:6px 0 0;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:17px;text-decoration:none;cursor:pointer}
+#board #depth{display:inline-flex;align-items:center;gap:9px;min-height:44px;margin:6px 0 0;padding:0;border:0;background:none;color:inherit;font:400 26px/1.2 "Nanum Pen Script",cursive;text-decoration:none;cursor:pointer}
 #depth svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#depth .on{stroke:#ffd86b;stroke-width:3}
 #depth[aria-checked=false] .on{display:none}#board #depth:focus-visible{outline:3px solid #ffcf6b;outline-offset:3px}@media(hover:hover){#board #depth:hover{color:#ffe08a}}
 /* === 종이 태블릿 === 매끈한 가죽 커버를 씌운 태블릿. 모서리가 둥글고, 책등은 뒤에 붙은 단색 가죽띠
