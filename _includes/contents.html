@@ -7,12 +7,12 @@
     {%- assign _i = forloop.index0 | modulo: 6 -%}
     <details open{% if cat.light %} data-light{% endif %} style="--c:{{ cat.color | default: _colors[_i] | escape }}"><summary><i>{% include book-art.html title=cat.title index=forloop.index0 %}</i><b>{{ cat.title | escape }}</b><small>{{ cat.children | size }}편</small></summary>
     <ul>
-    {%- assign _items = "" | split: "" -%}{%- if cat.children -%}{%- assign _items = cat.children -%}{%- if cat.sort == "recent" -%}{%- assign _items = _items | sort: "url" | reverse -%}{%- endif -%}{%- endif -%}
-    {%- comment -%} 글 순서(편집 앱의 카테고리 편집에서 고름): 적힌 순서대로 번호를 붙임. sort: recent면 번호 없이 최신 글이 위로(주소가 날짜로 시작하므로 주소의 역순) {%- endcomment -%}
+    {%- assign _items = "" | split: "" -%}{%- if cat.children -%}{%- assign _items = cat.children -%}{%- unless cat.sort == "number" -%}{%- assign _items = _items | sort: "url" | reverse -%}{%- endunless -%}{%- endif -%}
+    {%- comment -%} 글 순서(편집 앱의 카테고리 편집에서 고름): 기본은 번호 없이 최신 글이 위로(주소가 날짜로 시작하므로 주소의 역순). sort: number면 적힌 순서대로 번호를 붙임 {%- endcomment -%}
     {%- for item in _items -%}
       {%- assign _post = site.posts | where: "url", item.url | first -%}
       {%- assign _text = _post.content | strip_html | strip -%}
-      <li><a href="{{ item.url | relative_url }}"{% if item.url == page.url %} aria-current="page"{% endif %}><span{% unless cat.sort == "recent" %} data-n="{{ forloop.index }}"{% endunless %}>{{ item.title | escape }}</span>{% if _post and _text == "." or _post and _text == "" %}<small>준비 중</small>{% endif %}</a></li>
+      <li><a href="{{ item.url | relative_url }}"{% if item.url == page.url %} aria-current="page"{% endif %}><span{% if cat.sort == "number" %} data-n="{{ forloop.index }}"{% endif %}>{{ item.title | escape }}</span>{% if _post and _text == "." or _post and _text == "" %}<small>준비 중</small>{% endif %}</a></li>
     {%- else -%}<li class="none">아직 글이 없어요.</li>
     {%- endfor -%}
     </ul></details>

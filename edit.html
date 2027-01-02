@@ -268,7 +268,7 @@ dialog p{white-space:pre-line}:where(dialog:not(#contents,#find,#tagd))>div{disp
 <dialog id="find" aria-label="글 찾기"><div class="in"><h2>Search</h2><div class="line"><input type="search" id="findq" aria-label="글 제목" autocomplete="off"><button id="findx">Cancel</button></div><div id="findr"></div></div></dialog>
 <dialog id="tagd" aria-label="태그별 글"><div class="top"><b>태그</b><button id="tagx" aria-label="태그 닫기">✕</button></div><div id="tagl"></div><div id="tagr"></div></dialog>
 <dialog id="dlg"><b id="dt"></b><p id="dm"></p><input id="dn" aria-label="이름" hidden><div><button id="no"></button><button id="ok"></button></div></dialog>
-<dialog id="cold" aria-labelledby="colh"><h2 id="colh" tabindex="-1">카테고리 편집</h2><section id="colt"><div id="colp" class="book" aria-hidden="true"></div><div id="colr"><label id="coll">이름<input id="coln" autocomplete="off"></label><label>색 직접 고르기<input type="color" id="colc"></label></div></section><div id="colg" role="group" aria-label="색"></div><p id="colst">글 순서</p><div id="cols" role="group" aria-labelledby="colst"><button data-s="">번호순<small>1. 2. 3. 최신 글이 아래</small></button><button data-s="recent">최신순<small>번호 없이 최신 글이 위</small></button></div><div><button id="col0">기본색으로</button><button id="colno">취소</button><button id="colok">저장</button></div></dialog>
+<dialog id="cold" aria-labelledby="colh"><h2 id="colh" tabindex="-1">카테고리 편집</h2><section id="colt"><div id="colp" class="book" aria-hidden="true"></div><div id="colr"><label id="coll">이름<input id="coln" autocomplete="off"></label><label>색 직접 고르기<input type="color" id="colc"></label></div></section><div id="colg" role="group" aria-label="색"></div><p id="colst">글 순서</p><div id="cols" role="group" aria-labelledby="colst"><button data-s="">최신순<small>번호 없이 최신 글이 위</small></button><button data-s="number">번호순<small>1. 2. 3. 최신 글이 아래</small></button></div><div><button id="col0">기본색으로</button><button id="colno">취소</button><button id="colok">저장</button></div></dialog>
 <dialog id="eqd" aria-label="수식 편집기"><b>수식 편집기</b> <button id="eqpen">✍ 손으로 쓰기</button><div id="eqf"></div><div id="eqkb"></div><div id="eqp"></div>
 <label>LaTeX 코드<textarea id="eqx" spellcheck="false"></textarea></label>
 <div id="eqo"><label><input type="radio" name="eqk" id="eqb"> 가운데 따로</label><label><input type="radio" name="eqk" id="eqi"> 문장 속</label><label id="eqn">번호 <input id="eqt" placeholder="없음"></label></div>
@@ -401,7 +401,9 @@ async function readRaw(path){const r=await fetch(`https://api.github.com/repos/$
 const load=t=>jsyaml.load(t,{schema:jsyaml.CORE_SCHEMA}),dump=o=>jsyaml.dump(o,{schema:jsyaml.CORE_SCHEMA,lineWidth:-1});
 async function loadNav(){const f=await read(NAV);const d=load(f.text)||{};d.math=d.math||[];return {d,sha:f.sha}}
 async function changeNav(fn){const n=await loadNav(),sent=new Map(pend);applyOrder(n.d.math);fn(n.d.math);await write(NAV,dump(n.d),n.sha);sent.forEach((v,k)=>{if(pend.get(k)===v)pend.delete(k)});nav=n.d;applyOrder(nav.math);render()}
-async function run(fn){if(busy)return;busy=true;say('처리 중…',true);try{await fn()}catch(e){say(e.message,true)}busy=false}
+/* ordering: 글 순서를 저장하는 중이면 하려던 일을 버리지 않고 끝난 뒤 이어서 함 */
+let ordering=null;
+async function run(fn){if(busy){if(!ordering)return;await ordering;return run(fn)}busy=true;say('처리 중…',true);try{await fn()}catch(e){say(e.message,true)}busy=false}
 function btn(label,name,fn){const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-label',name);b.onclick=fn;return b}
 /* 공책 색. 정하지 않은 공책은 COLORS를 순서대로 씀. 정한 색은 목록(NAV)의 color에, 밝은 색이면 light: true도 함께 적음(블로그 홈과 목차가 읽음).
    OLD: 일기장의 처음 책 색 중 BASIC에 없는 것. 고르는 목록은 이 여덟 가지(애플 폴리오 색은 뺌. 이미 고른 색은 그대로 남음) */
@@ -420,13 +422,13 @@ const el=(tag,cls,...kids)=>{const e=document.createElement(tag);if(cls)e.classN
 function art(title,i){const t=document.createElement('template');t.innerHTML=`<svg class="art" viewBox="0 0 100 80" aria-hidden="true">${ART[/선형|행렬/.test(title)?'lin':/미적|미분|해석/.test(title)?'calc':i%3]}</svg>`;return t.content.firstChild}
 const dateOf=u=>{const m=(u||'').match(/^\/(\d{4})\/(\d\d)\/(\d\d)\//);return m?`${m[1]}. ${+m[2]}. ${+m[3]}.`:''};
 /* 카테고리 편집 창: 이름, 색, 글 순서를 함께 바꿈. 저장을 눌러야 바뀜 */
-const editBook=i=>()=>{const c=nav.math[i],d=$('cold');let now=colorOf(c,i),auto=!c.color,sort=c.sort||'';
+const editBook=i=>()=>{const c=nav.math[i],d=$('cold');let now=colorOf(c,i),auto=!c.color,sort=c.sort==='number'?'number':'';
  const way=()=>$('cols').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===sort));$('cols').querySelectorAll('button').forEach(b=>b.onclick=()=>{sort=b.dataset.s;way()});way();
  const mark=()=>{$('colg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===now));paint($('colp'),now)},pick=h=>{now=h;auto=false;mark()};
  $('colp').replaceChildren(art(c.title,i),el('span','',c.title));$('coln').value=c.title;$('coln').oninput=()=>$('colp').lastChild.textContent=$('coln').value||c.title;$('coln').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('colok').click()}};$('colc').value=now;$('colc').oninput=()=>pick($('colc').value);
  $('colg').replaceChildren(...[...BASIC,...OLD].map(([n,h])=>{const b=btn('',n,()=>{pick(h);$('colc').value=h});b.dataset.c=h;const s=el('i','');s.style.background=h;b.append(s,n);return b}));
  $('col0').onclick=()=>{now=COLORS[i%6];auto=true;$('colc').value=now;mark()};$('colno').onclick=()=>d.close();
- $('colok').onclick=()=>{if(busy)return say('지금 하는 작업이 끝나면 다시 눌러 주세요.');const title=$('coln').value.trim()||c.title;d.close();if(title===c.title&&sort===(c.sort||'')&&(auto?!c.color:now===c.color))return;
+ $('colok').onclick=()=>{if(busy)return say('지금 하는 작업이 끝나면 다시 눌러 주세요.');const title=$('coln').value.trim()||c.title;d.close();if(title===c.title&&sort===(c.sort==='number'?'number':'')&&(auto?!c.color:now===c.color))return;
   run(async()=>{await changeNav(m=>{if(m[i]?.title!==c.title)throw Error('다른 곳에서 카테고리가 바뀌었어요. 새로고침한 뒤 다시 시도하세요.');m[i].title=title;delete m[i].color;delete m[i].light;if(!auto){m[i].color=now;if(isLight(now))m[i].light=true}if(sort)m[i].sort=sort;else delete m[i].sort});showOrd();say('저장했어요. 블로그에는 몇 분 뒤 반영돼요.')})};
  mark();d.showModal();$('colh').focus()};
 const addCat=async()=>{const t=await askName('새 카테고리 이름');if(t)run(async()=>{await changeNav(m=>m.push({title:t,children:[]}));say('추가했어요.')})};
@@ -482,15 +484,15 @@ $('toc').onclick=()=>{$('tocq').value='';filter();mark();$('contents').showModal
 $('contents').onclick=e=>{if(e.target===$('contents'))$('contents').close()};
 function mark(){$('list').querySelectorAll('.post').forEach(b=>{if(cur&&!$('ed').hidden&&b.dataset.at===cur.i+':'+cur.j)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 /* 글 순서는 책마다 고름(카테고리 편집 창). 번호순: 목록(NAV)에 적힌 순서가 그대로 번호가 됨. 번호는 제목에 저장하지 않고 보여 주기만 함. 새 글은 맨 아래.
-   최신순(sort: recent): 번호 없이 최신 글이 위로(주소가 날짜로 시작). 적힌 순서는 그대로 두어 번호순으로 돌리면 되살아남
+   기본은 최신순: 번호 없이 최신 글이 위로(주소가 날짜로 시작). sort: number면 번호순. 적힌 순서는 그대로 두어 번호순으로 돌리면 되살아남
    순서를 바꾸면 화면을 먼저 고치고 잠시 뒤 한 번에 저장. 저장 전에 다른 일로 목록을 고치게 되면 그때 함께 반영(changeNav) */
-const byNum=i=>nav.math[i]?.sort!=='recent';
+const byNum=i=>nav.math[i]?.sort==='number';
 const ordered=(c,i)=>{const l=c.children.map((p,j)=>[p,j]);return byNum(i)?l:l.sort(([a,m],[b,n])=>{const x=a.url||'',y=b.url||'';return x<y?1:x>y?-1:n-m})};
 const pend=new Map();let sortT=0;
 function applyOrder(m){pend.forEach((urls,title)=>{const c=m.find(x=>x.title===title);if(c)c.children=(c.children||[]).map((p,j)=>[p,urls.indexOf(p.url),j]).sort((a,b)=>(a[1]<0?1e6:a[1])-(b[1]<0?1e6:b[1])||a[2]-b[2]).map(x=>x[0])})}
 function reorder(i,from,to){const c=nav.math[i],top=spreads[i].querySelector('.r .leaf').scrollTop,[p]=c.children.splice(from,1);c.children.splice(to,0,p);
  pend.set(c.title,c.children.map(x=>x.url));render();spreads[i].querySelector('.r .leaf').scrollTop=top;say(`'${p.title}' ${to+1}번으로 옮김`);clearTimeout(sortT);sortT=setTimeout(saveOrder,700)}
-function saveOrder(){if(!pend.size)return;if(busy||drag){sortT=setTimeout(saveOrder,400);return}run(async()=>{await changeNav(()=>{});say('순서를 저장했어요. 블로그에는 몇 분 뒤 반영돼요.')})}
+function saveOrder(){if(!pend.size)return;if(busy||drag){sortT=setTimeout(saveOrder,400);return}ordering=run(async()=>{await changeNav(()=>{});say('순서를 저장했어요. 블로그에는 몇 분 뒤 반영돼요.')});ordering.then(()=>ordering=null)}
 /* "3. 제목"에서 번호와 제목을 나눔. 3.14 같은 소수는 번호로 보지 않음 */
 const numbered=v=>{const m=byNum(cur.i)&&v.match(/^\s*(\d+)\.(?!\d)\s*([\s\S]*)$/);return m?{no:+m[1],title:m[2].trim()}:{no:0,title:v.trim()}};
 function showOrd(){if(!cur)return;if(!byNum(cur.i))return void($('ord').textContent='');const n=(nav.math[cur.i].children||[]).length+(cur.j===undefined?1:0),{no}=numbered($('title').value),to=Math.min(Math.max(no,1),n);

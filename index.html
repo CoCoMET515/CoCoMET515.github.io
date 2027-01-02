@@ -93,12 +93,12 @@ full_width: true
     <div class="spread"{% if cat.light %} data-light{% endif %} style="--c:{{ cat.color | default: _colors[_i] | escape }}" hidden>
       <div class="half l"><div class="leaf">{% include book-art.html title=cat.title index=forloop.index0 %}<div><h2>{{ cat.title | escape }}</h2><p>글 {{ cat.children | size }}편</p></div></div><div class="cover book" aria-hidden="true">{% include book-art.html title=cat.title index=forloop.index0 %}<span>{{ cat.title | escape }}</span></div></div>
       <div class="half r"><div class="leaf">
-      {%- assign _items = "" | split: "" -%}{%- if cat.children -%}{%- assign _items = cat.children -%}{%- if cat.sort == "recent" -%}{%- assign _items = _items | sort: "url" | reverse -%}{%- endif -%}{%- endif -%}
-      {%- comment -%} 글 순서(편집 앱의 카테고리 편집에서 고름): 적힌 순서대로 번호를 붙임. sort: recent면 번호 없이 최신 글이 위로(주소가 날짜로 시작하므로 주소의 역순) {%- endcomment -%}
+      {%- assign _items = "" | split: "" -%}{%- if cat.children -%}{%- assign _items = cat.children -%}{%- unless cat.sort == "number" -%}{%- assign _items = _items | sort: "url" | reverse -%}{%- endunless -%}{%- endif -%}
+      {%- comment -%} 글 순서(편집 앱의 카테고리 편집에서 고름): 기본은 번호 없이 최신 글이 위로(주소가 날짜로 시작하므로 주소의 역순). sort: number면 적힌 순서대로 번호를 붙임 {%- endcomment -%}
       {%- for item in _items -%}
         {%- assign _post = site.posts | where: "url", item.url | first -%}
         {%- assign _text = _post.content | strip_html | strip -%}
-        <a href="{{ item.url | relative_url }}"{% unless cat.sort == "recent" %} data-n="{{ forloop.index }}"{% endunless %}><b>{{ item.title | escape }}</b>{% if _post %}<small>{{ _post.date | date: "%Y. %-m. %-d." }}{% if _text == "." or _text == "" %} 준비 중{% endif %}</small>{% endif %}</a>
+        <a href="{{ item.url | relative_url }}"{% if cat.sort == "number" %} data-n="{{ forloop.index }}"{% endif %}><b>{{ item.title | escape }}</b>{% if _post %}<small>{{ _post.date | date: "%Y. %-m. %-d." }}{% if _text == "." or _text == "" %} 준비 중{% endif %}</small>{% endif %}</a>
       {%- else -%}<p>아직 글이 없어요.</p>
       {%- endfor -%}
       </div></div>
