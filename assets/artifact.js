@@ -16,10 +16,10 @@ function makeArtifact(frame, given) {
   var codeTab = button('코드', function () { show(true); }), viewTab = button('미리보기', function () { show(false); });
   tabs.append(codeTab, viewTab);
 
-  /* 배율: 글 너비를 꽉 채운 것이 100%이고 처음에는 2/3(67%). 100%까지는 상자도 같이 커지고, 그보다 크면 안쪽만 커짐(artifact.css의 --z).
+  /* 배율: 글 너비를 꽉 채운 것이 100%이고 처음에는 90%. 100%까지는 상자도 같이 커지고, 그보다 크면 안쪽만 커짐(artifact.css의 --z).
      휴대폰은 글 너비가 좁아 처음부터 100%. 전체화면의 배율은 따로(처음 100%) */
   var steps = [50, 60, 67, 75, 90, 100, 110, 125, 150, 175, 200], full1 = steps.indexOf(100), phone = matchMedia('(max-width:600px)');
-  function first() { return phone.matches ? full1 : steps.indexOf(67); }
+  function first() { return phone.matches ? full1 : steps.indexOf(90); }
   var at = first(), atFull = full1, zoom = make('div', 'artifact__zoom');
   function now() { return isFull() ? atFull : at; }
   /* assets/demo-frame.js를 넣은 시뮬레이터는 내용 길이를 알려 줌. 틀 높이를 거기에 맞춤 */
